@@ -11,7 +11,7 @@ $meta = ($meta ?? []) + ['title' => 'Vereador Maicon Gonçalves | Nova Friburgo 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="<?= B ?>/site.css?v=9aa9e0b9">
+<link rel="stylesheet" href="<?= B ?>/site.css?v=a2f112d5">
 <script>(function(){var d=document.documentElement,skip=false;d.classList.add('js');try{skip=sessionStorage.getItem('mgNav')==='1';sessionStorage.removeItem('mgNav')}catch(e){}
 if(!skip&&true&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('has-intro');setTimeout(function(){d.classList.remove('has-intro')},6000)}})();</script>
 </head>
@@ -228,7 +228,8 @@ if (count($hmAnos) >= 2) {
 </script>
 <?php endif; ?>
 
-<section class="sec pautas" id="pautas">
+<!-- Pautas do mandato: escondida a pedido do vereador (22/11/2026). Para voltar, tire a classe "is-off". -->
+<section class="sec pautas is-off" id="pautas" aria-hidden="true">
   <div class="wrap">
     <div class="sec-hd"><h2 class="h2" data-split>Principais pautas do mandato</h2></div>
     <div class="bento" data-rs>
@@ -307,8 +308,7 @@ if (count($hmAnos) >= 2) {
   </div>
 </section>
 
-<section class="sec panel" id="programas">
-  <div class="panel-rings" aria-hidden="true"><i></i><i></i><i></i></div>
+<section class="sec progs-sec" id="programas">
   <div class="wrap">
     <div class="sec-hd sec-hd--c"><h2 class="h2 h2--2l" data-split><span>Ações, programas e atividades</span> <span>em desenvolvimento</span></h2></div>
     <div class="progs" data-rs>

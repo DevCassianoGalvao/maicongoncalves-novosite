@@ -160,7 +160,8 @@ if (count($hmAnos) >= 2) {
 </script>
 <?php endif; ?>
 
-<section class="sec pautas" id="pautas">
+<!-- Pautas do mandato: escondida a pedido do vereador (22/11/2026). Para voltar, tire a classe "is-off". -->
+<section class="sec pautas is-off" id="pautas" aria-hidden="true">
   <div class="wrap">
     <div class="sec-hd"><h2 class="h2" data-split>Principais pautas do mandato</h2></div>
     <div class="bento" data-rs>
@@ -239,8 +240,7 @@ if (count($hmAnos) >= 2) {
   </div>
 </section>
 
-<section class="sec panel" id="programas">
-  <div class="panel-rings" aria-hidden="true"><i></i><i></i><i></i></div>
+<section class="sec progs-sec" id="programas">
   <div class="wrap">
     <div class="sec-hd sec-hd--c"><h2 class="h2 h2--2l" data-split><span>Ações, programas e atividades</span> <span>em desenvolvimento</span></h2></div>
     <div class="progs" data-rs>

@@ -1569,3 +1569,11 @@ ul,ol{padding:0;list-style:none}
 .hm-map-leg i:first-child{margin-left:0}
 .hm-map-leg .o{background:#FE6500}.hm-map-leg .g{background:#16A34A}
 @media (prefers-reduced-motion:reduce){.hm-pulse{animation:none}}
+
+/* home: pautas escondidas (para voltar, tirar a classe is-off no index.html) */
+.pautas.is-off{display:none!important}
+/* ações e programas em fundo branco, logo abaixo da faixa azul do Impostômetro */
+.progs-sec{background:#fff}
+.progs-sec .pcard{box-shadow:0 0 0 1px var(--mist-2),0 30px 60px -40px rgba(4,28,75,.45)}
+.progs-sec .pcard:hover{box-shadow:0 0 0 1px var(--mist-2),0 40px 70px -36px rgba(4,28,75,.5)}
+.progs-sec .pcard-img{background:var(--mist)}
