@@ -1485,7 +1485,7 @@ ul,ol{padding:0;list-style:none}
 .im-years.is-changed .im-sel{animation:im-pop .6s var(--ease-out)}
 @keyframes im-pop{0%{transform:scale(1)}35%{transform:scale(1.18);color:var(--orange)}100%{transform:scale(1)}}
 .im-year.is-in{animation:im-in .5s var(--ease-out)}
-@keyframes im-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes im-in{from{opacity:.25}to{opacity:1}}
 .im-ytag{display:inline-block;padding:0 .28em;border-radius:.3em;background:#FFE9D9;color:#D45400}
 .sec--mist .im-ytag{background:#fff}
 @media (max-width:760px){
@@ -1577,3 +1577,5 @@ ul,ol{padding:0;list-style:none}
 .progs-sec .pcard{box-shadow:0 0 0 1px var(--mist-2),0 30px 60px -40px rgba(4,28,75,.45)}
 .progs-sec .pcard:hover{box-shadow:0 0 0 1px var(--mist-2),0 40px 70px -36px rgba(4,28,75,.5)}
 .progs-sec .pcard-img{background:var(--mist)}
+
+.im-yw{overflow-anchor:none}

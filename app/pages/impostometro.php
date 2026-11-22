@@ -11,7 +11,7 @@ $meta = ($meta ?? []) + ['title' => 'Impostômetro de Nova Friburgo | Vereador M
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="<?= B ?>/site.css?v=a2f112d5">
+<link rel="stylesheet" href="<?= B ?>/site.css?v=f80553d3">
 <script>(function(){var d=document.documentElement,skip=false;d.classList.add('js');try{skip=sessionStorage.getItem('mgNav')==='1';sessionStorage.removeItem('mgNav')}catch(e){}
 if(!skip&&false&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('has-intro');setTimeout(function(){d.classList.remove('has-intro')},6000)}})();</script>
 </head>
@@ -379,22 +379,32 @@ $imDem = im_demandas();
     prev.querySelector('span').textContent = prev.disabled ? 'Ano anterior' : 'Ver ' + anos[i + 1];
     next.querySelector('span').textContent = next.disabled ? 'Ano seguinte' : 'Ver ' + anos[i - 1];
   }
-  function mostra(ano, rolar) {
+  // pontos de referência de cada ano (a estrutura é igual em todos), para manter a pessoa no mesmo lugar
+  var MARCOS = '.im-sec, .im-hd, .im-all, .im-all-list li, .im-stack, .im-groups, .im-g, .im-note, .im-areas, .im-areas li, .im-h3, .im-tipos, .im-t';
+  function marco(painel) { // o bloco que está logo abaixo da barra fixa
+    var lim = bar.getBoundingClientRect().bottom + 4, lista = painel.querySelectorAll(MARCOS), achou = null;
+    for (var i = 0; i < lista.length; i++) { if (lista[i].getBoundingClientRect().top <= lim) achou = i; else break; }
+    return achou === null ? null : { i: achou, d: lista[achou].getBoundingClientRect().top };
+  }
+  function mostra(ano) {
+    var atual = panels.filter(function (p) { return !p.hidden; })[0], m = atual ? marco(atual) : null;
     sel.value = ano;
     chips.forEach(function (c) { var on = c.getAttribute('data-year') === ano; c.classList.toggle('is-on', on); c.setAttribute('aria-selected', on ? 'true' : 'false'); });
-    panels.forEach(function (p) { var on = p.getAttribute('data-year') === ano; p.hidden = !on; if (on) { p.classList.remove('is-in'); void p.offsetWidth; p.classList.add('is-in'); } });
+    var novo = null;
+    panels.forEach(function (p) { var on = p.getAttribute('data-year') === ano; p.hidden = !on; if (on) novo = p; });
+    if (m && novo) { // mesmo bloco do novo ano na mesma altura da tela: só os números mudam
+      var lista = novo.querySelectorAll(MARCOS), alvo = lista[Math.min(m.i, lista.length - 1)];
+      if (alvo) scrollBy({ top: alvo.getBoundingClientRect().top - m.d, behavior: 'instant' });
+    }
+    if (novo) { novo.classList.remove('is-in'); void novo.offsetWidth; novo.classList.add('is-in'); }
     estado(ano);
     bar.classList.remove('is-changed'); void bar.offsetWidth; bar.classList.add('is-changed');
     flash.textContent = 'Pronto! Agora a página mostra os números de ' + ano + '.';
     flash.classList.add('is-on'); clearTimeout(t); t = setTimeout(function () { flash.classList.remove('is-on'); }, 3500);
-    if (rolar) { // volta para o começo do ano escolhido, logo abaixo da barra
-      var y = wrap.getBoundingClientRect().top + scrollY + bar.offsetHeight - topo() - bar.offsetHeight;
-      if (scrollY > y + 4) scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    }
   }
-  chips.forEach(function (c) { c.addEventListener('click', function () { mostra(c.getAttribute('data-year'), true); }); });
-  sel.addEventListener('change', function () { mostra(sel.value, true); });
-  [prev, next].forEach(function (b) { b.addEventListener('click', function () { var i = anos.indexOf(sel.value) + Number(b.getAttribute('data-dir')); if (anos[i]) mostra(anos[i], true); }); });
+  chips.forEach(function (c) { c.addEventListener('click', function () { mostra(c.getAttribute('data-year')); }); });
+  sel.addEventListener('change', function () { mostra(sel.value); });
+  [prev, next].forEach(function (b) { b.addEventListener('click', function () { var i = anos.indexOf(sel.value) + Number(b.getAttribute('data-dir')); if (anos[i]) mostra(anos[i]); }); });
   estado(sel.value);
   // sombra quando a barra está grudada no topo
   addEventListener('scroll', function () { bar.classList.toggle('is-stuck', bar.getBoundingClientRect().top <= parseInt(bar.style.top || 0, 10) + 1 && wrap.getBoundingClientRect().top < 0); }, { passive: true });
