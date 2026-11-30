@@ -17,6 +17,8 @@ function oficio_destino(string $slug, string $g): array
         $place = ['sub_olaria' => 'Olaria', 'sub_conselheiro' => 'Conselheiro Paulino'][$slug] ?? trim(preg_replace('/^Subprefeitura\s*-\s*/u', '', $name));
         return ['À Subprefeitura de ' . $place, $f ? 'Senhora Subprefeita' : 'Senhor Subprefeito'];
     }
+    if ($slug === 'energisa') return ['À Energisa', $f ? 'Senhora Diretora' : 'Senhor Diretor'];
+    if ($slug === 'aguas') return ['À Águas de Nova Friburgo', $f ? 'Senhora Diretora' : 'Senhor Diretor'];
     if ($slug === 'gabinete') return ['Ao Gabinete do Prefeito', $f ? 'Senhora Prefeita' : 'Senhor Prefeito'];
     if ($slug === 'controladoria') return ['À ' . $name, $f ? 'Senhora Controladora-Geral' : 'Senhor Controlador-Geral'];
     if ($slug === 'procuradoria') return ['À ' . $name, $f ? 'Senhora Procuradora-Geral' : 'Senhor Procurador-Geral'];

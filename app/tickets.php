@@ -85,6 +85,8 @@ const SECRETARIAS = [
     'procuradoria' => 'Procuradoria-Geral do Município',
     'sub_olaria' => 'Subprefeitura - Olaria',
     'sub_conselheiro' => 'Subprefeitura - Conselheiro',
+    'energisa' => 'Energisa',
+    'aguas' => 'Águas de Nova Friburgo',
 ];
 function secretaria_name(?string $slug): string { return $slug && isset(SECRETARIAS[$slug]) ? SECRETARIAS[$slug] : ''; }
 /** Campo de seleção para o painel (só equipe). */
