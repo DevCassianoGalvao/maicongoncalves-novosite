@@ -34,7 +34,7 @@ $legacy = [ // endereços antigos ou alternativos -> endereço oficial
     'index.html' => '/', 'index.php' => '/', 'home' => '/',
     'minha-historia.html' => '/minha-historia/', 'fl360.html' => '/fl360/',
     'peneira' => '/descobrindo-talentos/', 'peneira.html' => '/descobrindo-talentos/',
-    'contato' => '/friburgo-no-mapa/', 'contato.html' => '/friburgo-no-mapa/', 'demandas' => '/friburgo-no-mapa/', 'radarfriburgo' => '/friburgo-no-mapa/', 'radar' => '/friburgo-no-mapa/', 'friburgonomapa' => '/friburgo-no-mapa/', 'impostometro' => '/impostometro-nova-friburgo/', 'noticias.html' => '/noticias/', 'blog' => '/noticias/', 'feed' => '/noticias/',
+    'contato' => '/friburgo-no-mapa/', 'contato.html' => '/friburgo-no-mapa/', 'demandas' => '/friburgo-no-mapa/', 'radarfriburgo' => '/friburgo-no-mapa/', 'radar' => '/friburgo-no-mapa/', 'friburgonomapa' => '/friburgo-no-mapa/', 'impostometro' => '/impostometro-nova-friburgo/', 'foro' => '/simulador-remicao-foro/', 'remicao' => '/simulador-remicao-foro/', 'noticias.html' => '/noticias/', 'blog' => '/noticias/', 'feed' => '/noticias/',
 ];
 
 if (isset($legacy[$slug])) redirect(url($legacy[$slug]) . $qs, 301);
@@ -83,6 +83,17 @@ if ($slug === 'impostometro-nova-friburgo') {
         'description' => 'Quanto Nova Friburgo pagou de impostos à Prefeitura e como o dinheiro foi usado, com dados oficiais do Tesouro Nacional.',
     ];
     include ROOT . '/app/pages/impostometro.php';
+    exit;
+}
+if ($slug === 'simulador-remicao-foro') {
+    // Simulador de Remição de Foro: link aberto, fora do menu e fora do Google até o gabinete liberar (tire o 'robots' para indexar).
+    header('Cache-Control: public, max-age=300');
+    $meta = [
+        'title' => 'Simulador de Remição de Foro | Vereador Maicon Gonçalves',
+        'description' => 'Simule quanto poderia custar a remição do foro do seu imóvel em Nova Friburgo e entenda o projeto de lei do vereador Maicon Gonçalves.',
+        'robots' => 'noindex, nofollow',
+    ];
+    include ROOT . '/app/pages/foro.php';
     exit;
 }
 if ($slug === 'amigos-do-bem' || strpos($slug, 'amigos-do-bem/') === 0) {

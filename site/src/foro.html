@@ -1,0 +1,184 @@
+<?php
+// Simulador de Remição de Foro: cálculo feito no navegador (nada é enviado nem guardado).
+$foWa = preg_replace('/\D/', '', (string) (settings_all()['whatsapp'] ?? ''));
+?>
+<main class="im fo">
+<section class="ph-hero ph-hero--c im-hero fo-hero">
+  <div class="hero-bg" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span></div>
+  <div class="wrap ph-hero-in">
+    <span class="chip" data-h><i></i>Projeto de lei do vereador Maicon Gonçalves</span>
+    <h1 class="h1" data-split><span class="scr">Simulador{{scr}}</span> de Remição de Foro</h1>
+    <p class="lead" data-h>Veja quanto poderia custar deixar de pagar o foro para sempre e ter a propriedade plena do seu imóvel.</p>
+    <a class="btn btn--orange" href="#simular" data-h><span>Fazer a simulação</span><span class="btn-i">{{ib:arrow-down}}{{ib:arrow-down}}</span></a>
+  </div>
+</section>
+
+<section class="sec fo-stats-sec" aria-labelledby="fo-n">
+  <div class="wrap">
+    <h2 class="sr" id="fo-n">O foro em Nova Friburgo, em números</h2>
+    <ul class="fo-stats">
+      <li><b>32.444</b><span>imóveis pagam foro à Prefeitura</span></li>
+      <li><b>8.914</b><span>imóveis têm débitos de foro</span></li>
+      <li><b>19</b><span>remições concluídas entre 2021 e 2026</span></li>
+      <li><b>5 meses</b><span>é o prazo médio de um pedido de remição</span></li>
+    </ul>
+    <p class="im-src">{{i:info}}<span>Dados informados pela Secretaria Municipal de Fazenda ao gabinete, no Processo Administrativo nº 38.195/2026.</span></p>
+  </div>
+</section>
+
+<section class="sec sec--mist im-sec" id="simular">
+  <div class="wrap">
+    <div class="im-hd">
+      <span class="im-eyb">{{ib:calculator}}Simulador</span>
+      <h2 class="h2">Quanto custaria a remição do seu foro?</h2>
+      <p class="lead">Digite os dois valores abaixo. A conta é feita no seu celular ou computador: <b>nada é enviado nem guardado</b>.</p>
+    </div>
+
+    <form class="fo-calc" id="fo-calc" onsubmit="return false" novalidate>
+      <div class="fo-in">
+        <div class="fo-f">
+          <label for="fo-v">Valor do terreno</label>
+          <div class="fo-money"><span>R$</span><input id="fo-v" inputmode="numeric" autocomplete="off" value="150.000"></div>
+          <p class="fo-h">Só o <b>terreno</b>, sem a casa ou outras construções. Construções e benfeitorias não entram na conta.</p>
+        </div>
+        <div class="fo-f">
+          <label for="fo-f">Foro que você paga por ano</label>
+          <div class="fo-money"><span>R$</span><input id="fo-f" inputmode="numeric" autocomplete="off" value="150"></div>
+          <p class="fo-h">Está no carnê do foro enviado pela Prefeitura.</p>
+        </div>
+      </div>
+
+      <div class="fo-out" aria-live="polite">
+        <div class="fo-res fo-res--a">
+          <p class="fo-k">Regra municipal vigente <small>(estimativa)</small></p>
+          <p class="fo-v" id="fo-ra">—</p>
+          <ul class="fo-memo">
+            <li><span>1 laudêmio (3% do terreno)</span><b id="fo-a1">—</b></li>
+            <li><span>10 foros de 0,5% do terreno</span><b id="fo-a2">—</b></li>
+          </ul>
+          <p class="fo-x">Equivale a cerca de 8% do valor do terreno.</p>
+        </div>
+        <div class="fo-res fo-res--b">
+          <p class="fo-k">Fórmula do Código Civil de 1916</p>
+          <p class="fo-v" id="fo-rb">—</p>
+          <ul class="fo-memo">
+            <li><span>2,5% do terreno</span><b id="fo-b1">—</b></li>
+            <li><span>10 vezes o foro que você paga</span><b id="fo-b2">—</b></li>
+          </ul>
+          <p class="fo-x">Art. 693 do Código Civil de 1916, quando aplicável.</p>
+        </div>
+        <div class="fo-diff" id="fo-diff">
+          <p class="fo-k">Diferença entre as duas metodologias</p>
+          <p class="fo-dv" id="fo-dv">—</p>
+          <p class="fo-dt" id="fo-dt"></p>
+        </div>
+      </div>
+
+      <div class="fo-parc">
+        <div class="fo-parc-hd">
+          <p class="fo-k">Se o parcelamento for aprovado</p>
+          <div class="fo-tabs" role="radiogroup" aria-label="Número de parcelas">
+            <button type="button" role="radio" aria-checked="false" data-n="12">12 meses</button>
+            <button type="button" role="radio" aria-checked="false" data-n="36">36 meses</button>
+            <button type="button" role="radio" aria-checked="true" class="is-on" data-n="60">60 meses</button>
+            <button type="button" role="radio" aria-checked="false" data-n="120">120 meses</button>
+          </div>
+        </div>
+        <div class="fo-parc-v">
+          <p><span>Regra municipal, por mês</span><b id="fo-pa">—</b></p>
+          <p><span>Código Civil, por mês</span><b id="fo-pb">—</b></p>
+        </div>
+        <p class="fo-h">Simulação sem juros nem correção. Hoje a Prefeitura não parcela a remição: o parcelamento depende da aprovação do projeto de lei e de regulamentação posterior pelo Executivo, e esses prazos não estão previstos no projeto.</p>
+      </div>
+    </form>
+
+    <p class="im-note">{{i:warning-circle}}<span><b>Valores estimados.</b> Esta simulação não vincula a Administração Municipal e não garante nenhum valor nem redução. O valor oficial depende da avaliação feita pela Prefeitura, da legislação aplicável e das condições de cada aforamento. Não estão incluídos débitos anteriores nem custos de cartório.</span></p>
+  </div>
+</section>
+
+<section class="sec im-sec" id="entenda">
+  <div class="wrap">
+    <div class="im-hd">
+      <span class="im-eyb">{{ib:arrow-down-right}}Entenda</span>
+      <h2 class="h2">O que é o foro e o que é a remição</h2>
+    </div>
+    <ol class="fo-steps">
+      <li><b>Foro</b><span>Muitos imóveis de Nova Friburgo estão em terreno aforado: a Prefeitura continua dona de uma parte do direito sobre o terreno, e o morador paga todo ano o foro.</span></li>
+      <li><b>Laudêmio</b><span>Quando o imóvel é vendido, também é cobrado o laudêmio, uma porcentagem sobre o valor do terreno.</span></li>
+      <li><b>Remição</b><span>É pagar um valor uma única vez para comprar essa parte da Prefeitura. O imóvel passa a ser todo seu, e o foro e o laudêmio deixam de ser cobrados.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec sec--mist im-sec" id="projeto">
+  <div class="wrap fo-pl">
+    <div class="im-hd">
+      <span class="im-eyb">{{ib:scroll}}O projeto de lei</span>
+      <h2 class="h2">O que o projeto propõe</h2>
+      <p class="lead">Só 19 remições em cinco anos, num universo de mais de 32 mil imóveis. O projeto busca tornar esse direito mais claro e mais acessível.</p>
+    </div>
+    <ul class="fo-pts">
+      <li>{{i:receipt}}<span><b>Memória de cálculo detalhada.</b> Quem pede a remição passa a ver como o valor foi calculado: avaliação usada, percentuais e fundamentos.</span></li>
+      <li>{{i:house-line}}<span><b>Construções fora da conta.</b> Casa, benfeitorias e plantações feitas pelo morador não entram no valor da remição.</span></li>
+      <li>{{i:calendar-blank}}<span><b>Possibilidade de parcelamento.</b> O Executivo poderá definir condições de pagamento, inclusive parcelado.</span></li>
+      <li>{{i:globe}}<span><b>Informação no site da Prefeitura.</b> Orientações, documentos necessários, formulário e acompanhamento dos pedidos.</span></li>
+      <li>{{i:shield-check}}<span><b>Reforço à previdência.</b> O dinheiro das remições poderá ajudar a equilibrar a previdência dos servidores municipais.</span></li>
+    </ul>
+    <a class="btn btn--navy" href="/docs/projeto-de-lei-remicao-do-foro.pdf" target="_blank" rel="noopener"><span>Baixar o projeto de lei (PDF)</span><span class="btn-i">{{ib:download-simple}}{{ib:download-simple}}</span></a>
+  </div>
+</section>
+
+<section class="sec im-sec" id="fundamentos">
+  <div class="wrap im-read">
+    <div class="im-hd">
+      <span class="im-eyb">{{ib:arrow-down-right}}Transparência</span>
+      <h2 class="h2">De onde vêm os números</h2>
+    </div>
+    <ul class="im-faq">
+      <li><strong class="q">Regra municipal vigente: por que cerca de 8%?</strong> A Portaria Municipal nº 322/2001 (art. 2º, § 1º) diz que a remição corresponde a <b>um laudêmio e dez foros anuais</b>, com avaliação na data do pedido. O Decreto nº 198/2009 fixa o laudêmio em <b>3%</b> do valor do terreno (art. 1º) e o foro em <b>0,5%</b> da avaliação do imóvel, sem as benfeitorias (art. 3º). Somando, 3% + 10 × 0,5% = 8%. Nenhuma norma fixa os 8% como percentual único: é uma <b>estimativa</b> baseada nessas regras.</li>
+      <li><strong class="q">A Prefeitura confirmou esses critérios?</strong> Sim. Na resposta ao Requerimento de Informações do gabinete (Processo Administrativo nº 38.195/2026), a Secretaria Municipal de Fazenda confirmou o foro de 0,5% (item 12), o laudêmio de 3% (item 14) e o critério de um laudêmio e dez foros para a remição (item 27, letra C).</li>
+      <li><strong class="q">E a fórmula do Código Civil?</strong> O art. 693 do Código Civil de 1916, com a redação da Lei Federal nº 5.827/1972, prevê o resgate do aforamento com o pagamento de um laudêmio de 2,5% e dez foros anuais. O Código Civil de 2002 (art. 2.038) manteve essas regras para os aforamentos que já existiam, e a Constituição (art. 49 do ADCT) prevê a remição. Aqui usamos o foro que você informou, que é o que você paga hoje.</li>
+      <li><strong class="q">Por que as duas contas dão valores diferentes?</strong> Na regra municipal, os dez foros são calculados sobre a avaliação atual do terreno, que pode ser bem maior que o foro do seu carnê. Na fórmula do Código Civil, entram os dez foros que você já paga, e o laudêmio é de 2,5%. A simulação mostra a <b>diferença potencial</b> entre as metodologias. Não afirma que alguma cobrança é ilegal.</li>
+      <li><strong class="q">O valor da simulação é o que vou pagar?</strong> Não. O valor oficial depende da avaliação do terreno pela Prefeitura, das regras de cada aforamento e de eventuais débitos. A simulação serve para você ter uma ideia e conversar com a Prefeitura com mais informação.</li>
+      <li><strong class="q">Como pedir a remição?</strong> O pedido é feito na Prefeitura de Nova Friburgo, pelo dono do domínio útil ou por seu representante. Se tiver dúvidas, <?php if ($foWa): ?><a href="https://wa.me/<?= e($foWa) ?>?text=<?= rawurlencode('Olá! Usei o Simulador de Remição de Foro e tenho uma dúvida:') ?>" target="_blank" rel="noopener">fale com o gabinete</a><?php else: ?>fale com o gabinete<?php endif; ?>.</li>
+    </ul>
+    <p class="im-src">{{i:scales}}<span>Fundamentos: Portaria Municipal nº 322/2001; Decreto Municipal nº 198/2009; Processo Administrativo nº 38.195/2026 (Secretaria Municipal de Fazenda); Código Civil de 1916, art. 693 (Lei nº 5.827/1972); Código Civil de 2002, art. 2.038; Constituição Federal, ADCT, art. 49.</span></p>
+  </div>
+</section>
+</main>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var iv = $('fo-v'), ifo = $('fo-f'), n = 60;
+  var brl = function (v) { return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var num = function (el) { var d = el.value.replace(/\D/g, ''); return d ? parseInt(d, 10) : 0; };
+  function fmt(el) {
+    var d = el.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 11);
+    el.value = d ? parseInt(d, 10).toLocaleString('pt-BR') : '';
+  }
+  function calc() {
+    var V = num(iv), F = num(ifo);
+    var a1 = V * 0.03, a2 = V * 0.005 * 10, A = a1 + a2;
+    var b1 = V * 0.025, b2 = F * 10, B = b1 + b2, ok = V > 0;
+    $('fo-a1').textContent = ok ? brl(a1) : '—'; $('fo-a2').textContent = ok ? brl(a2) : '—'; $('fo-ra').textContent = ok ? brl(A) : '—';
+    $('fo-b1').textContent = ok ? brl(b1) : '—'; $('fo-b2').textContent = ok ? brl(b2) : '—'; $('fo-rb').textContent = ok ? brl(B) : '—';
+    var d = A - B;
+    $('fo-dv').textContent = ok ? brl(Math.abs(d)) : '—';
+    $('fo-dt').textContent = !ok ? 'Digite o valor do terreno para ver a simulação.'
+      : Math.abs(d) < 0.005 ? 'As duas metodologias dão o mesmo valor.'
+      : d > 0 ? 'Pela fórmula do Código Civil, a remição ficaria ' + brl(d) + ' menor.'
+      : 'Neste caso, a fórmula do Código Civil ficaria ' + brl(-d) + ' maior.';
+    $('fo-pa').textContent = ok ? brl(A / n) : '—'; $('fo-pb').textContent = ok ? brl(B / n) : '—';
+  }
+  [iv, ifo].forEach(function (el) { el.addEventListener('input', function () { fmt(el); calc(); }); });
+  document.querySelectorAll('.fo-tabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      n = +b.dataset.n;
+      document.querySelectorAll('.fo-tabs button').forEach(function (x) { var on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', on ? 'true' : 'false'); });
+      calc();
+    });
+  });
+  calc();
+})();
+</script>
