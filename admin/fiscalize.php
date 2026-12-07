@@ -1,9 +1,9 @@
 <?php
 require dirname(__DIR__) . '/app/bootstrap.php';
 require ROOT . '/app/admin_ui.php';
-require ROOT . '/app/fiscalize.php';
+require ROOT . '/app/fiscalize_avisos.php';
 admin_guard(true);
-fv_tables();
+fva_tables();
 
 $aba = ($_GET['aba'] ?? '') === 'config' ? 'config' : 'lista';
 
@@ -36,6 +36,9 @@ if (is_post()) {
         $a = max(1, min(500, (int) in('limite_acima', '20')));
         $m = max($a + 1, min(1000, (int) in('limite_muito_acima', '50')));
         fv_cfg_set('pagina_publica', !empty($_POST['pagina_publica']) ? '1' : '0');
+        $av = !empty($_POST['avisos_ativos']);
+        if ($av && fv_cfg('avisos_ativos') !== '1') fv_cfg_set('avisos_desde', date('Y-m-d'));
+        fv_cfg_set('avisos_ativos', $av ? '1' : '0');
         fv_cfg_set('limite_acima', (string) $a);
         fv_cfg_set('limite_muito_acima', (string) $m);
         $d = in('coleta_desde');
@@ -46,6 +49,15 @@ if (is_post()) {
         if (strlen($ib) === 7) fv_cfg_set('ibge_municipio', $ib);
         if ($old !== [(string) $a, (string) $m]) fv_recalc_all();
         flash('ok', 'Configurações salvas.' . (!empty($_POST['pagina_publica']) ? ' A página Fiscalize Você está ABERTA ao público.' : ' A página continua oculta.'));
+        redirect(url('/admin/fiscalize.php?aba=config'));
+    }
+    if ($do === 'avisos_enviar') {
+        try {
+            $r = fva_enviar(true);
+            flash($r['falhas'] ? 'err' : 'ok', $r['erro'] && !$r['enviados'] && !$r['falhas'] ? 'Avisos: ' . $r['erro'] . '.' :
+                "Avisos: {$r['feed']} editais novos entraram na lista; {$r['enviados']} e-mails enviados" . ($r['falhas'] ? ", {$r['falhas']} falharam ({$r['erro']})" : '') . '.' .
+                (!$r['enviados'] && !$r['falhas'] ? ' Ninguém tinha edital novo para receber.' : ''));
+        } catch (Throwable $ex) { flash('err', 'O envio falhou: ' . $ex->getMessage()); }
         redirect(url('/admin/fiscalize.php?aba=config'));
     }
     if ($do === 'ref_add') {
@@ -136,6 +148,8 @@ admin_head('Fiscalize Você', 'fv');
       <div class="fd"><label for="la">"Acima da referência" a partir de (%)</label><input type="number" id="la" name="limite_acima" min="1" max="500" value="<?= e(fv_cfg('limite_acima')) ?>"></div>
       <div class="fd"><label for="lm">"Muito acima" a partir de (%)</label><input type="number" id="lm" name="limite_muito_acima" min="2" max="1000" value="<?= e(fv_cfg('limite_muito_acima')) ?>"></div>
     </div>
+    <label class="check" style="margin:4px 0 6px"><input type="checkbox" name="avisos_ativos" value="1"<?= fv_cfg('avisos_ativos') === '1' ? ' checked' : '' ?>> Avisos de editais por e-mail ligados</label>
+    <p class="hint small muted" style="margin:0 0 16px">Ligado, aparece na página o formulário "Saiba quando a Prefeitura for contratar" e quem confirmar o e-mail recebe um resumo por dia com os editais novos ainda abertos a propostas. Desligado, ninguém recebe nada.</p>
     <h2 style="margin-top:6px">Coleta</h2>
     <div class="fd"><label for="cd">Buscar compras desde</label><input type="date" id="cd" name="coleta_desde" value="<?= e(fv_cfg('coleta_desde')) ?>"><p class="hint">Vale para a primeira carga. Depois a coleta pega só o que mudou desde a última vez.</p></div>
     <div class="fd"><label for="cn">CNPJ dos órgãos (separe por vírgula)</label><input type="text" id="cn" name="orgaos_cnpj" value="<?= e(implode(', ', array_map('fv_cnpj', explode(',', fv_cfg('orgaos_cnpj'))))) ?>"><p class="hint">28.606.630/0001-23 = Município de Nova Friburgo. O filtro por cidade do PNCP também traz Câmara e órgãos federais, por isso o filtro por CNPJ.</p></div>
@@ -148,6 +162,13 @@ admin_head('Fiscalize Você', 'fv');
     <pre class="code">10 3 * * * /usr/local/bin/php $HOME/maicongoncalves.com.br/tools/fiscalize-coletar.php &gt;/dev/null 2&gt;&amp;1</pre>
     <p class="small muted">Na primeira carga são centenas de compras. Para esvaziar a fila mais rápido, deixe o cron de hora em hora por um ou dois dias (<code>10 * * * *</code>) e depois volte para uma vez por dia.</p>
     <p class="small">Última lista: <b><?= fv_cfg('ultima_lista') ? date('d/m/Y H:i', strtotime(fv_cfg('ultima_lista'))) : 'nunca' ?></b> · Compras na fila de itens: <b><?= $fila ?></b></p>
+<?php $avs = fva_stats(); ?>
+    <h2 style="margin-top:18px">Avisos de editais</h2>
+    <p class="small"><?= fva_ativo() ? '<span class="badge badge--pub">Ligados</span>' : '<span class="badge badge--draft">Desligados</span>' ?>
+      <b><?= $avs['ativos'] ?></b> inscritos confirmados · <?= $avs['pendentes'] ?> sem confirmar · <?= $avs['sairam'] ?> saíram<br>
+      Editais avisados nos últimos 30 dias: <b><?= $avs['abertos'] ?></b> · Último envio: <b><?= fv_cfg('avisos_ultimo') ? date('d/m/Y H:i', strtotime(fv_cfg('avisos_ultimo'))) : 'nunca' ?></b></p>
+    <p class="small muted">O resumo sai sozinho no fim da coleta diária. Cada pessoa recebe no máximo um e-mail por dia. No plano grátis do Brevo o limite é de 300 e-mails por dia.</p>
+    <form method="post" data-confirm="Enviar agora o resumo de editais novos para os inscritos?"><?= csrf_field() ?><input type="hidden" name="do" value="avisos_enviar"><button class="btn btn--ghost" type="submit"<?= fva_ativo() ? '' : ' disabled' ?>><?= icon('paper-plane-tilt') ?>Enviar resumo agora</button></form>
     <h2 style="margin-top:18px">Registro</h2>
     <ul class="fv-log">
 <?php foreach ($logs as $l): ?>

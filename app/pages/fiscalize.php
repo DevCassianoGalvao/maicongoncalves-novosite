@@ -11,7 +11,7 @@ $meta = ($meta ?? []) + ['title' => 'Fiscalize Você – compras da Prefeitura d
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="<?= B ?>/site.css?v=e1b5aa9d">
+<link rel="stylesheet" href="<?= B ?>/site.css?v=23ccda99">
 <script>(function(){var d=document.documentElement,skip=false;d.classList.add('js');try{skip=sessionStorage.getItem('mgNav')==='1';sessionStorage.removeItem('mgNav')}catch(e){}
 if(!skip&&false&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('has-intro');setTimeout(function(){d.classList.remove('has-intro')},6000)}})();</script>
 </head>
@@ -105,6 +105,8 @@ $fvShown = array_slice($fvItems, 0, $fvPage * $fvPerPage);
 $fvQs = function (array $over) { $q = array_filter(array_merge(array_intersect_key($_GET, array_flip(['periodo', 'de', 'ate', 'secretaria', 'busca', 'situacao', 'ordem'])), $over), 'strlen'); return url('/fiscalize-voce/') . ($q ? '?' . http_build_query($q) : ''); };
 $fvLimA = (int) fv_cfg('limite_acima'); $fvLimM = (int) fv_cfg('limite_muito_acima');
 $fvWa = preg_replace('/\D/', '', (string) (settings_all()['whatsapp'] ?? ''));
+$fvAv = fva_ativo();
+$fvAvShow = $fvAv || auth_user() !== null; // desligado: só o painel vê (prévia)
 ?>
 <main class="fv">
 <section class="ph-hero ph-hero--c fv-hero">
@@ -204,6 +206,43 @@ $fvWa = preg_replace('/\D/', '', (string) (settings_all()['whatsapp'] ?? ''));
   </div>
 </section>
 
+<?php if ($fvAvShow): ?>
+<section class="sec sec--mist fva-sec" id="avisos">
+  <div class="wrap fva-in">
+    <div class="fva-txt">
+      <span class="im-eyb"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,44H32A12,12,0,0,0,20,56V192a20,20,0,0,0,20,20H216a20,20,0,0,0,20-20V56A12,12,0,0,0,224,44ZM193.15,68,128,127.72,62.85,68ZM44,188V83.28l75.89,69.57a12,12,0,0,0,16.22,0L212,83.28V188Z"/></svg>Avisos de editais</span>
+      <h2 class="h2">Saiba quando a Prefeitura for contratar</h2>
+      <p class="lead">Receba por e-mail os editais novos da Prefeitura de Nova Friburgo, com o que vai ser comprado, o valor estimado e o prazo para enviar proposta.</p>
+      <ul class="fva-pts">
+        <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M232,96a7.89,7.89,0,0,0-.3-2.2L217.35,43.6A16.07,16.07,0,0,0,202,32H54A16.07,16.07,0,0,0,38.65,43.6L24.31,93.8A7.89,7.89,0,0,0,24,96h0v16a40,40,0,0,0,16,32v72a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V144a40,40,0,0,0,16-32V96ZM54,48H202l11.42,40H42.61Zm50,56h48v8a24,24,0,0,1-48,0Zm-16,0v8a24,24,0,0,1-35.12,21.26,7.88,7.88,0,0,0-1.82-1.06A24,24,0,0,1,40,112v-8ZM200,208H56V151.2a40.57,40.57,0,0,0,8,.8,40,40,0,0,0,32-16,40,40,0,0,0,64,0,40,40,0,0,0,32,16,40.57,40.57,0,0,0,8-.8Zm4.93-75.8a8.08,8.08,0,0,0-1.8,1.05A24,24,0,0,1,168,112v-8h48v8A24,24,0,0,1,204.93,132.2Z"/></svg><span>Para empresas, MEIs e prestadores de serviço da cidade disputarem as compras públicas.</span></li>
+        <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M230.6,49.53A15.81,15.81,0,0,0,216,40H40A16,16,0,0,0,28.19,66.76l.08.09L96,139.17V216a16,16,0,0,0,24.87,13.32l32-21.34A16,16,0,0,0,160,194.66V139.17l67.74-72.32.08-.09A15.8,15.8,0,0,0,230.6,49.53ZM40,56h0Zm106.18,74.58A8,8,0,0,0,144,136v58.66L112,216V136a8,8,0,0,0-2.16-5.47L40,56H216Z"/></svg><span>Escolha as áreas ou palavras que interessam. Ou receba tudo.</span></li>
+        <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Zm-38.34-85.66a8,8,0,0,1,0,11.32l-48,48a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L116,164.69l42.34-42.35A8,8,0,0,1,169.66,122.34Z"/></svg><span>No máximo um e-mail por dia, só quando sair edital novo. Sai quando quiser.</span></li>
+      </ul>
+    </div>
+<?php if (!$fvAv): ?>    <p class="fv-preview fva-prev" role="status"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M56.88,31.93A12,12,0,1,0,39.12,48.07l16,17.65C20.67,88.66,5.72,121.58,5,123.13a12.08,12.08,0,0,0,0,9.75c.37.82,9.13,20.26,28.49,39.61C59.37,198.34,92,212,128,212a131.34,131.34,0,0,0,51-10l20.09,22.1a12,12,0,0,0,17.76-16.14ZM128,188c-29.59,0-55.47-10.73-76.91-31.88A130.69,130.69,0,0,1,29.52,128c5.27-9.31,18.79-29.9,42-44.29l90.09,99.11A109.33,109.33,0,0,1,128,188Zm123-55.12c-.36.81-9,20-28,39.16a12,12,0,1,1-17-16.9A130.48,130.48,0,0,0,226.48,128a130.36,130.36,0,0,0-21.57-28.12C183.46,78.73,157.59,68,128,68c-3.35,0-6.7.14-10,.42a12,12,0,1,1-2-23.91c3.93-.34,8-.51,12-.51,36,0,68.63,13.67,94.49,39.52,19.35,19.35,28.11,38.8,28.48,39.61A12.08,12.08,0,0,1,251,132.88Z"/></svg><span>Prévia: os avisos estão <b>desligados</b>. Só quem está logado vê este bloco. Para ligar: Painel › Fiscalize Você › Configurações.</span></p>
+<?php endif; ?>
+    <form class="fva-card" id="fva-form" novalidate>
+      <input type="hidden" name="t" value="">
+      <div class="fv-hp" aria-hidden="true"><label>Site <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="fva-row">
+        <div class="fd"><label for="fva-e">Seu e-mail</label><input id="fva-e" name="email" type="email" maxlength="190" required autocomplete="email" placeholder="voce@empresa.com.br"></div>
+        <div class="fd"><label for="fva-n">Nome ou empresa <small>(opcional)</small></label><input id="fva-n" name="nome" maxlength="120" autocomplete="organization"></div>
+      </div>
+      <fieldset class="fva-areas"><legend>Áreas <small>(deixe em branco para receber todas)</small></legend>
+<?php foreach (FVA_AREAS as $k => $a): ?>
+        <label class="fva-chk"><input type="checkbox" name="areas[]" value="<?= e($k) ?>"><span><?= e($a[0]) ?></span></label>
+<?php endforeach; ?>
+      </fieldset>
+      <div class="fd"><label for="fva-p">Palavras-chave <small>(opcional, separe por vírgula)</small></label><input id="fva-p" name="palavras" maxlength="500" placeholder="Ex.: merenda, asfalto, uniforme"></div>
+      <label class="fva-chk fva-ok-chk"><input type="checkbox" name="aceite" value="1" required><span>Quero receber os avisos de editais por e-mail. Li a <a href="<?= B ?>/privacidade/" target="_blank">Política de Privacidade</a>.</span></label>
+      <p class="fva-msg" id="fva-msg" role="alert" hidden></p>
+      <button class="btn btn--orange" type="submit"><span>Quero receber os editais</span><span class="btn-i"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M230.14,25.86a20,20,0,0,0-19.57-5.11l-.22.07L18.44,79a20,20,0,0,0-3.06,37.25L99,157l40.71,83.65a19.81,19.81,0,0,0,18,11.38c.57,0,1.15,0,1.73-.07A19.82,19.82,0,0,0,177,237.56L235.18,45.65a1.42,1.42,0,0,0,.07-.22A20,20,0,0,0,230.14,25.86ZM156.91,221.07l-34.37-70.64,46-45.95a12,12,0,0,0-17-17l-46,46L34.93,99.09,210,46Z"/></svg><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M230.14,25.86a20,20,0,0,0-19.57-5.11l-.22.07L18.44,79a20,20,0,0,0-3.06,37.25L99,157l40.71,83.65a19.81,19.81,0,0,0,18,11.38c.57,0,1.15,0,1.73-.07A19.82,19.82,0,0,0,177,237.56L235.18,45.65a1.42,1.42,0,0,0,.07-.22A20,20,0,0,0,230.14,25.86ZM156.91,221.07l-34.37-70.64,46-45.95a12,12,0,0,0-17-17l-46,46L34.93,99.09,210,46Z"/></svg></span></button>
+      <p class="fva-h">Vamos mandar um link para confirmar o seu e-mail. Os editais vêm do Portal Nacional de Contratações Públicas (PNCP).</p>
+    </form>
+  </div>
+</section>
+<?php endif; ?>
+
 <section class="sec fv-about" id="como-ler">
   <div class="wrap fv-about-in">
     <div>
@@ -261,6 +300,26 @@ $fvWa = preg_replace('/\D/', '', (string) (settings_all()['whatsapp'] ?? ''));
       });
     });
     datas.querySelectorAll('input').forEach(function (i) { i.addEventListener('change', function () { if (datas.querySelector('[name=de]').value) f.submit(); }); });
+  }
+  var af = document.getElementById('fva-form');
+  if (af) {
+    af.t.value = Date.now();
+    var am = document.getElementById('fva-msg');
+    af.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var show = function (ok, t) { am.hidden = false; am.className = 'fva-msg' + (ok ? ' is-ok' : ''); am.textContent = t; };
+      if (!af.email.value || !af.email.checkValidity()) { show(false, 'Confira o e-mail digitado.'); af.email.focus(); return; }
+      if (!af.aceite.checked) { show(false, 'Marque que você quer receber os avisos.'); return; }
+      var btn = af.querySelector('button[type=submit]'); btn.disabled = true;
+      fetch(document.documentElement.getAttribute('data-base') + '/api/fiscalize-avisos.php', { method: 'POST', body: new FormData(af), credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j.ok) { show(true, 'Quase lá! Enviamos um link para ' + af.email.value + '. Abra o e-mail e clique em Confirmar (veja também o spam).'); af.reset(); af.t.value = Date.now(); }
+          else show(false, j.error || 'Não foi possível se inscrever agora.');
+        })
+        .catch(function () { show(false, 'Sem conexão no momento. Tente de novo.'); })
+        .then(function () { btn.disabled = false; });
+    });
   }
   var dlg = document.getElementById('fv-dlg'), form = document.getElementById('fv-err-form'), msg = document.getElementById('fv-dlg-msg'), lab = document.getElementById('fv-dlg-item');
   if (!dlg || !dlg.showModal) return;

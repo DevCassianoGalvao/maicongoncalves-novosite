@@ -37,6 +37,8 @@ $fvShown = array_slice($fvItems, 0, $fvPage * $fvPerPage);
 $fvQs = function (array $over) { $q = array_filter(array_merge(array_intersect_key($_GET, array_flip(['periodo', 'de', 'ate', 'secretaria', 'busca', 'situacao', 'ordem'])), $over), 'strlen'); return url('/fiscalize-voce/') . ($q ? '?' . http_build_query($q) : ''); };
 $fvLimA = (int) fv_cfg('limite_acima'); $fvLimM = (int) fv_cfg('limite_muito_acima');
 $fvWa = preg_replace('/\D/', '', (string) (settings_all()['whatsapp'] ?? ''));
+$fvAv = fva_ativo();
+$fvAvShow = $fvAv || auth_user() !== null; // desligado: só o painel vê (prévia)
 ?>
 <main class="fv">
 <section class="ph-hero ph-hero--c fv-hero">
@@ -136,6 +138,43 @@ $fvWa = preg_replace('/\D/', '', (string) (settings_all()['whatsapp'] ?? ''));
   </div>
 </section>
 
+<?php if ($fvAvShow): ?>
+<section class="sec sec--mist fva-sec" id="avisos">
+  <div class="wrap fva-in">
+    <div class="fva-txt">
+      <span class="im-eyb">{{ib:envelope-simple}}Avisos de editais</span>
+      <h2 class="h2">Saiba quando a Prefeitura for contratar</h2>
+      <p class="lead">Receba por e-mail os editais novos da Prefeitura de Nova Friburgo, com o que vai ser comprado, o valor estimado e o prazo para enviar proposta.</p>
+      <ul class="fva-pts">
+        <li>{{i:storefront}}<span>Para empresas, MEIs e prestadores de serviço da cidade disputarem as compras públicas.</span></li>
+        <li>{{i:funnel}}<span>Escolha as áreas ou palavras que interessam. Ou receba tudo.</span></li>
+        <li>{{i:calendar-check}}<span>No máximo um e-mail por dia, só quando sair edital novo. Sai quando quiser.</span></li>
+      </ul>
+    </div>
+<?php if (!$fvAv): ?>    <p class="fv-preview fva-prev" role="status">{{ib:eye-slash}}<span>Prévia: os avisos estão <b>desligados</b>. Só quem está logado vê este bloco. Para ligar: Painel › Fiscalize Você › Configurações.</span></p>
+<?php endif; ?>
+    <form class="fva-card" id="fva-form" novalidate>
+      <input type="hidden" name="t" value="">
+      <div class="fv-hp" aria-hidden="true"><label>Site <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="fva-row">
+        <div class="fd"><label for="fva-e">Seu e-mail</label><input id="fva-e" name="email" type="email" maxlength="190" required autocomplete="email" placeholder="voce@empresa.com.br"></div>
+        <div class="fd"><label for="fva-n">Nome ou empresa <small>(opcional)</small></label><input id="fva-n" name="nome" maxlength="120" autocomplete="organization"></div>
+      </div>
+      <fieldset class="fva-areas"><legend>Áreas <small>(deixe em branco para receber todas)</small></legend>
+<?php foreach (FVA_AREAS as $k => $a): ?>
+        <label class="fva-chk"><input type="checkbox" name="areas[]" value="<?= e($k) ?>"><span><?= e($a[0]) ?></span></label>
+<?php endforeach; ?>
+      </fieldset>
+      <div class="fd"><label for="fva-p">Palavras-chave <small>(opcional, separe por vírgula)</small></label><input id="fva-p" name="palavras" maxlength="500" placeholder="Ex.: merenda, asfalto, uniforme"></div>
+      <label class="fva-chk fva-ok-chk"><input type="checkbox" name="aceite" value="1" required><span>Quero receber os avisos de editais por e-mail. Li a <a href="/privacidade/" target="_blank">Política de Privacidade</a>.</span></label>
+      <p class="fva-msg" id="fva-msg" role="alert" hidden></p>
+      <button class="btn btn--orange" type="submit"><span>Quero receber os editais</span><span class="btn-i">{{ib:paper-plane-tilt}}{{ib:paper-plane-tilt}}</span></button>
+      <p class="fva-h">Vamos mandar um link para confirmar o seu e-mail. Os editais vêm do Portal Nacional de Contratações Públicas (PNCP).</p>
+    </form>
+  </div>
+</section>
+<?php endif; ?>
+
 <section class="sec fv-about" id="como-ler">
   <div class="wrap fv-about-in">
     <div>
@@ -193,6 +232,26 @@ $fvWa = preg_replace('/\D/', '', (string) (settings_all()['whatsapp'] ?? ''));
       });
     });
     datas.querySelectorAll('input').forEach(function (i) { i.addEventListener('change', function () { if (datas.querySelector('[name=de]').value) f.submit(); }); });
+  }
+  var af = document.getElementById('fva-form');
+  if (af) {
+    af.t.value = Date.now();
+    var am = document.getElementById('fva-msg');
+    af.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var show = function (ok, t) { am.hidden = false; am.className = 'fva-msg' + (ok ? ' is-ok' : ''); am.textContent = t; };
+      if (!af.email.value || !af.email.checkValidity()) { show(false, 'Confira o e-mail digitado.'); af.email.focus(); return; }
+      if (!af.aceite.checked) { show(false, 'Marque que você quer receber os avisos.'); return; }
+      var btn = af.querySelector('button[type=submit]'); btn.disabled = true;
+      fetch(document.documentElement.getAttribute('data-base') + '/api/fiscalize-avisos.php', { method: 'POST', body: new FormData(af), credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j.ok) { show(true, 'Quase lá! Enviamos um link para ' + af.email.value + '. Abra o e-mail e clique em Confirmar (veja também o spam).'); af.reset(); af.t.value = Date.now(); }
+          else show(false, j.error || 'Não foi possível se inscrever agora.');
+        })
+        .catch(function () { show(false, 'Sem conexão no momento. Tente de novo.'); })
+        .then(function () { btn.disabled = false; });
+    });
   }
   var dlg = document.getElementById('fv-dlg'), form = document.getElementById('fv-err-form'), msg = document.getElementById('fv-dlg-msg'), lab = document.getElementById('fv-dlg-item');
   if (!dlg || !dlg.showModal) return;

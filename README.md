@@ -103,6 +103,10 @@ Auditoria: tabela `mcp_log` (ferramenta, parâmetros sem texto do corpo, IP, res
 - Curadoria: compras entram como "nova"; só as "publicadas" aparecem. Itens corrigidos à mão não são sobrescritos pela coleta.
 - Referências: cadastradas no painel (com fonte e link) ou, para materiais, a mediana do mesmo item em outras compras da Prefeitura (sempre marcada para conferir).
 - Código: `app/fiscalize.php`, `admin/fiscalize*.php`, `site/src/fiscalize.html`, `api/fiscalize-erro.php`.
+- **Avisos de editais por e-mail** (`app/fiscalize_avisos.php`): liga/desliga em Painel › Fiscalize Você › Configurações (`avisos_ativos`). Ligado, a página mostra o formulário "Saiba quando a Prefeitura for contratar" (e-mail + áreas e/ou palavras-chave). A pessoa confirma pelo link do e-mail (dupla confirmação) e gerencia ou sai em `/avisos-de-editais/?t=TOKEN`.
+  - Entram editais com prazo de proposta ainda aberto (`dataEncerramentoProposta` do PNCP) ou, sem esse dado, das modalidades com disputa publicados nos últimos 3 dias. Dispensa e inexigibilidade sem prazo não entram.
+  - O resumo sai no fim de `tools/fiscalize-coletar.php` (não precisa de cron novo), no máximo 1 e-mail por pessoa por dia; botão "Enviar resumo agora" no painel. Tabela `fv_avisos`; coluna `fv_compras.aviso_em`.
+  - Envio pelo Brevo (mesmo remetente dos avisos de artigo). Plano grátis: 300 e-mails/dia.
 
 ## Amigos do Bem (instituições que recebem doações)
 

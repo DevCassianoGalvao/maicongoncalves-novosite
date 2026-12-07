@@ -117,6 +117,7 @@ page('amigos', 'Amigos do Bem – onde doar em Nova Friburgo | Vereador Maicon G
 page('amigos-inst', 'Amigos do Bem | Vereador Maicon Gonçalves', '', read('amigos-inst.html'), ft_top='on-white', kind='amigos')
 page('amigos-atualizar', 'Amigos do Bem | Vereador Maicon Gonçalves', '', read('amigos-atualizar.html'), ft_top='on-white', kind='amigos')
 page('privacidade', 'Política de privacidade – Vereador Maicon Gonçalves', 'Como o gabinete do vereador Maicon Gonçalves trata os dados enviados pelo site, de acordo com a LGPD.', read('privacidade.html'), ft_top='on-white', kind='privacidade')
+page('avisos-editais', 'Avisos de editais – Fiscalize Você | Vereador Maicon Gonçalves', '', read('avisos-editais.html'), kind='descadastrar')
 page('descadastrar', 'Descadastrar – Vereador Maicon Gonçalves', '', read('descadastrar.html'), kind='descadastrar')
 page('404', 'Página não encontrada – ' + T, '', read('404.html'), kind='404')
 

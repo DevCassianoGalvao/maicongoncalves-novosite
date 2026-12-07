@@ -1,0 +1,80 @@
+<?php
+// Avisos de editais: confirmar (?t=TOKEN&c=1), mudar as escolhas ou sair (?t=TOKEN&sair=1). O token do e-mail é a "senha".
+$avTok = (string) ($_GET['t'] ?? $_POST['t'] ?? '');
+$avS = preg_match('/^[a-f0-9]{32}$/', $avTok) && db_or_null() ? q('SELECT * FROM fv_avisos WHERE token = ?', [$avTok])->fetch() : null;
+$avMsg = '';
+if ($avS && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    $acao = (string) ($_POST['acao'] ?? '');
+    if ($acao === 'sair') {
+        q('UPDATE fv_avisos SET saiu_em = NOW(), pendente = NULL WHERE id = ?', [$avS['id']]);
+        app_log('fiscalize', 'avisos: saiu ' . $avS['email']);
+        $avMsg = 'saiu';
+    } elseif ($acao === 'salvar' && $avS['confirmado_em'] && !$avS['saiu_em']) {
+        $p = fva_prefs($_POST['areas'] ?? [], mb_substr((string) ($_POST['palavras'] ?? ''), 0, 500));
+        q('UPDATE fv_avisos SET areas = ?, palavras = ? WHERE id = ?', [implode(',', $p['areas']) ?: null, implode('|', $p['palavras']) ?: null, $avS['id']]);
+        $avMsg = 'salvo';
+    } elseif ($acao === 'voltar') {
+        q('UPDATE fv_avisos SET saiu_em = NULL, confirmado_em = COALESCE(confirmado_em, NOW()), visto_ate = NOW() WHERE id = ?', [$avS['id']]);
+        $avMsg = 'voltou';
+    }
+    $avS = q('SELECT * FROM fv_avisos WHERE id = ?', [$avS['id']])->fetch();
+} elseif ($avS && isset($_GET['c']) && $avS['pendente']) {
+    $avS = fva_confirmar($avS);
+    app_log('fiscalize', 'avisos: confirmou ' . $avS['email']);
+    $avMsg = 'confirmado';
+}
+$avSair = $avS && isset($_GET['sair']) && !$avS['saiu_em'] && $avMsg === '';
+$avAreas = $avS ? array_filter(explode(',', (string) $avS['areas'])) : [];
+$avPal = $avS ? array_filter(explode('|', (string) $avS['palavras'])) : [];
+$avMask = $avS ? preg_replace('/^(.{2}).*(@.*)$/u', '$1•••$2', $avS['email']) : '';
+?>
+<main class="fv">
+<section class="ph-hero ph-hero--c"><div class="hero-bg" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span></div>
+  <div class="wrap ph-hero-in">
+<?php if (!$avS): ?>
+    <h1 class="h1"><span class="scr">Link inválido{{scr}}</span></h1>
+    <p class="lead">Este link não é válido ou expirou. Para receber os avisos de editais, faça a inscrição de novo na página Fiscalize Você.</p>
+<?php elseif ($avMsg === 'saiu' || ($avS['saiu_em'] && $avMsg !== 'voltou')): ?>
+    <h1 class="h1"><span class="scr">Pronto{{scr}}</span></h1>
+    <p class="lead">O e-mail <?= e($avMask) ?> não vai mais receber os avisos de editais.</p>
+    <form method="post" class="hero-cta" style="justify-content:center"><input type="hidden" name="t" value="<?= e($avTok) ?>"><input type="hidden" name="acao" value="voltar">
+      <button class="btn btn--ghost" type="submit"><span>Saí sem querer: voltar a receber</span><span class="btn-i">{{ib:arrow-counter-clockwise}}{{ib:arrow-counter-clockwise}}</span></button></form>
+<?php elseif ($avSair): ?>
+    <h1 class="h1"><span class="scr">Parar de receber{{scr}}</span></h1>
+    <p class="lead">Confirme para que o e-mail <?= e($avMask) ?> deixe de receber os avisos de editais.</p>
+    <form method="post" class="hero-cta" style="justify-content:center"><input type="hidden" name="t" value="<?= e($avTok) ?>"><input type="hidden" name="acao" value="sair">
+      <button class="btn btn--orange" type="submit"><span>Confirmar</span><span class="btn-i">{{ib:check}}{{ib:check}}</span></button></form>
+<?php elseif (!$avS['confirmado_em']): ?>
+    <h1 class="h1"><span class="scr">Falta confirmar{{scr}}</span></h1>
+    <p class="lead">Abra o e-mail que enviamos para <?= e($avMask) ?> e clique em <b>Confirmar</b>. Sem a confirmação, nada é enviado.</p>
+<?php else: ?>
+    <h1 class="h1"><span class="scr"><?= $avMsg === 'confirmado' || $avMsg === 'voltou' ? 'Tudo certo!{{scr}}' : 'Seus avisos{{scr}}' ?></span></h1>
+    <p class="lead"><?= $avMsg === 'confirmado' || $avMsg === 'voltou' ? 'O e-mail ' . e($avMask) . ' vai receber os editais novos da Prefeitura de Nova Friburgo. No máximo um e-mail por dia, só quando houver edital novo.' : 'Avisos de editais para ' . e($avMask) . '. Mude o que quiser e salve.' ?></p>
+<?php endif; ?>
+  </div></section>
+
+<?php if ($avS && $avS['confirmado_em'] && !$avS['saiu_em'] && !$avSair): ?>
+<section class="sec">
+  <div class="wrap fva-wrap">
+<?php if ($avMsg === 'salvo'): ?>    <p class="fva-ok" role="status">{{ib:check-circle}}<span>Escolhas salvas.</span></p>
+<?php endif; ?>
+    <form method="post" class="fva-card">
+      <input type="hidden" name="t" value="<?= e($avTok) ?>"><input type="hidden" name="acao" value="salvar">
+      <h2 class="h3">O que você quer receber</h2>
+      <p class="fva-h">Deixe tudo desmarcado e sem palavras para receber <b>todos</b> os editais.</p>
+      <fieldset class="fva-areas"><legend>Áreas</legend>
+<?php foreach (FVA_AREAS as $k => $a): ?>
+        <label class="fva-chk"><input type="checkbox" name="areas[]" value="<?= e($k) ?>"<?= in_array($k, $avAreas, true) ? ' checked' : '' ?>><span><?= e($a[0]) ?></span></label>
+<?php endforeach; ?>
+      </fieldset>
+      <div class="fd"><label for="fva-p">Palavras-chave <small>(separe por vírgula)</small></label><input id="fva-p" name="palavras" maxlength="500" value="<?= e(implode(', ', $avPal)) ?>" placeholder="Ex.: merenda, asfalto, uniforme"></div>
+      <p class="fva-h">Com áreas e palavras, chega o edital que bater com qualquer uma delas. Editais em que não identificamos a área também chegam.</p>
+      <div class="fva-acts">
+        <button class="btn btn--orange" type="submit"><span>Salvar escolhas</span><span class="btn-i">{{ib:check}}{{ib:check}}</span></button>
+        <a class="fva-sair" href="<?= e(url('/avisos-de-editais/')) ?>?t=<?= e($avTok) ?>&amp;sair=1">Parar de receber</a>
+      </div>
+    </form>
+  </div>
+</section>
+<?php endif; ?>
+</main>

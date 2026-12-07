@@ -5,6 +5,7 @@ defined('APP') or exit;
  * Envia um e-mail transacional pela API do Brevo.
  * $attachments: lista de ['name' => 'foto.jpg', 'content' => bytes]
  * $opts (para e-mails ao cidadão): 'to' => [['email' => .., 'name' => ..]], 'sender' => ['email' => .., 'name' => ..], 'tag' => '..'
+ *   'headers' => ['List-Unsubscribe' => '<url>'] (opcional)
  *   Sem 'to', vai para o gabinete (MAIL_TO, com MAIL_BCC).
  * Retorna [true, messageId] ou [false, mensagem de erro].
  */
@@ -32,6 +33,7 @@ function brevo_send(string $subject, string $html, string $text, array $attachme
     $bcc = empty($opts['to']) ? array_filter(array_map('trim', explode(',', (string) env('MAIL_BCC', '')))) : [];
     if ($bcc) $payload['bcc'] = array_map(function ($e) { return ['email' => $e]; }, array_values($bcc));
     if ($replyTo) $payload['replyTo'] = $replyTo;
+    if (!empty($opts['headers'])) $payload['headers'] = $opts['headers'];
     if ($attachments) {
         $payload['attachment'] = array_map(function ($a) { return ['name' => $a['name'], 'content' => base64_encode($a['content'])]; }, $attachments);
     }

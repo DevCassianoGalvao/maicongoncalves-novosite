@@ -29,6 +29,7 @@ $pages = [
     'fiscalize-voce'       => 'fiscalize',
     'privacidade'          => 'privacidade',
     'descadastrar'         => 'descadastrar',
+    'avisos-de-editais'    => 'avisos-editais',
 ];
 $legacy = [ // endereços antigos ou alternativos -> endereço oficial
     'index.html' => '/', 'index.php' => '/', 'home' => '/',
@@ -52,6 +53,7 @@ if ($slug === 'llms.txt') { require ROOT . '/app/llms.php'; exit; }
 if ($slug !== '' && substr($path, -1) !== '/' && strpos($slug, '.') === false) redirect(url('/' . $slug . '/') . $qs, 301);
 
 $meta = [];
+if ($slug === 'avisos-de-editais') { require_once ROOT . '/app/fiscalize_avisos.php'; if (db_or_null()) fva_tables(); $meta = ['robots' => 'noindex, nofollow']; header('Cache-Control: no-store'); }
 if ($slug === 'descadastrar') { require_once ROOT . '/app/tickets.php'; db_migrate(); $meta = ['robots' => 'noindex, nofollow']; header('Cache-Control: no-store'); }
 if ($slug === 'friburgo-no-mapa') {
     require_once ROOT . '/app/tickets.php';
@@ -64,8 +66,9 @@ if ($slug === 'friburgo-no-mapa') {
 }
 if ($slug === 'fiscalize-voce') {
     // Página oculta até o gabinete liberar (flag pagina_publica no banco). Oculta: 404 para quem não está logado no painel.
-    require_once ROOT . '/app/fiscalize.php';
+    require_once ROOT . '/app/fiscalize_avisos.php';
     require_once ROOT . '/app/auth.php';
+    fva_tables();
     $fvOpen = fv_is_public();
     if (!$fvOpen && (!db_or_null() || auth_user() === null)) render_404();
     header('Cache-Control: ' . ($fvOpen ? 'public, max-age=300' : 'no-store'));
