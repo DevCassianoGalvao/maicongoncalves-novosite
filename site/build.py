@@ -117,6 +117,9 @@ page('amigos', 'Amigos do Bem – onde doar em Nova Friburgo | Vereador Maicon G
 page('amigos-inst', 'Amigos do Bem | Vereador Maicon Gonçalves', '', read('amigos-inst.html'), ft_top='on-white', kind='amigos')
 page('amigos-atualizar', 'Amigos do Bem | Vereador Maicon Gonçalves', '', read('amigos-atualizar.html'), ft_top='on-white', kind='amigos')
 page('privacidade', 'Política de privacidade – Vereador Maicon Gonçalves', 'Como o gabinete do vereador Maicon Gonçalves trata os dados enviados pelo site, de acordo com a LGPD.', read('privacidade.html'), ft_top='on-white', kind='privacidade')
+page('obras', 'Obras da cidade | Vereador Maicon Gonçalves', '', read('obras.html'))
+page('mandato', 'O mandato em números | Vereador Maicon Gonçalves', '', read('mandato.html'))
+page('guia', 'Como resolver em Friburgo | Vereador Maicon Gonçalves', '', read('guia.html'))
 page('avisos-editais', 'Avisos de editais – Fiscalize Você | Vereador Maicon Gonçalves', '', read('avisos-editais.html'), kind='descadastrar')
 page('descadastrar', 'Descadastrar – Vereador Maicon Gonçalves', '', read('descadastrar.html'), kind='descadastrar')
 page('404', 'Página não encontrada – ' + T, '', read('404.html'), kind='404')
@@ -136,6 +139,9 @@ need = {(n, 'i') for n in ('facebook-logo', 'instagram-logo', 'tiktok-logo', 'yo
 need |= {(n, 'i') for n in ('heartbeat', 'graduation-cap', 'buildings', 'road-horizon', 'users-three', 'bank', 'storefront', 'hand-heart', 'bus', 'mask-happy', 'soccer-ball', 'plant', 'tree', 'drop', 'shield-check', 'receipt', 'house-line', 'circles-four')}  # Impostômetro: IM_ICONES em app/impostometro.php
 need |= {(n, 'if') for n in ('bowl-food', 't-shirt', 'bed', 'puzzle-piece', 'pencil-simple', 'hand-soap', 'baby', 'paw-print', 'armchair', 'book-open', 'hand-heart', 'hand-coins', 'gift', 'drop', 'first-aid-kit', 'tote', 'heart', 'house-line')}  # Amigos do Bem: AB_ICONES em app/amigos.php
 need |= {(n, 'i') for n in ('heartbeat', 'graduation-cap', 'hard-hat', 'leaf', 'hand-heart', 'traffic-cone', 'confetti', 'plant', 'briefcase')} | {('check', 'ib')}  # avisos de editais: FVA_AREAS em app/fiscalize_avisos.php
+need |= {(n, 'i') for n in ('file-text', 'seal-check', 'megaphone', 'clipboard-text', 'paper-plane-tilt', 'check-circle', 'calendar-check')}  # mp_numeros() em app/mandato.php
+gsrc = open(os.path.join(REPO, 'app', 'guia.php'), encoding='utf-8').read()  # ícones do guia (GUIA_CATS e 'ic' de cada guia)
+need |= {(n, 'i') for n in re.findall(r"'ic' => '([a-z0-9-]+)'", gsrc) + re.findall(r"=> \['[^']+', '([a-z0-9-]+)'\]", gsrc)}
 for f in glob.glob(os.path.join(REPO, '**', '*.php'), recursive=True):
     if '/vendor/' in f or '/app/pages/' in f: continue
     for name, w in re.findall(r"icon\('([a-z0-9-]+)'(?:,\s*'(bold|fill)')?\)", open(f, encoding='utf-8').read()):

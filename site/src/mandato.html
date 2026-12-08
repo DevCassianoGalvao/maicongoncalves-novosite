@@ -1,0 +1,187 @@
+<?php
+// O mandato em números (/mandato/) e a página de cada proposta com a consulta pública (/mandato/slug/).
+$mpP = $mpSlug !== '' ? $mpProjeto : null;
+?>
+<main class="im mp">
+<?php if (!$mpP): $mpN = mp_numeros(); $mpL = mp_list($mpLogged); $mpAte = mp_cfg('numeros_ate'); ?>
+<section class="ph-hero ph-hero--c im-hero mp-hero">
+  <div class="hero-bg" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span></div>
+  <div class="wrap ph-hero-in">
+    <span class="chip" data-h><i></i>Prestação de contas</span>
+    <h1 class="h1" data-split>O mandato em <span class="scr">números{{scr}}</span></h1>
+    <p class="lead" data-h>O que o vereador Maicon Gonçalves apresentou na Câmara, em que fase está cada proposta e onde a sua opinião conta.</p>
+  </div>
+</section>
+
+<section class="sec mp-nums-sec" aria-labelledby="mp-n">
+  <div class="wrap">
+    <h2 class="sr" id="mp-n">Números do mandato</h2>
+    <ul class="mp-nums">
+<?php foreach ($mpN as [$lab, $val, $ic]): ?>
+      <li><span class="gu-ic"><?= icon($ic) ?></span><b><?= e(is_numeric($val) ? number_format((float) $val, 0, ',', '.') : $val) ?></b><span><?= e($lab) ?></span></li>
+<?php endforeach; ?>
+    </ul>
+    <p class="im-src">{{i:info}}<span>Fonte: <?= e(mp_cfg('numeros_fonte')) ?><?= $mpAte ? ', atualizado em ' . e(date('d/m/Y', strtotime($mpAte))) : '' ?>. Ofícios e demandas resolvidas são contados automaticamente pelo Friburgo no Mapa.</span></p>
+  </div>
+</section>
+
+<section class="sec sec--mist im-sec" id="propostas">
+  <div class="wrap">
+    <div class="im-hd">
+      <span class="im-eyb">{{ib:file-text}}Propostas</span>
+      <h2 class="h2">Projetos e pedidos do mandato</h2>
+      <p class="lead">Toque em uma proposta para ver o que ela muda, em que fase está e, quando a consulta estiver aberta, dar a sua opinião.</p>
+    </div>
+<?php if (!$mpL): ?>
+    <p class="mp-empty">As propostas estão sendo cadastradas e aparecem aqui em breve.</p>
+<?php else: ?>
+    <ul class="mp-list">
+<?php foreach ($mpL as $p): $open = mp_consulta_aberta($p); $tot = (int) $p['v_apoio'] + (int) $p['v_contra']; ?>
+      <li>
+        <a class="mp-card<?= $open ? ' is-open' : '' ?>" href="/mandato/<?= e($p['slug']) ?>/">
+          <span class="mp-card-top"><span class="mp-tipo"><?= e(mp_tipo($p['tipo'])) ?><?= $p['numero'] ? ' nº ' . e($p['numero']) : '' ?></span><?= $p['status'] === 'rascunho' ? '<span class="mp-draft">rascunho</span>' : '' ?></span>
+          <span class="mp-card-t"><?= e($p['titulo']) ?></span>
+          <span class="mp-card-r"><?= e(str_limit((string) $p['resumo'], 170)) ?></span>
+          <span class="mp-card-ft">
+            <span class="mp-fase mp-fase--<?= e($p['fase']) ?>"><?= e(mp_fase($p['fase'])) ?></span>
+            <?php if ($open): ?><span class="mp-opine">{{ib:chat-circle-text}}Dê sua opinião</span><?php elseif ($tot): ?><span class="mp-votos"><?= $tot ?> opiniões</span><?php endif; ?>
+          </span>
+        </a>
+      </li>
+<?php endforeach; ?>
+    </ul>
+<?php endif; ?>
+  </div>
+</section>
+<?php else:
+  $open = mp_consulta_aberta($mpP); $a = (int) $mpP['v_apoio']; $c = (int) $mpP['v_contra']; $tot = $a + $c;
+  $pa = $tot ? round($a * 100 / $tot) : 0; $meu = mp_meu_voto((int) $mpP['id']); $coms = mp_comentarios((int) $mpP['id']);
+  $muda = array_values(array_filter(array_map('trim', preg_split('/\r?\n/', (string) $mpP['o_que_muda']))));
+  $fim = in_array($mpP['fase'], ['vetado', 'arquivado'], true); $idx = array_search($mpP['fase'], MP_CAMINHO, true);
+?>
+<section class="sec mp-det">
+  <div class="wrap gu-wrap">
+    <nav class="gu-bc" aria-label="Você está em"><a href="/mandato/">{{ib:arrow-left}}O mandato em números</a><span><?= e(mp_tipo($mpP['tipo'])) ?><?= $mpP['numero'] ? ' nº ' . e($mpP['numero']) : '' ?></span></nav>
+    <?php if ($mpP['status'] === 'rascunho'): ?><p class="mp-prev">Rascunho: só aparece para quem está logado no painel. Publique em Painel › Mandato.</p><?php endif; ?>
+    <header class="gu-head">
+      <?php if ($mpP['tema']): ?><span class="mp-tema"><?= e($mpP['tema']) ?></span><?php endif; ?>
+      <h1 class="h2"><?= e($mpP['titulo']) ?></h1>
+      <?php if ($mpP['resumo']): ?><p class="lead"><?= e($mpP['resumo']) ?></p><?php endif; ?>
+    </header>
+
+    <ol class="mp-steps<?= $fim ? ' is-end' : '' ?>" aria-label="Fase da proposta">
+<?php foreach (MP_CAMINHO as $i => $fk): $st = $idx === false ? ($fim ? 'done' : '') : ($i < $idx ? 'done' : ($i === $idx ? 'now' : '')); ?>
+      <li class="<?= $st ? 'is-' . $st : '' ?>"><span><?= e(MP_FASES[$fk]) ?></span></li>
+<?php endforeach; ?>
+    </ol>
+    <?php if ($fim): ?><p class="mp-endnote"><?= e(mp_fase($mpP['fase'])) ?><?= $mpP['fase_data'] ? ' em ' . e(date('d/m/Y', strtotime($mpP['fase_data']))) : '' ?>.</p><?php elseif ($mpP['fase_data']): ?><p class="mp-endnote">Fase atual desde <?= e(date('d/m/Y', strtotime($mpP['fase_data']))) ?>.</p><?php endif; ?>
+
+    <div class="gu-body">
+      <div class="gu-main">
+<?php if ($muda): ?>
+        <h2 class="h3">O que muda</h2>
+        <ul class="gu-list">
+<?php foreach ($muda as $m): ?>
+          <li>{{ib:check}}<span><?= e($m) ?></span></li>
+<?php endforeach; ?>
+        </ul>
+<?php endif; ?>
+<?php if ($mpP['documento_url']): ?>
+        <a class="btn btn--line mp-doc" href="<?= e($mpP['documento_url']) ?>" target="_blank" rel="noopener"><span>Ler o texto completo</span><span class="btn-i">{{ib:file-text}}{{ib:file-text}}</span></a>
+<?php endif; ?>
+
+        <div class="mp-coms" id="opinioes">
+          <h2 class="h3">Opiniões <?= $coms ? '<small>(' . count($coms) . ')</small>' : '' ?></h2>
+<?php if (!$coms): ?>
+          <p class="mp-empty"><?= $open ? 'Ninguém comentou ainda. Seja o primeiro.' : 'Nenhuma opinião publicada.' ?></p>
+<?php endif; ?>
+<?php foreach ($coms as $cm): ?>
+          <article class="mp-com">
+            <header><b><?= e(first_name($cm['nome'])) ?></b><?= $cm['bairro'] ? '<span>' . e($cm['bairro']) . '</span>' : '' ?><?= $cm['voto'] ? '<span class="mp-com-v mp-com-v--' . e($cm['voto']) . '">' . ($cm['voto'] === 'apoio' ? 'apoia' : 'não apoia') . '</span>' : '' ?><time><?= e(date('d/m/Y', strtotime($cm['criado_em']))) ?></time></header>
+            <p><?= nl2br(e($cm['texto'])) ?></p>
+<?php if ($cm['resposta']): ?>
+            <div class="mp-resp"><b>Resposta do gabinete</b><p><?= nl2br(e($cm['resposta'])) ?></p></div>
+<?php endif; ?>
+          </article>
+<?php endforeach; ?>
+        </div>
+      </div>
+
+      <aside class="gu-side">
+        <div class="mp-vote" id="mp-vote" data-projeto="<?= e($mpP['slug']) ?>">
+          <h2 class="h3"><?= $open ? 'Você apoia esta proposta?' : 'Resultado da consulta' ?></h2>
+<?php if ($open): ?>
+          <p class="mp-vote-h">Sua opinião ajuda o vereador a ajustar o texto antes da votação.<?= $mpP['consulta_ate'] ? ' Consulta aberta até ' . e(date('d/m/Y', strtotime($mpP['consulta_ate']))) . '.' : '' ?></p>
+          <div class="mp-vote-btns">
+            <button type="button" class="mp-vb mp-vb--apoio<?= $meu === 'apoio' ? ' is-on' : '' ?>" data-voto="apoio">{{ib:thumbs-up}}Apoio</button>
+            <button type="button" class="mp-vb mp-vb--contra<?= $meu === 'contra' ? ' is-on' : '' ?>" data-voto="contra">{{ib:thumbs-down}}Não apoio</button>
+          </div>
+<?php endif; ?>
+          <div class="mp-bar" aria-live="polite"<?= !$tot && $open ? ' hidden' : '' ?>>
+            <div class="mp-bar-t"><i style="width:<?= $pa ?>%"></i></div>
+            <p><b class="mp-n-a"><?= $a ?></b> apoiam · <b class="mp-n-c"><?= $c ?></b> não apoiam</p>
+          </div>
+          <p class="mp-vote-msg" hidden></p>
+        </div>
+<?php if ($open): ?>
+        <form class="mp-form" id="mp-form" novalidate>
+          <h2 class="h3">Deixe sua opinião</h2>
+          <input type="hidden" name="acao" value="comentario"><input type="hidden" name="projeto" value="<?= e($mpP['slug']) ?>"><input type="hidden" name="t" value="">
+          <div class="fv-hp" aria-hidden="true"><label>Site <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+          <div class="fd"><label for="mp-nome">Seu nome</label><input id="mp-nome" name="nome" maxlength="120" autocomplete="name" required></div>
+          <div class="fd"><label for="mp-bairro">Bairro <small>(opcional)</small></label><input id="mp-bairro" name="bairro" maxlength="120"></div>
+          <div class="fd"><label for="mp-texto">Sua opinião ou sugestão</label><textarea id="mp-texto" name="texto" maxlength="1500" required></textarea></div>
+          <div class="fd"><label for="mp-contato">E-mail ou WhatsApp <small>(opcional, não aparece no site)</small></label><input id="mp-contato" name="contato" maxlength="190"></div>
+          <label class="fva-chk fva-ok-chk"><input type="checkbox" name="aceite" value="1"><span>Concordo que meu primeiro nome, bairro e opinião apareçam nesta página depois de revisados. Li a <a href="/privacidade/" target="_blank">Política de Privacidade</a>.</span></label>
+          <p class="fva-msg" id="mp-msg" role="alert" hidden></p>
+          <button class="btn btn--orange" type="submit"><span>Enviar opinião</span><span class="btn-i">{{ib:paper-plane-tilt}}{{ib:paper-plane-tilt}}</span></button>
+          <p class="fva-h">As opiniões passam por uma revisão rápida antes de aparecer. Ofensas e propaganda não são publicadas.</p>
+        </form>
+<?php endif; ?>
+      </aside>
+    </div>
+  </div>
+</section>
+<?php endif; ?>
+</main>
+<?php if ($mpP && mp_consulta_aberta($mpP)): ?>
+<script>
+(function () {
+  var base = document.documentElement.getAttribute('data-base') + '/api/mandato-opiniao.php';
+  var box = document.getElementById('mp-vote'), msg = box.querySelector('.mp-vote-msg'), bar = box.querySelector('.mp-bar');
+  box.querySelectorAll('.mp-vb').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var fd = new FormData(); fd.append('acao', 'voto'); fd.append('projeto', box.getAttribute('data-projeto')); fd.append('voto', b.getAttribute('data-voto'));
+      box.querySelectorAll('.mp-vb').forEach(function (x) { x.disabled = true; });
+      fetch(base, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j.ok) { msg.hidden = false; msg.textContent = j.error || 'Não foi possível registrar agora.'; return; }
+        box.querySelectorAll('.mp-vb').forEach(function (x) { x.classList.toggle('is-on', x.getAttribute('data-voto') === j.voto); });
+        var t = j.apoio + j.contra; bar.hidden = false;
+        bar.querySelector('i').style.width = (t ? Math.round(j.apoio * 100 / t) : 0) + '%';
+        bar.querySelector('.mp-n-a').textContent = j.apoio; bar.querySelector('.mp-n-c').textContent = j.contra;
+        msg.hidden = false; msg.textContent = 'Voto registrado. Você pode mudar quando quiser.';
+        var fv = document.querySelector('#mp-form'); if (fv) fv.dataset.voto = j.voto;
+      }).catch(function () { msg.hidden = false; msg.textContent = 'Sem conexão no momento. Tente de novo.'; })
+        .then(function () { box.querySelectorAll('.mp-vb').forEach(function (x) { x.disabled = false; }); });
+    });
+  });
+  var f = document.getElementById('mp-form'), m = document.getElementById('mp-msg');
+  if (!f) return;
+  f.t.value = Date.now();
+  f.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var show = function (ok, t) { m.hidden = false; m.className = 'fva-msg' + (ok ? ' is-ok' : ''); m.textContent = t; };
+    if (f.nome.value.trim().length < 2) { show(false, 'Escreva seu nome.'); f.nome.focus(); return; }
+    if (f.texto.value.trim().length < 10) { show(false, 'Escreva sua opinião (pelo menos uma frase).'); f.texto.focus(); return; }
+    if (!f.aceite.checked) { show(false, 'Marque que concorda com a publicação.'); return; }
+    var fd = new FormData(f); if (f.dataset.voto) fd.append('voto', f.dataset.voto);
+    var btn = f.querySelector('button[type=submit]'); btn.disabled = true;
+    fetch(base, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j.ok) { show(true, 'Recebemos sua opinião, obrigado! Ela aparece aqui depois da revisão.'); f.reset(); f.t.value = Date.now(); }
+      else show(false, j.error || 'Não foi possível enviar agora.');
+    }).catch(function () { show(false, 'Sem conexão no momento. Tente de novo.'); }).then(function () { btn.disabled = false; });
+  });
+  var meu = box.querySelector('.mp-vb.is-on'); if (meu) f.dataset.voto = meu.getAttribute('data-voto');
+})();
+</script>
+<?php endif; ?>

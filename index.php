@@ -150,6 +150,60 @@ if ($slug === 'amigos-do-bem' || strpos($slug, 'amigos-do-bem/') === 0) {
     }
     render_404();
 }
+// Páginas novas (dez/2026): link aberto para qualquer pessoa, mas fora do menu, do sitemap e do Google (noindex).
+// Para indexar, tire o 'robots' de cada bloco e inclua o endereço em app/sitemap.php.
+if ($slug === 'obras-da-cidade') {
+    require_once ROOT . '/app/obras.php';
+    if (!db_or_null()) render_404();
+    ob_tables();
+    header('Cache-Control: public, max-age=120');
+    $meta = [
+        'title' => 'Obras da cidade – Nova Friburgo | Vereador Maicon Gonçalves',
+        'description' => 'As obras contratadas pela Prefeitura de Nova Friburgo: valor, empresa, prazo e situação, com fotos enviadas pelos moradores.',
+        'robots' => 'noindex, nofollow',
+    ];
+    include ROOT . '/app/pages/obras.php';
+    exit;
+}
+if ($slug === 'mandato' || preg_match('#^mandato/([a-z0-9-]+)$#', $slug, $m)) {
+    require_once ROOT . '/app/mandato.php';
+    require_once ROOT . '/app/auth.php';
+    if (!db_or_null()) render_404();
+    mp_tables();
+    $mpLogged = auth_user() !== null; // logado vê também os rascunhos
+    $mpSlug = $m[1] ?? '';
+    $mpProjeto = $mpSlug !== '' ? mp_get($mpSlug, $mpLogged) : null;
+    if ($mpSlug !== '' && !$mpProjeto) render_404();
+    header('Cache-Control: no-store');
+    $meta = $mpProjeto ? [
+        'title' => $mpProjeto['titulo'] . ' | Vereador Maicon Gonçalves',
+        'description' => str_limit((string) ($mpProjeto['resumo'] ?: $mpProjeto['titulo']), 160),
+        'robots' => 'noindex, nofollow',
+    ] : [
+        'title' => 'O mandato em números | Vereador Maicon Gonçalves',
+        'description' => 'Projetos de lei, indicações e pedidos do vereador Maicon Gonçalves, em que fase está cada um e onde a sua opinião conta.',
+        'robots' => 'noindex, nofollow',
+    ];
+    include ROOT . '/app/pages/mandato.php';
+    exit;
+}
+if ($slug === 'como-resolver' || preg_match('#^como-resolver/([a-z0-9-]+)$#', $slug, $m)) {
+    require_once ROOT . '/app/guia.php';
+    $guSlug = $m[1] ?? '';
+    if ($guSlug !== '' && !isset(GUIA[$guSlug])) render_404();
+    header('Cache-Control: public, max-age=600');
+    $meta = $guSlug !== '' ? [
+        'title' => GUIA[$guSlug]['t'] . ' – Como resolver em Friburgo',
+        'description' => str_limit(GUIA[$guSlug]['r'], 160),
+        'robots' => 'noindex, nofollow',
+    ] : [
+        'title' => 'Como resolver em Friburgo – guia prático | Vereador Maicon Gonçalves',
+        'description' => 'Quem procurar, o que levar e para onde ligar nos problemas mais comuns do dia a dia em Nova Friburgo.',
+        'robots' => 'noindex, nofollow',
+    ];
+    include ROOT . '/app/pages/guia.php';
+    exit;
+}
 if (isset($pages[$slug])) {
     include ROOT . '/app/pages/' . $pages[$slug] . '.php';
     exit;

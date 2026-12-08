@@ -140,3 +140,11 @@ Auditoria: tabela `mcp_log` (ferramenta, parâmetros sem texto do corpo, IP, res
 - Contador: último número oficial do ano + ritmo do mesmo período do ano anterior (estimativa, ajusta quando sai o próximo bimestre).
 - Seção "Ruas e obras": IPTU × urbanismo (função 15) × obras e equipamentos (investimentos), do primeiro ao último ano fechado, corrigidos pelo IPCA médio anual (IBGE, tabela 1737). Abaixo, as demandas de infraestrutura do Friburgo no Mapa (só publicadas/resolvidas; categorias em `IM_INFRA`).
 - Cron opcional: `10 5 * * 1 /usr/local/bin/php /home/xdigcomb/maicongoncalves.com.br/tools/impostometro-coletar.php >/dev/null 2>&1` (`--tudo` rebusca todos os anos).
+
+## Páginas novas (dez/2026): Obras da cidade, Mandato em números e Como resolver
+
+Abertas para quem tiver o link, mas fora do menu, do sitemap e do Google (`noindex`). Para divulgar, tire o `robots` do bloco da página em `index.php` e inclua o endereço em `app/sitemap.php`.
+
+- **/obras-da-cidade/**: contratos de obras e serviços de engenharia da Prefeitura no PNCP (`app/obras.php`). A coleta roda junto com o cron do Fiscalize Você (`tools/fiscalize-coletar.php`) e pelo botão "Coletar agora" em Painel › Obras da cidade. Só aparecem as obras **publicadas**. O gabinete define título, bairro, situação (Parada, Atrasada…), nota pública e valor pago. Moradores mandam fotos (`api/obra-foto.php`), que ficam guardadas fora da web e só aparecem depois de aprovadas.
+- **/mandato/**: propostas do mandato (`app/mandato.php`, Painel › Mandato) com fase, números do mandato e consulta pública (voto apoio/não apoio e opiniões moderadas, `api/mandato-opiniao.php`). Rascunhos só aparecem para quem está logado. Os dois primeiros itens (foro e bets) entram como rascunho para o gabinete conferir.
+- **/como-resolver/**: guia de serviços com conteúdo fixo em `app/guia.php` (telefones, endereços e fontes conferidos em 08/12/2026). Para corrigir, edite o arquivo e rode o build.

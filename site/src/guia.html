@@ -1,0 +1,129 @@
+<?php
+// Guia "Como resolver em Friburgo": índice (/como-resolver/) e cada guia (/como-resolver/slug/). Conteúdo em app/guia.php.
+$guConf = date('d/m/Y', strtotime(GUIA_CONFERIDO));
+$guG = $guSlug !== '' ? GUIA[$guSlug] : null;
+?>
+<main class="im gu">
+<?php if (!$guG): ?>
+<section class="ph-hero ph-hero--c im-hero gu-hero">
+  <div class="hero-bg" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span></div>
+  <div class="wrap ph-hero-in">
+    <span class="chip" data-h><i></i>Guia prático do cidadão</span>
+    <h1 class="h1" data-split>Como <span class="scr">resolver{{scr}}</span> em Friburgo</h1>
+    <p class="lead" data-h>Quem procurar, o que levar e para onde ligar nos problemas mais comuns do dia a dia na cidade.</p>
+    <label class="gu-search" data-h>
+      <span class="sr">Buscar no guia</span>
+      {{ib:magnifying-glass}}
+      <input type="search" id="gu-q" placeholder="Ex.: lâmpada, buraco, creche, IPTU" autocomplete="off">
+    </label>
+  </div>
+</section>
+
+<section class="sec gu-idx">
+  <div class="wrap">
+    <p class="gu-none" id="gu-none" hidden>Nada encontrado. Tente outra palavra ou <a href="/friburgo-no-mapa/">mande sua demanda pelo Friburgo no Mapa</a>.</p>
+<?php foreach (GUIA_CATS as $ck => [$cl, $ci]): $items = array_filter(GUIA, function ($g) use ($ck) { return $g['cat'] === $ck; }); if (!$items) continue; ?>
+    <div class="gu-cat" data-cat>
+      <h2 class="gu-cat-h"><span class="gu-ic"><?= icon($ci) ?></span><?= e($cl) ?></h2>
+      <ul class="gu-grid">
+<?php foreach ($items as $gs => $g): ?>
+        <li data-q="<?= e(mb_strtolower($g['t'] . ' ' . $g['q'] . ' ' . $g['r'], 'UTF-8')) ?>">
+          <a class="gu-card" href="/como-resolver/<?= e($gs) ?>/">
+            <span class="gu-ic"><?= icon($g['ic']) ?></span>
+            <span class="gu-card-t"><?= e($g['t']) ?></span>
+            <span class="gu-card-r"><?= e($g['r']) ?></span>
+            <span class="gu-more">Ver o passo a passo {{ib:arrow-right}}</span>
+          </a>
+        </li>
+<?php endforeach; ?>
+      </ul>
+    </div>
+<?php endforeach; ?>
+    <p class="im-src gu-src">{{i:info}}<span>Informações conferidas pelo gabinete em <?= $guConf ?>, a partir do site da Prefeitura, das concessionárias e de órgãos públicos. Cada guia mostra as fontes. Telefones e endereços podem mudar: na dúvida, confirme no órgão.</span></p>
+  </div>
+</section>
+<?php else: [$cl, $ci] = guia_cat($guG['cat']); ?>
+<section class="sec gu-det">
+  <div class="wrap gu-wrap">
+    <nav class="gu-bc" aria-label="Você está em"><a href="/como-resolver/">{{ib:arrow-left}}Como resolver em Friburgo</a><span><?= e($cl) ?></span></nav>
+    <header class="gu-head">
+      <span class="gu-ic gu-ic--lg"><?= icon($guG['ic']) ?></span>
+      <h1 class="h2"><?= e($guG['t']) ?></h1>
+      <p class="lead"><?= e($guG['r']) ?></p>
+      <p class="gu-who"><b>Quem resolve:</b> <?= e($guG['quem']) ?></p>
+    </header>
+
+    <div class="gu-body">
+      <div class="gu-main">
+        <h2 class="h3">Passo a passo</h2>
+        <ol class="gu-steps">
+<?php foreach ($guG['passos'] as $p): ?>
+          <li><?= e($p) ?></li>
+<?php endforeach; ?>
+        </ol>
+<?php if ($guG['levar']): ?>
+        <h2 class="h3">O que ter em mãos</h2>
+        <ul class="gu-list">
+<?php foreach ($guG['levar'] as $l): ?>
+          <li>{{ib:check}}<span><?= e($l) ?></span></li>
+<?php endforeach; ?>
+        </ul>
+<?php endif; ?>
+<?php if ($guG['dica']): ?>
+        <p class="gu-tip">{{i:lightbulb}}<span><b>Bom saber:</b> <?= e($guG['dica']) ?></span></p>
+<?php endif; ?>
+      </div>
+      <aside class="gu-side">
+        <h2 class="h3">Contatos</h2>
+        <ul class="gu-contacts">
+<?php foreach ($guG['c'] as [$lab, $txt, $href]): $ext = strpos($href, 'http') === 0; ?>
+          <li><a href="<?= e($href) ?>"<?= $ext ? ' target="_blank" rel="noopener"' : '' ?>><span class="gu-c-l"><?= e($lab) ?></span><span class="gu-c-v"><?= e($txt) ?></span></a></li>
+<?php endforeach; ?>
+        </ul>
+<?php if ($guG['mapa']): ?>
+        <div class="gu-cta">
+          <p><b>A Prefeitura não resolveu?</b> Mande pelo Friburgo no Mapa. O gabinete confere, envia ofício à Prefeitura e você acompanha tudo.</p>
+          <a class="btn btn--orange" href="/friburgo-no-mapa/"><span>Enviar demanda</span><span class="btn-i">{{ib:map-pin}}{{ib:map-pin}}</span></a>
+        </div>
+<?php endif; ?>
+      </aside>
+    </div>
+
+    <footer class="gu-foot">
+      <p class="gu-conf">{{i:seal-check}}<span>Conferido pelo gabinete em <?= $guConf ?>. Telefones e endereços podem mudar: na dúvida, confirme no órgão.</span></p>
+      <details class="gu-fontes"><summary>Fontes usadas neste guia</summary>
+        <ul>
+<?php foreach ($guG['f'] as [$ft, $fu]): ?>
+          <li><a href="<?= e($fu) ?>" target="_blank" rel="noopener"><?= e($ft) ?></a></li>
+<?php endforeach; ?>
+        </ul>
+      </details>
+<?php $rel = array_slice(array_filter(GUIA, function ($g, $k) use ($guG, $guSlug) { return $g['cat'] === $guG['cat'] && $k !== $guSlug; }, ARRAY_FILTER_USE_BOTH), 0, 3, true); if ($rel): ?>
+      <h2 class="h3 gu-rel-h">Veja também</h2>
+      <ul class="gu-grid gu-grid--rel">
+<?php foreach ($rel as $gs => $g): ?>
+        <li><a class="gu-card" href="/como-resolver/<?= e($gs) ?>/"><span class="gu-ic"><?= icon($g['ic']) ?></span><span class="gu-card-t"><?= e($g['t']) ?></span></a></li>
+<?php endforeach; ?>
+      </ul>
+<?php endif; ?>
+    </footer>
+  </div>
+</section>
+<?php endif; ?>
+</main>
+<?php if (!$guG): ?>
+<script>
+(function () {
+  var q = document.getElementById('gu-q'), none = document.getElementById('gu-none');
+  if (!q) return;
+  var fold = function (s) { return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
+  var items = [].slice.call(document.querySelectorAll('.gu-idx li[data-q]')).map(function (li) { return [li, fold(li.getAttribute('data-q'))]; });
+  q.addEventListener('input', function () {
+    var w = fold(q.value.trim()).split(/\s+/).filter(Boolean), any = false;
+    items.forEach(function (x) { var ok = w.every(function (t) { return x[1].indexOf(t) > -1; }); x[0].hidden = !ok; if (ok) any = true; });
+    document.querySelectorAll('.gu-cat').forEach(function (c) { c.hidden = !c.querySelector('li[data-q]:not([hidden])'); });
+    none.hidden = any;
+  });
+})();
+</script>
+<?php endif; ?>

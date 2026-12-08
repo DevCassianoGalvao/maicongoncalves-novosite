@@ -1,0 +1,147 @@
+<?php
+// Obras da cidade: contratos de obras da Prefeitura (PNCP), revisados pelo gabinete. Moradores mandam fotos.
+$obL = ob_public();
+$obTot = 0; $obVenc = 0; $obFotos = 0; $obSit = [];
+foreach ($obL as $o) {
+    $obTot += (float) ($o['valor_global'] ?: $o['valor_inicial']);
+    [$sk] = ob_situacao($o);
+    $obSit[$sk] = ($obSit[$sk] ?? 0) + 1;
+    if (in_array($sk, ['vencida', 'atrasada', 'parada'], true)) $obVenc++;
+    $obFotos += count($o['fotos']);
+}
+$obFiltros = ['andamento' => 'Em andamento', 'atrasada' => 'Atrasadas', 'parada' => 'Paradas', 'vencida' => 'Prazo terminou', 'nao_iniciada' => 'Não iniciadas', 'concluida' => 'Concluídas'];
+?>
+<main class="im ob">
+<section class="ph-hero ph-hero--c im-hero ob-hero">
+  <div class="hero-bg" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span></div>
+  <div class="wrap ph-hero-in">
+    <span class="chip" data-h><i></i>Fiscalização com dados públicos</span>
+    <h1 class="h1" data-split><span class="scr">Obras{{scr}}</span> da cidade</h1>
+    <p class="lead" data-h>As obras contratadas pela Prefeitura de Nova Friburgo: quanto custam, qual empresa faz, qual o prazo e como estão. Viu uma obra parada? Mande uma foto.</p>
+  </div>
+</section>
+
+<section class="sec mp-nums-sec" aria-labelledby="ob-n">
+  <div class="wrap">
+    <h2 class="sr" id="ob-n">Obras em números</h2>
+    <ul class="mp-nums mp-nums--4">
+      <li><span class="gu-ic">{{i:hard-hat}}</span><b><?= count($obL) ?></b><span>obras acompanhadas</span></li>
+      <li><span class="gu-ic">{{i:currency-circle-dollar}}</span><b><?= e(fv_money($obTot, false)) ?></b><span>em contratos</span></li>
+      <li><span class="gu-ic">{{i:hourglass}}</span><b><?= $obVenc ?></b><span>atrasadas, paradas ou com prazo terminado</span></li>
+      <li><span class="gu-ic">{{i:camera}}</span><b><?= $obFotos ?></b><span>fotos enviadas por moradores</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec sec--mist im-sec" id="obras">
+  <div class="wrap">
+    <div class="im-hd">
+      <span class="im-eyb">{{ib:hard-hat}}Obras</span>
+      <h2 class="h2">Acompanhe obra por obra</h2>
+      <p class="lead">A barra mostra quanto do prazo do contrato já passou. Prazo terminado não quer dizer obra abandonada: o contrato pode ter sido prorrogado. Na dúvida, o gabinete confere.</p>
+    </div>
+<?php if (!$obL): ?>
+    <p class="mp-empty">As obras estão sendo conferidas pelo gabinete e aparecem aqui em breve.</p>
+<?php else: ?>
+    <div class="ob-filters" role="group" aria-label="Filtrar por situação">
+      <button type="button" class="ob-f is-on" data-f="">Todas <span><?= count($obL) ?></span></button>
+<?php foreach ($obFiltros as $fk => $fl): if (empty($obSit[$fk])) continue; ?>
+      <button type="button" class="ob-f" data-f="<?= e($fk) ?>"><?= e($fl) ?> <span><?= (int) $obSit[$fk] ?></span></button>
+<?php endforeach; ?>
+    </div>
+    <ul class="ob-list">
+<?php foreach ($obL as $o): [$sk, $sl] = ob_situacao($o); $pct = ob_prazo_pct($o); $val = (float) ($o['valor_global'] ?: $o['valor_inicial']); ?>
+      <li class="ob-card" data-s="<?= e($sk) ?>" id="obra-<?= (int) $o['id'] ?>">
+        <div class="ob-card-hd">
+          <span class="ob-sit ob-sit--<?= e($sk) ?>"><?= e($sl) ?></span>
+          <?php if ($o['bairro']): ?><span class="ob-bairro">{{ib:map-pin}}<?= e($o['bairro']) ?></span><?php endif; ?>
+        </div>
+        <h3 class="ob-t"><?= e(ob_titulo($o)) ?></h3>
+        <p class="ob-obj"><?= e(str_limit((string) $o['objeto'], 260)) ?></p>
+        <dl class="ob-dl">
+          <div><dt>Valor do contrato</dt><dd><?= $val ? e(fv_money($val)) : '—' ?><?= $o['valor_inicial'] && $o['valor_global'] && (float) $o['valor_global'] > (float) $o['valor_inicial'] ? '<small>começou em ' . e(fv_money($o['valor_inicial'], false)) . '</small>' : '' ?></dd></div>
+          <div><dt>Empresa</dt><dd><?= e($o['fornecedor_nome'] ?: '—') ?><?= $o['fornecedor_cnpj'] ? '<small>CNPJ ' . e(fv_cnpj($o['fornecedor_cnpj'])) . '</small>' : '' ?></dd></div>
+          <div><dt>Prazo do contrato</dt><dd><?= $o['vigencia_fim'] ? 'até ' . e(date('d/m/Y', strtotime($o['vigencia_fim']))) : '—' ?><?= (int) $o['aditivos'] ? '<small>' . (int) $o['aditivos'] . ' termo(s) aditivo(s)</small>' : '' ?></dd></div>
+<?php if ($o['valor_pago'] !== null): ?>
+          <div><dt>Já pago</dt><dd><?= e(fv_money($o['valor_pago'])) ?><?= $val ? '<small>' . round((float) $o['valor_pago'] * 100 / $val) . '% do contrato' . ($o['valor_pago_data'] ? ', até ' . e(date('d/m/Y', strtotime($o['valor_pago_data']))) : '') . '</small>' : '' ?></dd></div>
+<?php endif; ?>
+        </dl>
+<?php if ($pct !== null): ?>
+        <div class="ob-prazo" aria-label="<?= $pct ?>% do prazo do contrato já passou"><div class="ob-prazo-t"><i style="width:<?= $pct ?>%"></i></div><span><?= $pct ?>% do prazo já passou</span></div>
+<?php endif; ?>
+<?php if ($o['nota_publica']): ?>
+        <p class="ob-nota">{{i:info}}<span><?= nl2br(e($o['nota_publica'])) ?></span></p>
+<?php endif; ?>
+<?php if ($o['fotos']): ?>
+        <ul class="ob-fotos" aria-label="Fotos enviadas por moradores">
+<?php foreach (array_slice($o['fotos'], 0, 6) as $f): ?>
+          <li><a href="<?= e(ob_foto_url($f)) ?>" target="_blank" rel="noopener"><img src="<?= e(ob_foto_url($f)) ?>" alt="<?= e('Foto da obra' . ($f['comentario'] ? ': ' . $f['comentario'] : '')) ?>" loading="lazy" width="<?= (int) $f['w'] ?>" height="<?= (int) $f['h'] ?>"></a><span><?= e(date('d/m/Y', strtotime($f['criado_em']))) ?><?= $f['nome'] ? ' · ' . e(first_name($f['nome'])) : '' ?></span></li>
+<?php endforeach; ?>
+        </ul>
+<?php endif; ?>
+        <div class="ob-acts">
+          <button type="button" class="btn btn--orange ob-foto-btn" data-obra="<?= (int) $o['id'] ?>" data-label="<?= e(ob_titulo($o)) ?>"><span>Mandar foto desta obra</span><span class="btn-i">{{ib:camera}}{{ib:camera}}</span></button>
+          <a class="ob-src" href="<?= e($o['url_fonte']) ?>" target="_blank" rel="noopener">Ver o contrato no PNCP {{ib:arrow-square-out}}</a>
+        </div>
+      </li>
+<?php endforeach; ?>
+    </ul>
+<?php endif; ?>
+    <p class="im-src">{{i:info}}<span>Contratos de obras e serviços de engenharia publicados pela Prefeitura no Portal Nacional de Contratações Públicas (PNCP). O gabinete confere cada obra antes de ela aparecer aqui. O valor pago vem do Portal da Transparência da Prefeitura, quando informado.</span></p>
+  </div>
+</section>
+
+<dialog class="fv-dlg" id="ob-dlg" aria-labelledby="ob-dlg-t">
+  <form class="fv-dlg-in" id="ob-form" method="dialog" enctype="multipart/form-data">
+    <button class="fv-dlg-x" type="button" aria-label="Fechar" data-close>{{ib:x}}</button>
+    <h2 id="ob-dlg-t">Mandar foto da obra</h2>
+    <p class="fv-dlg-item" id="ob-dlg-item"></p>
+    <p>Mostre como a obra está hoje. A foto passa por uma revisão rápida do gabinete antes de aparecer.</p>
+    <input type="hidden" name="obra" value=""><input type="hidden" name="t" value="">
+    <div class="fv-hp" aria-hidden="true"><label>Site <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+    <div class="fd"><label for="ob-f">Foto</label><input id="ob-f" name="foto" type="file" accept="image/*" required></div>
+    <div class="fd"><label for="ob-c">O que a foto mostra? <small>(opcional)</small></label><input id="ob-c" name="comentario" maxlength="600" placeholder="Ex.: obra parada há duas semanas"></div>
+    <div class="fd"><label for="ob-n">Seu nome <small>(opcional)</small></label><input id="ob-n" name="nome" maxlength="120" autocomplete="name"></div>
+    <div class="fd"><label for="ob-ct">E-mail ou WhatsApp <small>(opcional, não aparece no site)</small></label><input id="ob-ct" name="contato" maxlength="190"></div>
+    <label class="fva-chk fva-ok-chk"><input type="checkbox" name="aceite" value="1"><span>A foto é minha e pode ser publicada nesta página, com a data e meu primeiro nome. Li a <a href="/privacidade/" target="_blank">Política de Privacidade</a>.</span></label>
+    <p class="fv-dlg-msg" id="ob-msg" role="alert" hidden></p>
+    <div class="fv-dlg-acts"><button class="btn btn--orange" type="submit"><span>Enviar foto</span><span class="btn-i">{{ib:paper-plane-tilt}}{{ib:paper-plane-tilt}}</span></button></div>
+  </form>
+</dialog>
+</main>
+<script>
+(function () {
+  var fs = document.querySelectorAll('.ob-f');
+  fs.forEach(function (b) {
+    b.addEventListener('click', function () {
+      fs.forEach(function (x) { x.classList.toggle('is-on', x === b); });
+      var f = b.getAttribute('data-f');
+      document.querySelectorAll('.ob-card').forEach(function (c) { c.hidden = f !== '' && c.getAttribute('data-s') !== f; });
+    });
+  });
+  var dlg = document.getElementById('ob-dlg'), form = document.getElementById('ob-form'), msg = document.getElementById('ob-msg');
+  if (!dlg || !dlg.showModal) return;
+  document.querySelectorAll('.ob-foto-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      form.reset(); msg.hidden = true;
+      form.obra.value = b.getAttribute('data-obra'); form.t.value = Date.now();
+      document.getElementById('ob-dlg-item').textContent = b.getAttribute('data-label');
+      dlg.showModal();
+    });
+  });
+  dlg.querySelector('[data-close]').addEventListener('click', function () { dlg.close(); });
+  dlg.addEventListener('click', function (ev) { if (ev.target === dlg) dlg.close(); });
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var show = function (ok, t) { msg.hidden = false; msg.className = 'fv-dlg-msg' + (ok ? ' is-ok' : ''); msg.textContent = t; };
+    if (!form.foto.files.length) { show(false, 'Escolha uma foto.'); return; }
+    if (!form.aceite.checked) { show(false, 'Marque que a foto é sua e pode ser publicada.'); return; }
+    var btn = form.querySelector('button[type=submit]'); btn.disabled = true;
+    fetch(document.documentElement.getAttribute('data-base') + '/api/obra-foto.php', { method: 'POST', body: new FormData(form), credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j.ok) { show(true, 'Foto recebida, obrigado! Ela aparece aqui depois da revisão.'); setTimeout(function () { dlg.close(); }, 2600); } else show(false, j.error || 'Não foi possível enviar agora.'); })
+      .catch(function () { show(false, 'Sem conexão ou foto grande demais. Tente de novo.'); })
+      .then(function () { btn.disabled = false; });
+  });
+})();
+</script>

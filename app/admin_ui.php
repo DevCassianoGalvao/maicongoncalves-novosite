@@ -41,6 +41,10 @@ function admin_head(string $title, string $active = '', string $extraHead = ''):
         ],
         'Fiscalize Você' => !is_admin($u) ? [] : [
             'fv' => ['/admin/fiscalize.php', 'currency-circle-dollar', 'Compras da Prefeitura'],
+            'ob' => ['/admin/obras.php', 'hard-hat', 'Obras da cidade'],
+        ],
+        'Mandato' => !is_admin($u) ? [] : [
+            'mp' => ['/admin/mandato.php', 'file-text', 'Propostas e opiniões'],
         ],
         'Blog' => !is_admin($u) ? [] : [
             'posts' => ['/admin/posts.php', 'newspaper', 'Artigos'],
