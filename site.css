@@ -1071,7 +1071,7 @@ ul,ol{padding:0;list-style:none}
 .fv-empty{max-width:560px;margin:0 auto;text-align:center;color:var(--on-dark-muted);display:grid;justify-items:center;gap:4px}
 .fv-empty b{color:#fff;font-size:18px}.fv-empty .btn{margin-top:12px}
 .fv-about-in{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(24px,4vw,56px);align-items:start}
-.fv-howto{margin:18px 0 0;padding-left:20px;display:grid;gap:10px;line-height:1.55;color:var(--muted)}.fv-howto b{color:var(--navy)}
+.fv-howto{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:10px;line-height:1.55;color:var(--muted)}.fv-howto b{color:var(--navy)}
 .fv-gloss{margin:22px 0 0;display:grid;gap:10px}
 .fv-gloss div{padding:12px 14px;border-radius:14px;background:var(--mist)}
 .fv-gloss dt{font-weight:800;font-size:14px}.fv-gloss dd{margin:3px 0 0;font-size:14px;color:var(--muted);line-height:1.5}
@@ -1676,4 +1676,4 @@ ul,ol{padding:0;list-style:none}
 .fva-acts{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
 .fva-sair{color:var(--muted);font-size:14.5px;text-decoration:underline}
 @media (max-width:900px){.fva-in{grid-template-columns:1fr}}
-@media (max-width:560px){.fva-row{grid-template-columns:1fr}.fva-chip{font-size:14px}.fva-card .btn{justify-self:stretch}}
+@media (max-width:560px){.fva-row{grid-template-columns:1fr}.fva-chip{font-size:14px}.fva-card .btn{justify-self:start;max-width:100%}}
