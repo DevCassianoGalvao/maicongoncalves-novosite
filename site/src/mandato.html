@@ -29,17 +29,18 @@ $mpP = $mpSlug !== '' ? $mpProjeto : null;
   <div class="wrap">
     <div class="im-hd">
       <span class="im-eyb">{{ib:file-text}}Propostas</span>
-      <h2 class="h2">Projetos e pedidos do mandato</h2>
+      <h2 class="h2">Projetos de lei do mandato</h2>
       <p class="lead">Toque em uma proposta para ver o que ela muda, em que fase está e, quando a consulta estiver aberta, dar a sua opinião.</p>
     </div>
-<?php if (!$mpL): ?>
+<?php $mpPL = array_values(array_filter($mpL, function ($p) { return $p['tipo'] !== 'requerimento'; })); $mpReq = array_values(array_filter($mpL, function ($p) { return $p['tipo'] === 'requerimento'; })); ?>
+<?php if (!$mpPL): ?>
     <p class="mp-empty">As propostas estão sendo cadastradas e aparecem aqui em breve.</p>
 <?php else: ?>
     <ul class="mp-list">
-<?php foreach ($mpL as $p): $open = mp_consulta_aberta($p); $tot = (int) $p['v_apoio'] + (int) $p['v_contra']; ?>
+<?php foreach ($mpPL as $p): $open = mp_consulta_aberta($p); $tot = (int) $p['v_apoio'] + (int) $p['v_contra']; ?>
       <li>
         <a class="mp-card<?= $open ? ' is-open' : '' ?>" href="/mandato/<?= e($p['slug']) ?>/">
-          <span class="mp-card-top"><span class="mp-tipo"><?= e(mp_tipo($p['tipo'])) ?><?= $p['numero'] ? ' nº ' . e($p['numero']) : '' ?></span><?= $p['status'] === 'rascunho' ? '<span class="mp-draft">rascunho</span>' : '' ?></span>
+          <span class="mp-card-top"><span class="mp-tipo"><?= e(mp_tipo($p['tipo'])) ?><?= $p['numero'] ? ' nº ' . e($p['numero']) : '' ?></span><?= $p['tema'] ? '<span class="mp-card-tema">' . e($p['tema']) . '</span>' : '' ?><?= $p['status'] === 'rascunho' ? '<span class="mp-draft">rascunho</span>' : '' ?></span>
           <span class="mp-card-t"><?= e($p['titulo']) ?></span>
           <span class="mp-card-r"><?= e(str_limit((string) $p['resumo'], 170)) ?></span>
           <span class="mp-card-ft">
@@ -50,6 +51,21 @@ $mpP = $mpSlug !== '' ? $mpProjeto : null;
       </li>
 <?php endforeach; ?>
     </ul>
+<?php endif; ?>
+<?php if ($mpReq): ?>
+    <div class="mp-req" id="requerimentos">
+      <h3 class="h3">Pedidos de informação à Prefeitura</h3>
+      <p class="mp-req-h">Requerimentos aprovados pela Câmara em que o vereador cobra explicações e documentos da Prefeitura. Toque para ver o pedido completo no sistema da Câmara.</p>
+      <ul class="mp-req-list">
+<?php foreach ($mpReq as $p): ?>
+        <li><a href="<?= e($p['sapl_url'] ?: '#') ?>" target="_blank" rel="noopener">
+          <span class="mp-req-n">Nº <?= e($p['numero']) ?><?= $p['apresentado_em'] ? ' · ' . e(date('d/m/Y', strtotime($p['apresentado_em']))) : '' ?></span>
+          <span class="mp-req-t"><?= e($p['titulo']) ?></span>
+          <span class="mp-fase mp-fase--<?= e($p['fase']) ?>"><?= e(mp_fase($p['fase'])) ?></span>
+        </a></li>
+<?php endforeach; ?>
+      </ul>
+    </div>
 <?php endif; ?>
   </div>
 </section>
@@ -86,9 +102,17 @@ $mpP = $mpSlug !== '' ? $mpProjeto : null;
 <?php endforeach; ?>
         </ul>
 <?php endif; ?>
+        <div class="mp-links">
 <?php if ($mpP['documento_url']): ?>
-        <a class="btn btn--line mp-doc" href="<?= e($mpP['documento_url']) ?>" target="_blank" rel="noopener"><span>Ler o texto completo</span><span class="btn-i">{{ib:file-text}}{{ib:file-text}}</span></a>
+          <a class="btn btn--line mp-doc" href="<?= e($mpP['documento_url']) ?>" target="_blank" rel="noopener"><span>Ler o texto completo</span><span class="btn-i">{{ib:file-text}}{{ib:file-text}}</span></a>
 <?php endif; ?>
+<?php if ($mpP['sapl_url']): ?>
+          <a class="ob-src" href="<?= e($mpP['sapl_url']) ?>" target="_blank" rel="noopener">Acompanhar na Câmara {{ib:arrow-square-out}}</a>
+<?php endif; ?>
+<?php if ($mpP['slug'] === 'remicao-do-foro'): ?>
+          <a class="ob-src" href="/simulador-remicao-foro/">Simular quanto custa {{ib:calculator}}</a>
+<?php endif; ?>
+        </div>
 
         <div class="mp-coms" id="opinioes">
           <h2 class="h3">Opiniões <?= $coms ? '<small>(' . count($coms) . ')</small>' : '' ?></h2>

@@ -11,7 +11,7 @@ $meta = ($meta ?? []) + ['title' => 'O mandato em números | Vereador Maicon Gon
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="<?= B ?>/site.css?v=36fd5227">
+<link rel="stylesheet" href="<?= B ?>/site.css?v=91c770af">
 <script>(function(){var d=document.documentElement,skip=false;d.classList.add('js');try{skip=sessionStorage.getItem('mgNav')==='1';sessionStorage.removeItem('mgNav')}catch(e){}
 if(!skip&&false&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('has-intro');setTimeout(function(){d.classList.remove('has-intro')},6000)}})();</script>
 </head>
@@ -97,17 +97,18 @@ $mpP = $mpSlug !== '' ? $mpProjeto : null;
   <div class="wrap">
     <div class="im-hd">
       <span class="im-eyb"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,79.52l-56-56A12,12,0,0,0,152,20H56A20,20,0,0,0,36,40V216a20,20,0,0,0,20,20H200a20,20,0,0,0,20-20V88A12,12,0,0,0,216.49,79.52ZM160,57l23,23H160ZM60,212V44h76V92a12,12,0,0,0,12,12h48V212Zm112-80a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,132Zm0,40a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,172Z"/></svg>Propostas</span>
-      <h2 class="h2">Projetos e pedidos do mandato</h2>
+      <h2 class="h2">Projetos de lei do mandato</h2>
       <p class="lead">Toque em uma proposta para ver o que ela muda, em que fase está e, quando a consulta estiver aberta, dar a sua opinião.</p>
     </div>
-<?php if (!$mpL): ?>
+<?php $mpPL = array_values(array_filter($mpL, function ($p) { return $p['tipo'] !== 'requerimento'; })); $mpReq = array_values(array_filter($mpL, function ($p) { return $p['tipo'] === 'requerimento'; })); ?>
+<?php if (!$mpPL): ?>
     <p class="mp-empty">As propostas estão sendo cadastradas e aparecem aqui em breve.</p>
 <?php else: ?>
     <ul class="mp-list">
-<?php foreach ($mpL as $p): $open = mp_consulta_aberta($p); $tot = (int) $p['v_apoio'] + (int) $p['v_contra']; ?>
+<?php foreach ($mpPL as $p): $open = mp_consulta_aberta($p); $tot = (int) $p['v_apoio'] + (int) $p['v_contra']; ?>
       <li>
         <a class="mp-card<?= $open ? ' is-open' : '' ?>" href="<?= B ?>/mandato/<?= e($p['slug']) ?>/">
-          <span class="mp-card-top"><span class="mp-tipo"><?= e(mp_tipo($p['tipo'])) ?><?= $p['numero'] ? ' nº ' . e($p['numero']) : '' ?></span><?= $p['status'] === 'rascunho' ? '<span class="mp-draft">rascunho</span>' : '' ?></span>
+          <span class="mp-card-top"><span class="mp-tipo"><?= e(mp_tipo($p['tipo'])) ?><?= $p['numero'] ? ' nº ' . e($p['numero']) : '' ?></span><?= $p['tema'] ? '<span class="mp-card-tema">' . e($p['tema']) . '</span>' : '' ?><?= $p['status'] === 'rascunho' ? '<span class="mp-draft">rascunho</span>' : '' ?></span>
           <span class="mp-card-t"><?= e($p['titulo']) ?></span>
           <span class="mp-card-r"><?= e(str_limit((string) $p['resumo'], 170)) ?></span>
           <span class="mp-card-ft">
@@ -118,6 +119,21 @@ $mpP = $mpSlug !== '' ? $mpProjeto : null;
       </li>
 <?php endforeach; ?>
     </ul>
+<?php endif; ?>
+<?php if ($mpReq): ?>
+    <div class="mp-req" id="requerimentos">
+      <h3 class="h3">Pedidos de informação à Prefeitura</h3>
+      <p class="mp-req-h">Requerimentos aprovados pela Câmara em que o vereador cobra explicações e documentos da Prefeitura. Toque para ver o pedido completo no sistema da Câmara.</p>
+      <ul class="mp-req-list">
+<?php foreach ($mpReq as $p): ?>
+        <li><a href="<?= e($p['sapl_url'] ?: '#') ?>" target="_blank" rel="noopener">
+          <span class="mp-req-n">Nº <?= e($p['numero']) ?><?= $p['apresentado_em'] ? ' · ' . e(date('d/m/Y', strtotime($p['apresentado_em']))) : '' ?></span>
+          <span class="mp-req-t"><?= e($p['titulo']) ?></span>
+          <span class="mp-fase mp-fase--<?= e($p['fase']) ?>"><?= e(mp_fase($p['fase'])) ?></span>
+        </a></li>
+<?php endforeach; ?>
+      </ul>
+    </div>
 <?php endif; ?>
   </div>
 </section>
@@ -154,9 +170,17 @@ $mpP = $mpSlug !== '' ? $mpProjeto : null;
 <?php endforeach; ?>
         </ul>
 <?php endif; ?>
+        <div class="mp-links">
 <?php if ($mpP['documento_url']): ?>
-        <a class="btn btn--line mp-doc" href="<?= e($mpP['documento_url']) ?>" target="_blank" rel="noopener"><span>Ler o texto completo</span><span class="btn-i"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,79.52l-56-56A12,12,0,0,0,152,20H56A20,20,0,0,0,36,40V216a20,20,0,0,0,20,20H200a20,20,0,0,0,20-20V88A12,12,0,0,0,216.49,79.52ZM160,57l23,23H160ZM60,212V44h76V92a12,12,0,0,0,12,12h48V212Zm112-80a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,132Zm0,40a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,172Z"/></svg><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,79.52l-56-56A12,12,0,0,0,152,20H56A20,20,0,0,0,36,40V216a20,20,0,0,0,20,20H200a20,20,0,0,0,20-20V88A12,12,0,0,0,216.49,79.52ZM160,57l23,23H160ZM60,212V44h76V92a12,12,0,0,0,12,12h48V212Zm112-80a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,132Zm0,40a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,172Z"/></svg></span></a>
+          <a class="btn btn--line mp-doc" href="<?= e($mpP['documento_url']) ?>" target="_blank" rel="noopener"><span>Ler o texto completo</span><span class="btn-i"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,79.52l-56-56A12,12,0,0,0,152,20H56A20,20,0,0,0,36,40V216a20,20,0,0,0,20,20H200a20,20,0,0,0,20-20V88A12,12,0,0,0,216.49,79.52ZM160,57l23,23H160ZM60,212V44h76V92a12,12,0,0,0,12,12h48V212Zm112-80a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,132Zm0,40a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,172Z"/></svg><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,79.52l-56-56A12,12,0,0,0,152,20H56A20,20,0,0,0,36,40V216a20,20,0,0,0,20,20H200a20,20,0,0,0,20-20V88A12,12,0,0,0,216.49,79.52ZM160,57l23,23H160ZM60,212V44h76V92a12,12,0,0,0,12,12h48V212Zm112-80a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,132Zm0,40a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,172Z"/></svg></span></a>
 <?php endif; ?>
+<?php if ($mpP['sapl_url']): ?>
+          <a class="ob-src" href="<?= e($mpP['sapl_url']) ?>" target="_blank" rel="noopener">Acompanhar na Câmara <svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228,104a12,12,0,0,1-24,0V69l-59.51,59.51a12,12,0,0,1-17-17L187,52H152a12,12,0,0,1,0-24h64a12,12,0,0,1,12,12Zm-44,24a12,12,0,0,0-12,12v64H52V84h64a12,12,0,0,0,0-24H48A20,20,0,0,0,28,80V208a20,20,0,0,0,20,20H176a20,20,0,0,0,20-20V140A12,12,0,0,0,184,128Z"/></svg></a>
+<?php endif; ?>
+<?php if ($mpP['slug'] === 'remicao-do-foro'): ?>
+          <a class="ob-src" href="<?= B ?>/simulador-remicao-foro/">Simular quanto custa <svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M200,20H56A20,20,0,0,0,36,40V216a20,20,0,0,0,20,20H200a20,20,0,0,0,20-20V40A20,20,0,0,0,200,20Zm-4,192H60V44H196ZM80,76A12,12,0,0,1,92,64h72a12,12,0,0,1,0,24H92A12,12,0,0,1,80,76Zm40,52a16,16,0,1,1-16-16A16,16,0,0,1,120,128Zm48,0a16,16,0,1,1-16-16A16,16,0,0,1,168,128Zm-48,48a16,16,0,1,1-16-16A16,16,0,0,1,120,176Zm48,0a16,16,0,1,1-16-16A16,16,0,0,1,168,176Z"/></svg></a>
+<?php endif; ?>
+        </div>
 
         <div class="mp-coms" id="opinioes">
           <h2 class="h3">Opiniões <?= $coms ? '<small>(' . count($coms) . ')</small>' : '' ?></h2>

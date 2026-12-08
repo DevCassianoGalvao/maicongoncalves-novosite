@@ -139,7 +139,7 @@ need = {(n, 'i') for n in ('facebook-logo', 'instagram-logo', 'tiktok-logo', 'yo
 need |= {(n, 'i') for n in ('heartbeat', 'graduation-cap', 'buildings', 'road-horizon', 'users-three', 'bank', 'storefront', 'hand-heart', 'bus', 'mask-happy', 'soccer-ball', 'plant', 'tree', 'drop', 'shield-check', 'receipt', 'house-line', 'circles-four')}  # Impostômetro: IM_ICONES em app/impostometro.php
 need |= {(n, 'if') for n in ('bowl-food', 't-shirt', 'bed', 'puzzle-piece', 'pencil-simple', 'hand-soap', 'baby', 'paw-print', 'armchair', 'book-open', 'hand-heart', 'hand-coins', 'gift', 'drop', 'first-aid-kit', 'tote', 'heart', 'house-line')}  # Amigos do Bem: AB_ICONES em app/amigos.php
 need |= {(n, 'i') for n in ('heartbeat', 'graduation-cap', 'hard-hat', 'leaf', 'hand-heart', 'traffic-cone', 'confetti', 'plant', 'briefcase')} | {('check', 'ib')}  # avisos de editais: FVA_AREAS em app/fiscalize_avisos.php
-need |= {(n, 'i') for n in ('file-text', 'seal-check', 'megaphone', 'clipboard-text', 'paper-plane-tilt', 'check-circle', 'calendar-check')}  # mp_numeros() em app/mandato.php
+need |= {(n, 'i') for n in ('file-text', 'seal-check', 'megaphone', 'clipboard-text', 'paper-plane-tilt', 'check-circle', 'calendar-check', 'users-three', 'hand-heart')}  # mp_numeros() em app/mandato.php
 gsrc = open(os.path.join(REPO, 'app', 'guia.php'), encoding='utf-8').read()  # ícones do guia (GUIA_CATS e 'ic' de cada guia)
 need |= {(n, 'i') for n in re.findall(r"'ic' => '([a-z0-9-]+)'", gsrc) + re.findall(r"=> \['[^']+', '([a-z0-9-]+)'\]", gsrc)}
 for f in glob.glob(os.path.join(REPO, '**', '*.php'), recursive=True):

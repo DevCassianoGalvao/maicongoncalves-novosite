@@ -174,6 +174,7 @@ if ($slug === 'mandato' || preg_match('#^mandato/([a-z0-9-]+)$#', $slug, $m)) {
     $mpSlug = $m[1] ?? '';
     $mpProjeto = $mpSlug !== '' ? mp_get($mpSlug, $mpLogged) : null;
     if ($mpSlug !== '' && !$mpProjeto) render_404();
+    if ($mpProjeto && $mpProjeto['tipo'] === 'requerimento' && $mpProjeto['sapl_url']) redirect($mpProjeto['sapl_url'], 302); // requerimento: o pedido completo está no SAPL
     header('Cache-Control: no-store');
     $meta = $mpProjeto ? [
         'title' => $mpProjeto['titulo'] . ' | Vereador Maicon Gonçalves',

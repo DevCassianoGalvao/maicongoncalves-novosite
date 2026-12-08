@@ -15,7 +15,7 @@ if (is_post()) {
         if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) { flash('err', 'Já tem uma coleta rodando. Espere alguns minutos.'); redirect($self); }
         try {
             $r = ob_sync(45);
-            flash($r['erros'] ? 'err' : 'ok', "Coleta: {$r['novas']} obras novas, {$r['atualizadas']} atualizadas, {$r['termos']} conferidas nos aditivos." .
+            flash($r['erros'] && !$r['lidos'] ? 'err' : 'ok', "Coleta: {$r['de_compras']} obras achadas nas licitações do Fiscalize Você; no PNCP, {$r['lidos']} contratos lidos, {$r['novas']} de obra novos, {$r['atualizadas']} atualizados." .
                 ($r['completo'] ? '' : ' Ainda há meses para ler: clique de novo ou deixe a coleta automática terminar.') . ($r['erros'] ? ' Erros: ' . e(implode(' | ', array_slice($r['erros'], 0, 2))) : ''));
         } catch (Throwable $ex) { flash('err', 'A coleta falhou: ' . $ex->getMessage()); }
         redirect($self);

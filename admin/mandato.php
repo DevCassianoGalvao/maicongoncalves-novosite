@@ -15,13 +15,13 @@ if (is_post()) {
         $id = (int) in('id');
         $titulo = in('titulo', '', 200);
         if ($titulo === '') { flash('err', 'Informe o título.'); redirect($self . '?id=' . ($id ?: 'novo')); }
-        $u = in('documento_url', '', 500);
-        if ($u !== '' && !filter_var($u, FILTER_VALIDATE_URL)) { flash('err', 'Link do texto completo inválido (comece com https://).'); redirect($self . '?id=' . ($id ?: 'novo')); }
+        $u = in('documento_url', '', 500); $su = in('sapl_url', '', 500);
+        if (($u !== '' && !filter_var($u, FILTER_VALIDATE_URL)) || ($su !== '' && !filter_var($su, FILTER_VALIDATE_URL))) { flash('err', 'Link inválido (comece com https://).'); redirect($self . '?id=' . ($id ?: 'novo')); }
         $cols = [
             'tipo' => isset(MP_TIPOS[in('tipo')]) ? in('tipo') : 'projeto_lei', 'numero' => in('numero', '', 40) ?: null, 'titulo' => $titulo,
             'resumo' => in('resumo', '', 1000) ?: null, 'o_que_muda' => in('o_que_muda', '', 4000) ?: null, 'tema' => in('tema', '', 80) ?: null,
             'fase' => isset(MP_FASES[in('fase')]) ? in('fase') : 'protocolado', 'fase_data' => $d('fase_data'), 'apresentado_em' => $d('apresentado_em'),
-            'documento_url' => $u ?: null, 'consulta_aberta' => !empty($_POST['consulta_aberta']) ? 1 : 0, 'consulta_ate' => $d('consulta_ate'),
+            'documento_url' => $u ?: null, 'sapl_url' => $su ?: null, 'consulta_aberta' => !empty($_POST['consulta_aberta']) ? 1 : 0, 'consulta_ate' => $d('consulta_ate'),
             'status' => in('status') === 'publicado' ? 'publicado' : 'rascunho', 'destaque' => !empty($_POST['destaque']) ? 1 : 0,
         ];
         if ($id) {
@@ -41,7 +41,7 @@ if (is_post()) {
         redirect($self);
     }
     if ($do === 'numeros') {
-        foreach (['leis', 'indicacoes', 'requerimentos', 'presenca'] as $k) mp_cfg_set($k, preg_replace('/[^\d,.]/', '', in($k)));
+        foreach (['projetos', 'leis', 'indicacoes', 'requerimentos', 'audiencias', 'mocoes', 'presenca'] as $k) mp_cfg_set($k, preg_replace('/[^\d,.]/', '', in($k)));
         mp_cfg_set('numeros_ate', $d('numeros_ate') ?? '');
         mp_cfg_set('numeros_fonte', in('numeros_fonte', '', 300) ?: MP_CFG_DEFAULTS['numeros_fonte']);
         flash('ok', 'Números salvos.');
@@ -72,7 +72,7 @@ $tabs = function (string $on) use ($self, $pend) {
 if ($idq !== ''):
     $p = $idq === 'novo' ? null : q('SELECT * FROM mp_projetos WHERE id = ?', [(int) $idq])->fetch();
     if ($idq !== 'novo' && !$p) { echo '<p class="empty">Proposta não encontrada.</p>'; admin_foot(); exit; }
-    $p = $p ?: ['id' => 0, 'tipo' => 'projeto_lei', 'numero' => '', 'titulo' => '', 'resumo' => '', 'o_que_muda' => '', 'tema' => '', 'fase' => 'protocolado', 'fase_data' => '', 'apresentado_em' => '', 'documento_url' => '', 'consulta_aberta' => 0, 'consulta_ate' => '', 'status' => 'rascunho', 'destaque' => 0, 'slug' => ''];
+    $p = $p ?: ['id' => 0, 'tipo' => 'projeto_lei', 'numero' => '', 'titulo' => '', 'resumo' => '', 'o_que_muda' => '', 'tema' => '', 'fase' => 'protocolado', 'fase_data' => '', 'apresentado_em' => '', 'documento_url' => '', 'sapl_url' => '', 'consulta_aberta' => 0, 'consulta_ate' => '', 'status' => 'rascunho', 'destaque' => 0, 'slug' => ''];
     $votos = $p['id'] ? q("SELECT SUM(voto = 'apoio') a, SUM(voto = 'contra') c FROM mp_votos WHERE projeto_id = ?", [$p['id']])->fetch() : ['a' => 0, 'c' => 0];
 ?>
 <div class="top">
@@ -97,6 +97,7 @@ if ($idq !== ''):
     <div class="fd"><label for="ap">Apresentado em</label><input id="ap" type="date" name="apresentado_em" value="<?= e($p['apresentado_em']) ?>"></div>
   </div>
   <div class="fd"><label for="du">Link do texto completo <small>(PDF no site da Câmara ou outro)</small></label><input id="du" type="url" name="documento_url" maxlength="500" value="<?= e($p['documento_url']) ?>" placeholder="https://"></div>
+  <div class="fd"><label for="su">Link da matéria no SAPL da Câmara</label><input id="su" type="url" name="sapl_url" maxlength="500" value="<?= e($p['sapl_url'] ?? '') ?>" placeholder="https://sapl.novafriburgo.rj.leg.br/materia/..."></div>
   <div class="grid g2" style="gap:12px;align-items:end">
     <label class="check"><input type="checkbox" name="consulta_aberta" value="1"<?= (int) $p['consulta_aberta'] ? ' checked' : '' ?>> Consulta pública aberta (votos e opiniões)</label>
     <div class="fd"><label for="ca">Consulta aberta até <small>(opcional)</small></label><input id="ca" type="date" name="consulta_ate" value="<?= e($p['consulta_ate']) ?>"></div>
@@ -117,9 +118,12 @@ elseif ($aba === 'numeros'):
 <form method="post" class="card" style="max-width:760px">
   <?= csrf_field() ?><input type="hidden" name="do" value="numeros">
   <h2>Números do mandato</h2>
-  <p class="small muted" style="margin:-6px 0 14px">Automáticos: projetos de lei (pelas propostas publicadas), ofícios enviados e demandas resolvidas (pelo Friburgo no Mapa). Os campos abaixo vêm do sistema da Câmara: deixe em branco para esconder (indicações e requerimentos em branco usam a contagem das propostas cadastradas).</p>
+  <p class="small muted" style="margin:-6px 0 14px">Automáticos: projetos de lei (pelas propostas publicadas), ofícios enviados e demandas resolvidas (pelo Friburgo no Mapa). Os campos abaixo vêm do SAPL da Câmara (sapl.novafriburgo.rj.leg.br/parlamentar/136/materias). Em branco, usa a contagem das propostas cadastradas; número zero não aparece no site.</p>
   <div class="grid g2" style="gap:12px">
-    <div class="fd"><label for="n1">Leis aprovadas</label><input id="n1" name="leis" inputmode="numeric" value="<?= e(mp_cfg('leis')) ?>"></div>
+    <div class="fd"><label for="n0">Projetos de lei apresentados</label><input id="n0" name="projetos" inputmode="numeric" value="<?= e(mp_cfg('projetos')) ?>"></div>
+    <div class="fd"><label for="n7">Audiências públicas pedidas</label><input id="n7" name="audiencias" inputmode="numeric" value="<?= e(mp_cfg('audiencias')) ?>"></div>
+    <div class="fd"><label for="n8">Moções de louvor e homenagens</label><input id="n8" name="mocoes" inputmode="numeric" value="<?= e(mp_cfg('mocoes')) ?>"></div>
+    <div class="fd"><label for="n1">Projetos que viraram lei</label><input id="n1" name="leis" inputmode="numeric" value="<?= e(mp_cfg('leis')) ?>"></div>
     <div class="fd"><label for="n2">Indicações</label><input id="n2" name="indicacoes" inputmode="numeric" value="<?= e(mp_cfg('indicacoes')) ?>"></div>
     <div class="fd"><label for="n3">Requerimentos</label><input id="n3" name="requerimentos" inputmode="numeric" value="<?= e(mp_cfg('requerimentos')) ?>"></div>
     <div class="fd"><label for="n4">Presença nas sessões (%)</label><input id="n4" name="presenca" inputmode="decimal" value="<?= e(mp_cfg('presenca')) ?>"></div>

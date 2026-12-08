@@ -1824,3 +1824,15 @@ ul,ol{padding:0;list-style:none}
 @media (max-width:900px){.ob-list{grid-template-columns:1fr}}
 @media (max-width:480px){.ob-dl{grid-template-columns:1fr}.ob-acts .btn{max-width:100%}}
 @media (max-width:560px){.mp-nums b{font-size:28px}.mp-nums li{padding:16px}}
+.mp-card-tema{font-size:12.5px;font-weight:700;color:var(--muted)}
+.mp-card-tema::before{content:"·";margin-right:8px}
+.mp-links{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:6px}
+.mp-req{margin-top:clamp(36px,5vw,56px);display:grid;gap:12px}
+.mp-req-h{color:var(--muted);font-size:15.5px;line-height:1.55;max-width:70ch}
+.mp-req-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 0;padding:0;list-style:none}
+.mp-req-list a{height:100%;display:grid;gap:6px;align-content:start;justify-items:start;padding:14px 16px;border-radius:var(--r-m);background:#fff;color:var(--navy);text-decoration:none;box-shadow:0 0 0 1px var(--mist-2);transition:box-shadow .2s}
+.mp-req-list a:hover{box-shadow:0 0 0 2px var(--orange)}
+.mp-req-n{font-size:12.5px;font-weight:700;color:var(--muted)}
+.mp-req-t{font-weight:700;font-size:15.5px;line-height:1.35}
+.mp-fase--enviado{background:#DBEAFE;color:#1E40AF}.mp-fase--respondido,.mp-fase--concluido{background:#DCFCE7;color:#166534}
+@media (max-width:760px){.mp-req-list{grid-template-columns:1fr}}

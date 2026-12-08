@@ -152,14 +152,48 @@ function ob_upsert(array $c): string
         'raw_json' => json_encode($c, JSON_UNESCAPED_UNICODE),
     ];
     $old = q('SELECT id, pncp_atualizacao FROM ob_obras WHERE pncp_id = ?', [$id])->fetch();
+    if (!$old && $row['compra_pncp']) {
+        // a obra já tinha entrado pela licitação (Fiscalize Você): o contrato completa a mesma linha
+        $old = q('SELECT id, pncp_atualizacao FROM ob_obras WHERE pncp_id = ?', ['compra:' . $row['compra_pncp']])->fetch();
+        if ($old) { $row['pncp_id'] = $id; $old['pncp_atualizacao'] = '-'; }
+    }
     if ($old) {
         if ($old['pncp_atualizacao'] === $row['pncp_atualizacao']) return 'same';
         $set = implode(', ', array_map(function ($k) { return "$k = ?"; }, array_keys($row)));
         q("UPDATE ob_obras SET $set, termos_em = NULL WHERE id = ?", array_merge(array_values($row), [$old['id']]));
         return 'upd';
     }
+    $row['bairro'] = ob_bairro((string) $row['objeto']);
     q('INSERT INTO ob_obras (pncp_id, ' . implode(', ', array_keys($row)) . ') VALUES (?' . str_repeat(', ?', count($row)) . ')', array_merge([$id], array_values($row)));
     return 'new';
+}
+/** Acha o bairro citado no objeto (lista de bairros do site). */
+function ob_bairro(string $txt): ?string
+{
+    static $bs = null;
+    if ($bs === null) { $bs = is_file(__DIR__ . '/bairros.php') ? (array) require __DIR__ . '/bairros.php' : []; usort($bs, function ($a, $b) { return mb_strlen($b) - mb_strlen($a); }); }
+    $t = ' ' . fv_fold($txt) . ' ';
+    foreach ($bs as $b) {
+        if (mb_strlen($b) < 4 || in_array($b, ['Centro'], true)) continue;
+        if (preg_match('/[^a-z0-9]' . preg_quote(fv_fold($b), '/') . '[^a-z0-9]/u', $t)) return $b;
+    }
+    return null;
+}
+/** Licitações de obra já coletadas pelo Fiscalize Você entram como obras (até o contrato aparecer no PNCP). */
+function ob_import_compras(): int
+{
+    $n = 0;
+    foreach (q("SELECT * FROM fv_compras WHERE status <> 'ocultado' AND objeto IS NOT NULL")->fetchAll() as $c) {
+        $obj = (string) $c['objeto'];
+        if (!preg_match(OB_PALAVRAS, $obj) || preg_match('/^\s*(aquisi|compra|fornecimento|loca[cç][aã]o|registro de pre)/iu', $obj)) continue;
+        if (q('SELECT 1 FROM ob_obras WHERE pncp_id = ? OR compra_pncp = ?', ['compra:' . $c['pncp_id'], $c['pncp_id']])->fetch()) continue;
+        q('INSERT INTO ob_obras (pncp_id, orgao_cnpj, ano, sequencial, compra_pncp, processo, objeto, bairro, fornecedor_nome, fornecedor_cnpj, valor_inicial, valor_global, data_assinatura, url_fonte, pncp_atualizacao, termos_em)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())',
+            ['compra:' . $c['pncp_id'], $c['orgao_cnpj'], $c['ano'], $c['sequencial'], $c['pncp_id'], $c['numero_processo'], $obj, ob_bairro($obj),
+             $c['fornecedor_nome'], $c['fornecedor_cnpj'], $c['valor_estimado'], $c['valor_total'], $c['data_homologacao'], $c['url_fonte'], 'compra']);
+        $n++;
+    }
+    return $n;
 }
 /** Termos aditivos: contam e atualizam o prazo final e o valor quando o PNCP informa. */
 function ob_sync_termos(array $o): void
@@ -184,7 +218,9 @@ function ob_sync(int $budget = 120, ?callable $say = null): array
     $t0 = time();
     $left = function () use ($t0, $budget) { return $budget - (time() - $t0); };
     $say = $say ?: function ($m) {};
-    $r = ['novas' => 0, 'atualizadas' => 0, 'termos' => 0, 'erros' => [], 'completo' => false];
+    $r = ['novas' => 0, 'atualizadas' => 0, 'termos' => 0, 'lidos' => 0, 'de_compras' => 0, 'erros' => [], 'completo' => false];
+    // 1º: obras já achadas nas compras do Fiscalize Você (licitações de obra); garantem dados mesmo se o PNCP não tiver o contrato
+    try { $r['de_compras'] = ob_import_compras(); } catch (Throwable $ex) { $r['erros'][] = 'compras: ' . $ex->getMessage(); }
     $cnpjs = array_filter(explode(',', fv_cfg('orgaos_cnpj')));
     $hoje = date('Y-m-d');
     $cursor = ob_cfg('cursor') ?: ob_cfg('coleta_desde');
@@ -199,6 +235,7 @@ function ob_sync(int $budget = 120, ?callable $say = null): array
                     $j = fv_http('https://pncp.gov.br/api/consulta/v1/contratos?' . http_build_query(['dataInicial' => str_replace('-', '', $ini), 'dataFinal' => str_replace('-', '', $fimJ), 'cnpjOrgao' => $cnpj, 'pagina' => $pg, 'tamanhoPagina' => 500]));
                 } catch (Throwable $ex) { $r['erros'][] = $ex->getMessage(); break; }
                 foreach (($j['data'] ?? []) as $c) {
+                    $r['lidos']++;
                     if (!ob_e_obra($c)) continue;
                     $s = ob_upsert($c);
                     if ($s === 'new') $r['novas']++; elseif ($s === 'upd') $r['atualizadas']++;
@@ -208,7 +245,7 @@ function ob_sync(int $budget = 120, ?callable $say = null): array
         }
         if ($avanca) { ob_cfg_set('cursor', date('Y-m-d', strtotime($ini . ' +1 month'))); $say("Mês $ini lido"); }
     }
-    foreach (q("SELECT * FROM ob_obras WHERE status <> 'ocultado' AND (termos_em IS NULL OR termos_em < NOW() - INTERVAL 7 DAY) ORDER BY termos_em IS NULL DESC, id DESC LIMIT 60")->fetchAll() as $o) {
+    foreach (q("SELECT * FROM ob_obras WHERE status <> 'ocultado' AND pncp_id NOT LIKE 'compra:%' AND (termos_em IS NULL OR termos_em < NOW() - INTERVAL 7 DAY) ORDER BY termos_em IS NULL DESC, id DESC LIMIT 60")->fetchAll() as $o) {
         if ($left() < 8) break;
         try { ob_sync_termos($o); $r['termos']++; } catch (Throwable $ex) { $r['erros'][] = $ex->getMessage(); q('UPDATE ob_obras SET termos_em = NOW() WHERE id = ?', [$o['id']]); }
     }
