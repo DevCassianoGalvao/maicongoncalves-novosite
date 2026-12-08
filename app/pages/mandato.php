@@ -11,7 +11,7 @@ $meta = ($meta ?? []) + ['title' => 'O mandato em números | Vereador Maicon Gon
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="<?= B ?>/site.css?v=91c770af">
+<link rel="stylesheet" href="<?= B ?>/site.css?v=4ecf30de">
 <script>(function(){var d=document.documentElement,skip=false;d.classList.add('js');try{skip=sessionStorage.getItem('mgNav')==='1';sessionStorage.removeItem('mgNav')}catch(e){}
 if(!skip&&false&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('has-intro');setTimeout(function(){d.classList.remove('has-intro')},6000)}})();</script>
 </head>
@@ -143,94 +143,121 @@ $mpP = $mpSlug !== '' ? $mpProjeto : null;
   $muda = array_values(array_filter(array_map('trim', preg_split('/\r?\n/', (string) $mpP['o_que_muda']))));
   $fim = in_array($mpP['fase'], ['vetado', 'arquivado'], true); $idx = array_search($mpP['fase'], MP_CAMINHO, true);
 ?>
-<section class="sec mp-det">
-  <div class="wrap gu-wrap">
-    <nav class="gu-bc" aria-label="Você está em"><a href="<?= B ?>/mandato/"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228,128a12,12,0,0,1-12,12H69l51.52,51.51a12,12,0,0,1-17,17l-72-72a12,12,0,0,1,0-17l72-72a12,12,0,0,1,17,17L69,116H216A12,12,0,0,1,228,128Z"/></svg>O mandato em números</a><span><?= e(mp_tipo($mpP['tipo'])) ?><?= $mpP['numero'] ? ' nº ' . e($mpP['numero']) : '' ?></span></nav>
-    <?php if ($mpP['status'] === 'rascunho'): ?><p class="mp-prev">Rascunho: só aparece para quem está logado no painel. Publique em Painel › Mandato.</p><?php endif; ?>
-    <header class="gu-head">
-      <?php if ($mpP['tema']): ?><span class="mp-tema"><?= e($mpP['tema']) ?></span><?php endif; ?>
-      <h1 class="h2"><?= e($mpP['titulo']) ?></h1>
-      <?php if ($mpP['resumo']): ?><p class="lead"><?= e($mpP['resumo']) ?></p><?php endif; ?>
-    </header>
+<section class="ph-hero im-hero mpd-hero">
+  <div class="hero-bg" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span></div>
+  <div class="wrap ph-hero-in">
+    <nav class="mpd-bc" aria-label="Você está em"><a href="<?= B ?>/mandato/"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228,128a12,12,0,0,1-12,12H69l51.52,51.51a12,12,0,0,1-17,17l-72-72a12,12,0,0,1,0-17l72-72a12,12,0,0,1,17,17L69,116H216A12,12,0,0,1,228,128Z"/></svg>O mandato em números</a></nav>
+    <span class="chip"><i></i><?= e(mp_tipo($mpP['tipo'])) ?><?= $mpP['numero'] ? ' nº ' . e($mpP['numero']) : '' ?><?= $mpP['tema'] ? ' · ' . e($mpP['tema']) : '' ?></span>
+    <h1 class="h2 mpd-t"><?= e($mpP['titulo']) ?></h1>
+    <?php if ($mpP['resumo']): ?><p class="lead"><?= e($mpP['resumo']) ?></p><?php endif; ?>
+    <div class="mpd-meta">
+      <span class="mp-fase mp-fase--<?= e($mpP['fase']) ?>"><?= e(mp_fase($mpP['fase'])) ?></span>
+      <?php if ($mpP['apresentado_em']): ?><span><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Zm-96-88v64a8,8,0,0,1-16,0V132.94l-4.42,2.22a8,8,0,0,1-7.16-14.32l16-8A8,8,0,0,1,112,120Zm59.16,30.45L152,176h16a8,8,0,0,1,0,16H136a8,8,0,0,1-6.4-12.8l28.78-38.37A8,8,0,1,0,145.07,132a8,8,0,1,1-13.85-8A24,24,0,0,1,176,136,23.76,23.76,0,0,1,171.16,150.45Z"/></svg>Apresentado em <?= e(date('d/m/Y', strtotime($mpP['apresentado_em']))) ?></span><?php endif; ?>
+      <?php if ($open): ?><a href="#opiniao" class="mpd-opine"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M172,108a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,108Zm-12,28H96a12,12,0,0,0,0,24h64a12,12,0,0,0,0-24Zm76-8A108,108,0,0,1,78.77,224.15L46.34,235A20,20,0,0,1,21,209.66l10.81-32.43A108,108,0,1,1,236,128Zm-24,0A84,84,0,1,0,55.27,170.06a12,12,0,0,1,1,9.81l-9.93,29.79,29.79-9.93a12.1,12.1,0,0,1,3.8-.62,12,12,0,0,1,6,1.62A84,84,0,0,0,212,128Z"/></svg>Consulta aberta: dê sua opinião</a><?php endif; ?>
+    </div>
+    <?php if ($mpP['status'] === 'rascunho'): ?><p class="mp-prev">Rascunho: só aparece para quem está logado no painel.</p><?php endif; ?>
+  </div>
+</section>
 
-    <ol class="mp-steps<?= $fim ? ' is-end' : '' ?>" aria-label="Fase da proposta">
+<section class="sec mpd-body">
+  <div class="wrap">
+    <div class="mpd-steps-card">
+      <p class="mpd-k">Caminho da proposta na Câmara</p>
+      <ol class="mp-steps<?= $fim ? ' is-end' : '' ?>" aria-label="Fase da proposta">
 <?php foreach (MP_CAMINHO as $i => $fk): $st = $idx === false ? ($fim ? 'done' : '') : ($i < $idx ? 'done' : ($i === $idx ? 'now' : '')); ?>
-      <li class="<?= $st ? 'is-' . $st : '' ?>"><span><?= e(MP_FASES[$fk]) ?></span></li>
+        <li class="<?= $st ? 'is-' . $st : '' ?>"><span><?= e(MP_FASES[$fk]) ?></span></li>
 <?php endforeach; ?>
-    </ol>
-    <?php if ($fim): ?><p class="mp-endnote"><?= e(mp_fase($mpP['fase'])) ?><?= $mpP['fase_data'] ? ' em ' . e(date('d/m/Y', strtotime($mpP['fase_data']))) : '' ?>.</p><?php elseif ($mpP['fase_data']): ?><p class="mp-endnote">Fase atual desde <?= e(date('d/m/Y', strtotime($mpP['fase_data']))) ?>.</p><?php endif; ?>
+      </ol>
+      <?php if ($fim || $mpP['fase_data']): ?><p class="mpd-stepnote"><?= $fim ? e(mp_fase($mpP['fase'])) : 'Fase atual desde' ?><?= $mpP['fase_data'] ? ($fim ? ' em ' : ' ') . e(date('d/m/Y', strtotime($mpP['fase_data']))) : '' ?>.</p><?php endif; ?>
+    </div>
 
-    <div class="gu-body">
-      <div class="gu-main">
+    <div class="mpd-grid">
+      <div class="mpd-main">
 <?php if ($muda): ?>
         <h2 class="h3">O que muda</h2>
-        <ul class="gu-list">
-<?php foreach ($muda as $m): ?>
-          <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg><span><?= e($m) ?></span></li>
+        <ul class="mpd-muda">
+<?php foreach ($muda as $i => $m): ?>
+          <li><span class="mpd-n"><?= $i + 1 ?></span><span><?= e($m) ?></span></li>
 <?php endforeach; ?>
         </ul>
 <?php endif; ?>
-        <div class="mp-links">
+      </div>
+      <aside class="mpd-side">
+        <h2 class="h3">Documentos</h2>
+        <ul class="gu-contacts">
 <?php if ($mpP['documento_url']): ?>
-          <a class="btn btn--line mp-doc" href="<?= e($mpP['documento_url']) ?>" target="_blank" rel="noopener"><span>Ler o texto completo</span><span class="btn-i"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,79.52l-56-56A12,12,0,0,0,152,20H56A20,20,0,0,0,36,40V216a20,20,0,0,0,20,20H200a20,20,0,0,0,20-20V88A12,12,0,0,0,216.49,79.52ZM160,57l23,23H160ZM60,212V44h76V92a12,12,0,0,0,12,12h48V212Zm112-80a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,132Zm0,40a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,172Z"/></svg><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,79.52l-56-56A12,12,0,0,0,152,20H56A20,20,0,0,0,36,40V216a20,20,0,0,0,20,20H200a20,20,0,0,0,20-20V88A12,12,0,0,0,216.49,79.52ZM160,57l23,23H160ZM60,212V44h76V92a12,12,0,0,0,12,12h48V212Zm112-80a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,132Zm0,40a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,172Z"/></svg></span></a>
+          <li><a href="<?= e($mpP['documento_url']) ?>" target="_blank" rel="noopener"><span class="gu-c-l">Texto completo (PDF)</span><span class="gu-c-v mpd-lk">Ler o projeto <svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,79.52l-56-56A12,12,0,0,0,152,20H56A20,20,0,0,0,36,40V216a20,20,0,0,0,20,20H200a20,20,0,0,0,20-20V88A12,12,0,0,0,216.49,79.52ZM160,57l23,23H160ZM60,212V44h76V92a12,12,0,0,0,12,12h48V212Zm112-80a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,132Zm0,40a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,172Z"/></svg></span></a></li>
 <?php endif; ?>
 <?php if ($mpP['sapl_url']): ?>
-          <a class="ob-src" href="<?= e($mpP['sapl_url']) ?>" target="_blank" rel="noopener">Acompanhar na Câmara <svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228,104a12,12,0,0,1-24,0V69l-59.51,59.51a12,12,0,0,1-17-17L187,52H152a12,12,0,0,1,0-24h64a12,12,0,0,1,12,12Zm-44,24a12,12,0,0,0-12,12v64H52V84h64a12,12,0,0,0,0-24H48A20,20,0,0,0,28,80V208a20,20,0,0,0,20,20H176a20,20,0,0,0,20-20V140A12,12,0,0,0,184,128Z"/></svg></a>
+          <li><a href="<?= e($mpP['sapl_url']) ?>" target="_blank" rel="noopener"><span class="gu-c-l">Andamento oficial</span><span class="gu-c-v mpd-lk">Acompanhar na Câmara <svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228,104a12,12,0,0,1-24,0V69l-59.51,59.51a12,12,0,0,1-17-17L187,52H152a12,12,0,0,1,0-24h64a12,12,0,0,1,12,12Zm-44,24a12,12,0,0,0-12,12v64H52V84h64a12,12,0,0,0,0-24H48A20,20,0,0,0,28,80V208a20,20,0,0,0,20,20H176a20,20,0,0,0,20-20V140A12,12,0,0,0,184,128Z"/></svg></span></a></li>
 <?php endif; ?>
 <?php if ($mpP['slug'] === 'remicao-do-foro'): ?>
-          <a class="ob-src" href="<?= B ?>/simulador-remicao-foro/">Simular quanto custa <svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M200,20H56A20,20,0,0,0,36,40V216a20,20,0,0,0,20,20H200a20,20,0,0,0,20-20V40A20,20,0,0,0,200,20Zm-4,192H60V44H196ZM80,76A12,12,0,0,1,92,64h72a12,12,0,0,1,0,24H92A12,12,0,0,1,80,76Zm40,52a16,16,0,1,1-16-16A16,16,0,0,1,120,128Zm48,0a16,16,0,1,1-16-16A16,16,0,0,1,168,128Zm-48,48a16,16,0,1,1-16-16A16,16,0,0,1,120,176Zm48,0a16,16,0,1,1-16-16A16,16,0,0,1,168,176Z"/></svg></a>
+          <li><a href="<?= B ?>/simulador-remicao-foro/"><span class="gu-c-l">Para o morador</span><span class="gu-c-v mpd-lk">Simular quanto custa <svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M200,20H56A20,20,0,0,0,36,40V216a20,20,0,0,0,20,20H200a20,20,0,0,0,20-20V40A20,20,0,0,0,200,20Zm-4,192H60V44H196ZM80,76A12,12,0,0,1,92,64h72a12,12,0,0,1,0,24H92A12,12,0,0,1,80,76Zm40,52a16,16,0,1,1-16-16A16,16,0,0,1,120,128Zm48,0a16,16,0,1,1-16-16A16,16,0,0,1,168,128Zm-48,48a16,16,0,1,1-16-16A16,16,0,0,1,120,176Zm48,0a16,16,0,1,1-16-16A16,16,0,0,1,168,176Z"/></svg></span></a></li>
 <?php endif; ?>
-        </div>
+        </ul>
+      </aside>
+    </div>
+  </div>
+</section>
 
-        <div class="mp-coms" id="opinioes">
-          <h2 class="h3">Opiniões <?= $coms ? '<small>(' . count($coms) . ')</small>' : '' ?></h2>
-<?php if (!$coms): ?>
-          <p class="mp-empty"><?= $open ? 'Ninguém comentou ainda. Seja o primeiro.' : 'Nenhuma opinião publicada.' ?></p>
-<?php endif; ?>
-<?php foreach ($coms as $cm): ?>
-          <article class="mp-com">
-            <header><b><?= e(first_name($cm['nome'])) ?></b><?= $cm['bairro'] ? '<span>' . e($cm['bairro']) . '</span>' : '' ?><?= $cm['voto'] ? '<span class="mp-com-v mp-com-v--' . e($cm['voto']) . '">' . ($cm['voto'] === 'apoio' ? 'apoia' : 'não apoia') . '</span>' : '' ?><time><?= e(date('d/m/Y', strtotime($cm['criado_em']))) ?></time></header>
-            <p><?= nl2br(e($cm['texto'])) ?></p>
-<?php if ($cm['resposta']): ?>
-            <div class="mp-resp"><b>Resposta do gabinete</b><p><?= nl2br(e($cm['resposta'])) ?></p></div>
-<?php endif; ?>
-          </article>
-<?php endforeach; ?>
+<section class="sec sec--mist im-sec mpd-op" id="opiniao">
+  <div class="wrap">
+    <div class="im-hd">
+      <span class="im-eyb"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M172,108a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,108Zm-12,28H96a12,12,0,0,0,0,24h64a12,12,0,0,0,0-24Zm76-8A108,108,0,0,1,78.77,224.15L46.34,235A20,20,0,0,1,21,209.66l10.81-32.43A108,108,0,1,1,236,128Zm-24,0A84,84,0,1,0,55.27,170.06a12,12,0,0,1,1,9.81l-9.93,29.79,29.79-9.93a12.1,12.1,0,0,1,3.8-.62,12,12,0,0,1,6,1.62A84,84,0,0,0,212,128Z"/></svg><?= $open ? 'Consulta pública' : 'Opiniões' ?></span>
+      <h2 class="h2"><?= $open ? 'O que você acha desta proposta?' : 'O que a população disse' ?></h2>
+      <?php if ($open): ?><p class="lead">Vote e deixe sua sugestão. As opiniões ajudam o vereador a ajustar o texto antes da votação.<?= $mpP['consulta_ate'] ? ' Consulta aberta até ' . e(date('d/m/Y', strtotime($mpP['consulta_ate']))) . '.' : '' ?></p><?php endif; ?>
+    </div>
+
+    <div class="mp-vote mpd-vote" id="mp-vote" data-projeto="<?= e($mpP['slug']) ?>">
+      <div class="mpd-vote-q">
+        <h3 class="h3"><?= $open ? 'Você apoia esta proposta?' : 'Resultado da consulta' ?></h3>
+<?php if ($open): ?>
+        <div class="mp-vote-btns">
+          <button type="button" class="mp-vb mp-vb--apoio<?= $meu === 'apoio' ? ' is-on' : '' ?>" data-voto="apoio"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M237,77.47A28,28,0,0,0,216,68H164V56a44.05,44.05,0,0,0-44-44,12,12,0,0,0-10.73,6.63L72.58,92H32a20,20,0,0,0-20,20v88a20,20,0,0,0,20,20H204a28,28,0,0,0,27.78-24.53l12-96A28,28,0,0,0,237,77.47ZM36,116H68v80H36ZM220,96.5l-12,96a4,4,0,0,1-4,3.5H92V106.83L126.82,37.2A20,20,0,0,1,140,56V80a12,12,0,0,0,12,12h64a4,4,0,0,1,4,4.5Z"/></svg>Apoio</button>
+          <button type="button" class="mp-vb mp-vb--contra<?= $meu === 'contra' ? ' is-on' : '' ?>" data-voto="contra"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M243.78,156.53l-12-96A28,28,0,0,0,204,36H32A20,20,0,0,0,12,56v88a20,20,0,0,0,20,20H72.58l36.69,73.37A12,12,0,0,0,120,244a44.05,44.05,0,0,0,44-44V188h52a28,28,0,0,0,27.78-31.47ZM68,140H36V60H68Zm151,22.65a4,4,0,0,1-3,1.35H152a12,12,0,0,0-12,12v24a20,20,0,0,1-13.18,18.8L92,149.17V60H204a4,4,0,0,1,4,3.5l12,96A4,4,0,0,1,219,162.65Z"/></svg>Não apoio</button>
         </div>
+<?php endif; ?>
       </div>
+      <div class="mp-bar" aria-live="polite">
+        <div class="mp-bar-t<?= $tot ? '' : ' is-empty' ?>"><i style="width:<?= $pa ?>%"></i></div>
+        <p class="mp-bar-p"><?= $tot ? '<b class="mp-n-a">' . $a . '</b> apoiam · <b class="mp-n-c">' . $c . '</b> não apoiam' : ($open ? '<span class="mp-n-z">Seja o primeiro a votar.</span><b class="mp-n-a" hidden>0</b><b class="mp-n-c" hidden>0</b>' : 'Sem votos registrados.') ?></p>
+      </div>
+      <p class="mp-vote-msg" hidden></p>
+    </div>
 
-      <aside class="gu-side">
-        <div class="mp-vote" id="mp-vote" data-projeto="<?= e($mpP['slug']) ?>">
-          <h2 class="h3"><?= $open ? 'Você apoia esta proposta?' : 'Resultado da consulta' ?></h2>
+    <div class="mpd-op-grid<?= $open ? '' : ' is-closed' ?>">
 <?php if ($open): ?>
-          <p class="mp-vote-h">Sua opinião ajuda o vereador a ajustar o texto antes da votação.<?= $mpP['consulta_ate'] ? ' Consulta aberta até ' . e(date('d/m/Y', strtotime($mpP['consulta_ate']))) . '.' : '' ?></p>
-          <div class="mp-vote-btns">
-            <button type="button" class="mp-vb mp-vb--apoio<?= $meu === 'apoio' ? ' is-on' : '' ?>" data-voto="apoio"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M237,77.47A28,28,0,0,0,216,68H164V56a44.05,44.05,0,0,0-44-44,12,12,0,0,0-10.73,6.63L72.58,92H32a20,20,0,0,0-20,20v88a20,20,0,0,0,20,20H204a28,28,0,0,0,27.78-24.53l12-96A28,28,0,0,0,237,77.47ZM36,116H68v80H36ZM220,96.5l-12,96a4,4,0,0,1-4,3.5H92V106.83L126.82,37.2A20,20,0,0,1,140,56V80a12,12,0,0,0,12,12h64a4,4,0,0,1,4,4.5Z"/></svg>Apoio</button>
-            <button type="button" class="mp-vb mp-vb--contra<?= $meu === 'contra' ? ' is-on' : '' ?>" data-voto="contra"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M243.78,156.53l-12-96A28,28,0,0,0,204,36H32A20,20,0,0,0,12,56v88a20,20,0,0,0,20,20H72.58l36.69,73.37A12,12,0,0,0,120,244a44.05,44.05,0,0,0,44-44V188h52a28,28,0,0,0,27.78-31.47ZM68,140H36V60H68Zm151,22.65a4,4,0,0,1-3,1.35H152a12,12,0,0,0-12,12v24a20,20,0,0,1-13.18,18.8L92,149.17V60H204a4,4,0,0,1,4,3.5l12,96A4,4,0,0,1,219,162.65Z"/></svg>Não apoio</button>
-          </div>
-<?php endif; ?>
-          <div class="mp-bar" aria-live="polite"<?= !$tot && $open ? ' hidden' : '' ?>>
-            <div class="mp-bar-t"><i style="width:<?= $pa ?>%"></i></div>
-            <p><b class="mp-n-a"><?= $a ?></b> apoiam · <b class="mp-n-c"><?= $c ?></b> não apoiam</p>
-          </div>
-          <p class="mp-vote-msg" hidden></p>
-        </div>
-<?php if ($open): ?>
-        <form class="mp-form" id="mp-form" novalidate>
-          <h2 class="h3">Deixe sua opinião</h2>
-          <input type="hidden" name="acao" value="comentario"><input type="hidden" name="projeto" value="<?= e($mpP['slug']) ?>"><input type="hidden" name="t" value="">
-          <div class="fv-hp" aria-hidden="true"><label>Site <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <form class="mp-form" id="mp-form" novalidate>
+        <h3 class="h3">Deixe sua opinião</h3>
+        <input type="hidden" name="acao" value="comentario"><input type="hidden" name="projeto" value="<?= e($mpP['slug']) ?>"><input type="hidden" name="t" value="">
+        <div class="fv-hp" aria-hidden="true"><label>Site <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <div class="mpd-row">
           <div class="fd"><label for="mp-nome">Seu nome</label><input id="mp-nome" name="nome" maxlength="120" autocomplete="name" required></div>
           <div class="fd"><label for="mp-bairro">Bairro <small>(opcional)</small></label><input id="mp-bairro" name="bairro" maxlength="120"></div>
-          <div class="fd"><label for="mp-texto">Sua opinião ou sugestão</label><textarea id="mp-texto" name="texto" maxlength="1500" required></textarea></div>
-          <div class="fd"><label for="mp-contato">E-mail ou WhatsApp <small>(opcional, não aparece no site)</small></label><input id="mp-contato" name="contato" maxlength="190"></div>
-          <label class="fva-chk fva-ok-chk"><input type="checkbox" name="aceite" value="1"><span>Concordo que meu primeiro nome, bairro e opinião apareçam nesta página depois de revisados. Li a <a href="<?= B ?>/privacidade/" target="_blank">Política de Privacidade</a>.</span></label>
-          <p class="fva-msg" id="mp-msg" role="alert" hidden></p>
-          <button class="btn btn--orange" type="submit"><span>Enviar opinião</span><span class="btn-i"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M230.14,25.86a20,20,0,0,0-19.57-5.11l-.22.07L18.44,79a20,20,0,0,0-3.06,37.25L99,157l40.71,83.65a19.81,19.81,0,0,0,18,11.38c.57,0,1.15,0,1.73-.07A19.82,19.82,0,0,0,177,237.56L235.18,45.65a1.42,1.42,0,0,0,.07-.22A20,20,0,0,0,230.14,25.86ZM156.91,221.07l-34.37-70.64,46-45.95a12,12,0,0,0-17-17l-46,46L34.93,99.09,210,46Z"/></svg><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M230.14,25.86a20,20,0,0,0-19.57-5.11l-.22.07L18.44,79a20,20,0,0,0-3.06,37.25L99,157l40.71,83.65a19.81,19.81,0,0,0,18,11.38c.57,0,1.15,0,1.73-.07A19.82,19.82,0,0,0,177,237.56L235.18,45.65a1.42,1.42,0,0,0,.07-.22A20,20,0,0,0,230.14,25.86ZM156.91,221.07l-34.37-70.64,46-45.95a12,12,0,0,0-17-17l-46,46L34.93,99.09,210,46Z"/></svg></span></button>
-          <p class="fva-h">As opiniões passam por uma revisão rápida antes de aparecer. Ofensas e propaganda não são publicadas.</p>
-        </form>
+        </div>
+        <div class="fd"><label for="mp-texto">Sua opinião ou sugestão</label><textarea id="mp-texto" name="texto" maxlength="1500" required></textarea></div>
+        <div class="fd"><label for="mp-contato">E-mail ou WhatsApp <small>(opcional, não aparece no site)</small></label><input id="mp-contato" name="contato" maxlength="190"></div>
+        <label class="fva-chk fva-ok-chk"><input type="checkbox" name="aceite" value="1"><span>Concordo que meu primeiro nome, bairro e opinião apareçam nesta página depois de revisados. Li a <a href="<?= B ?>/privacidade/" target="_blank">Política de Privacidade</a>.</span></label>
+        <p class="fva-msg" id="mp-msg" role="alert" hidden></p>
+        <button class="btn btn--orange" type="submit"><span>Enviar opinião</span><span class="btn-i"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M230.14,25.86a20,20,0,0,0-19.57-5.11l-.22.07L18.44,79a20,20,0,0,0-3.06,37.25L99,157l40.71,83.65a19.81,19.81,0,0,0,18,11.38c.57,0,1.15,0,1.73-.07A19.82,19.82,0,0,0,177,237.56L235.18,45.65a1.42,1.42,0,0,0,.07-.22A20,20,0,0,0,230.14,25.86ZM156.91,221.07l-34.37-70.64,46-45.95a12,12,0,0,0-17-17l-46,46L34.93,99.09,210,46Z"/></svg><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M230.14,25.86a20,20,0,0,0-19.57-5.11l-.22.07L18.44,79a20,20,0,0,0-3.06,37.25L99,157l40.71,83.65a19.81,19.81,0,0,0,18,11.38c.57,0,1.15,0,1.73-.07A19.82,19.82,0,0,0,177,237.56L235.18,45.65a1.42,1.42,0,0,0,.07-.22A20,20,0,0,0,230.14,25.86ZM156.91,221.07l-34.37-70.64,46-45.95a12,12,0,0,0-17-17l-46,46L34.93,99.09,210,46Z"/></svg></span></button>
+        <p class="fva-h">As opiniões passam por uma revisão rápida antes de aparecer. Ofensas e propaganda não são publicadas.</p>
+      </form>
 <?php endif; ?>
-      </aside>
+      <div class="mp-coms" id="opinioes">
+        <h3 class="h3">Opiniões publicadas <?= $coms ? '<small>(' . count($coms) . ')</small>' : '' ?></h3>
+<?php if (!$coms): ?>
+        <div class="mpd-empty"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168,112a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,112Zm-8,24H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm72-8A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Zm-16,0A88,88,0,1,0,51.81,172.06a8,8,0,0,1,.66,6.54L40,216,77.4,203.53a7.85,7.85,0,0,1,2.53-.42,8,8,0,0,1,4,1.08A88,88,0,0,0,216,128Z"/></svg><p><?= $open ? 'Ainda não há opiniões publicadas. A sua pode ser a primeira.' : 'Nenhuma opinião publicada.' ?></p></div>
+<?php endif; ?>
+<?php foreach ($coms as $cm): ?>
+        <article class="mp-com">
+          <header><span class="mp-av"><?= e(mb_strtoupper(mb_substr(first_name($cm['nome']), 0, 1, 'UTF-8'), 'UTF-8')) ?></span><b><?= e(first_name($cm['nome'])) ?></b><?= $cm['bairro'] ? '<span>' . e($cm['bairro']) . '</span>' : '' ?><?= $cm['voto'] ? '<span class="mp-com-v mp-com-v--' . e($cm['voto']) . '">' . ($cm['voto'] === 'apoio' ? 'apoia' : 'não apoia') . '</span>' : '' ?><time><?= e(date('d/m/Y', strtotime($cm['criado_em']))) ?></time></header>
+          <p><?= nl2br(e($cm['texto'])) ?></p>
+<?php if ($cm['resposta']): ?>
+          <div class="mp-resp"><b>Resposta do gabinete</b><p><?= nl2br(e($cm['resposta'])) ?></p></div>
+<?php endif; ?>
+        </article>
+<?php endforeach; ?>
+      </div>
     </div>
   </div>
 </section>
@@ -248,7 +275,7 @@ $mpP = $mpSlug !== '' ? $mpProjeto : null;
       fetch(base, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
         if (!j.ok) { msg.hidden = false; msg.textContent = j.error || 'Não foi possível registrar agora.'; return; }
         box.querySelectorAll('.mp-vb').forEach(function (x) { x.classList.toggle('is-on', x.getAttribute('data-voto') === j.voto); });
-        var t = j.apoio + j.contra; bar.hidden = false;
+        var t = j.apoio + j.contra; var z = bar.querySelector('.mp-n-z'); if (z) { z.remove(); bar.querySelector('.mp-bar-p').innerHTML = '<b class="mp-n-a"></b> apoiam · <b class="mp-n-c"></b> não apoiam'; } bar.querySelector('.mp-bar-t').classList.remove('is-empty');
         bar.querySelector('i').style.width = (t ? Math.round(j.apoio * 100 / t) : 0) + '%';
         bar.querySelector('.mp-n-a').textContent = j.apoio; bar.querySelector('.mp-n-c').textContent = j.contra;
         msg.hidden = false; msg.textContent = 'Voto registrado. Você pode mudar quando quiser.';

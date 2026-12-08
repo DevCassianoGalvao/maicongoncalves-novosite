@@ -24,11 +24,13 @@ $obFiltros = ['andamento' => 'Em andamento', 'atrasada' => 'Atrasadas', 'parada'
 <section class="sec mp-nums-sec" aria-labelledby="ob-n">
   <div class="wrap">
     <h2 class="sr" id="ob-n">Obras em números</h2>
-    <ul class="mp-nums mp-nums--4">
+    <ul class="mp-nums">
       <li><span class="gu-ic">{{i:hard-hat}}</span><b><?= count($obL) ?></b><span>obras acompanhadas</span></li>
-      <li><span class="gu-ic">{{i:currency-circle-dollar}}</span><b><?= e(fv_money($obTot, false)) ?></b><span>em contratos</span></li>
-      <li><span class="gu-ic">{{i:hourglass}}</span><b><?= $obVenc ?></b><span>atrasadas, paradas ou com prazo terminado</span></li>
-      <li><span class="gu-ic">{{i:camera}}</span><b><?= $obFotos ?></b><span>fotos enviadas por moradores</span></li>
+      <li><span class="gu-ic">{{i:currency-circle-dollar}}</span><b><small>R$</small><?= $obTot >= 1e6 ? e(number_format($obTot / 1e6, 1, ',', '.')) . ' mi' : e(number_format($obTot / 1e3, 0, ',', '.')) . ' mil' ?></b><span>em contratos (<?= e(fv_money($obTot, false)) ?>)</span></li>
+<?php if ($obVenc): ?>      <li><span class="gu-ic">{{i:hourglass}}</span><b><?= $obVenc ?></b><span>atrasadas, paradas ou com prazo terminado</span></li>
+<?php endif; ?>
+<?php if ($obFotos): ?>      <li><span class="gu-ic">{{i:camera}}</span><b><?= $obFotos ?></b><span>fotos enviadas por moradores</span></li>
+<?php endif; ?>
     </ul>
   </div>
 </section>

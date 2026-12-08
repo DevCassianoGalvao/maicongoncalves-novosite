@@ -119,7 +119,7 @@ page('amigos-atualizar', 'Amigos do Bem | Vereador Maicon Gonçalves', '', read(
 page('privacidade', 'Política de privacidade – Vereador Maicon Gonçalves', 'Como o gabinete do vereador Maicon Gonçalves trata os dados enviados pelo site, de acordo com a LGPD.', read('privacidade.html'), ft_top='on-white', kind='privacidade')
 page('obras', 'Obras da cidade | Vereador Maicon Gonçalves', '', read('obras.html'))
 page('mandato', 'O mandato em números | Vereador Maicon Gonçalves', '', read('mandato.html'))
-page('guia', 'Como resolver em Friburgo | Vereador Maicon Gonçalves', '', read('guia.html'))
+page('guia', 'Como resolver em Friburgo | Vereador Maicon Gonçalves', '', read('guia.html'), ft_top='on-white')
 page('avisos-editais', 'Avisos de editais – Fiscalize Você | Vereador Maicon Gonçalves', '', read('avisos-editais.html'), kind='descadastrar')
 page('descadastrar', 'Descadastrar – Vereador Maicon Gonçalves', '', read('descadastrar.html'), kind='descadastrar')
 page('404', 'Página não encontrada – ' + T, '', read('404.html'), kind='404')

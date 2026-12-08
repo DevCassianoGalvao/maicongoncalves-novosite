@@ -75,94 +75,121 @@ $mpP = $mpSlug !== '' ? $mpProjeto : null;
   $muda = array_values(array_filter(array_map('trim', preg_split('/\r?\n/', (string) $mpP['o_que_muda']))));
   $fim = in_array($mpP['fase'], ['vetado', 'arquivado'], true); $idx = array_search($mpP['fase'], MP_CAMINHO, true);
 ?>
-<section class="sec mp-det">
-  <div class="wrap gu-wrap">
-    <nav class="gu-bc" aria-label="Você está em"><a href="/mandato/">{{ib:arrow-left}}O mandato em números</a><span><?= e(mp_tipo($mpP['tipo'])) ?><?= $mpP['numero'] ? ' nº ' . e($mpP['numero']) : '' ?></span></nav>
-    <?php if ($mpP['status'] === 'rascunho'): ?><p class="mp-prev">Rascunho: só aparece para quem está logado no painel. Publique em Painel › Mandato.</p><?php endif; ?>
-    <header class="gu-head">
-      <?php if ($mpP['tema']): ?><span class="mp-tema"><?= e($mpP['tema']) ?></span><?php endif; ?>
-      <h1 class="h2"><?= e($mpP['titulo']) ?></h1>
-      <?php if ($mpP['resumo']): ?><p class="lead"><?= e($mpP['resumo']) ?></p><?php endif; ?>
-    </header>
+<section class="ph-hero im-hero mpd-hero">
+  <div class="hero-bg" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span></div>
+  <div class="wrap ph-hero-in">
+    <nav class="mpd-bc" aria-label="Você está em"><a href="/mandato/">{{ib:arrow-left}}O mandato em números</a></nav>
+    <span class="chip"><i></i><?= e(mp_tipo($mpP['tipo'])) ?><?= $mpP['numero'] ? ' nº ' . e($mpP['numero']) : '' ?><?= $mpP['tema'] ? ' · ' . e($mpP['tema']) : '' ?></span>
+    <h1 class="h2 mpd-t"><?= e($mpP['titulo']) ?></h1>
+    <?php if ($mpP['resumo']): ?><p class="lead"><?= e($mpP['resumo']) ?></p><?php endif; ?>
+    <div class="mpd-meta">
+      <span class="mp-fase mp-fase--<?= e($mpP['fase']) ?>"><?= e(mp_fase($mpP['fase'])) ?></span>
+      <?php if ($mpP['apresentado_em']): ?><span>{{i:calendar}}Apresentado em <?= e(date('d/m/Y', strtotime($mpP['apresentado_em']))) ?></span><?php endif; ?>
+      <?php if ($open): ?><a href="#opiniao" class="mpd-opine">{{ib:chat-circle-text}}Consulta aberta: dê sua opinião</a><?php endif; ?>
+    </div>
+    <?php if ($mpP['status'] === 'rascunho'): ?><p class="mp-prev">Rascunho: só aparece para quem está logado no painel.</p><?php endif; ?>
+  </div>
+</section>
 
-    <ol class="mp-steps<?= $fim ? ' is-end' : '' ?>" aria-label="Fase da proposta">
+<section class="sec mpd-body">
+  <div class="wrap">
+    <div class="mpd-steps-card">
+      <p class="mpd-k">Caminho da proposta na Câmara</p>
+      <ol class="mp-steps<?= $fim ? ' is-end' : '' ?>" aria-label="Fase da proposta">
 <?php foreach (MP_CAMINHO as $i => $fk): $st = $idx === false ? ($fim ? 'done' : '') : ($i < $idx ? 'done' : ($i === $idx ? 'now' : '')); ?>
-      <li class="<?= $st ? 'is-' . $st : '' ?>"><span><?= e(MP_FASES[$fk]) ?></span></li>
+        <li class="<?= $st ? 'is-' . $st : '' ?>"><span><?= e(MP_FASES[$fk]) ?></span></li>
 <?php endforeach; ?>
-    </ol>
-    <?php if ($fim): ?><p class="mp-endnote"><?= e(mp_fase($mpP['fase'])) ?><?= $mpP['fase_data'] ? ' em ' . e(date('d/m/Y', strtotime($mpP['fase_data']))) : '' ?>.</p><?php elseif ($mpP['fase_data']): ?><p class="mp-endnote">Fase atual desde <?= e(date('d/m/Y', strtotime($mpP['fase_data']))) ?>.</p><?php endif; ?>
+      </ol>
+      <?php if ($fim || $mpP['fase_data']): ?><p class="mpd-stepnote"><?= $fim ? e(mp_fase($mpP['fase'])) : 'Fase atual desde' ?><?= $mpP['fase_data'] ? ($fim ? ' em ' : ' ') . e(date('d/m/Y', strtotime($mpP['fase_data']))) : '' ?>.</p><?php endif; ?>
+    </div>
 
-    <div class="gu-body">
-      <div class="gu-main">
+    <div class="mpd-grid">
+      <div class="mpd-main">
 <?php if ($muda): ?>
         <h2 class="h3">O que muda</h2>
-        <ul class="gu-list">
-<?php foreach ($muda as $m): ?>
-          <li>{{ib:check}}<span><?= e($m) ?></span></li>
+        <ul class="mpd-muda">
+<?php foreach ($muda as $i => $m): ?>
+          <li><span class="mpd-n"><?= $i + 1 ?></span><span><?= e($m) ?></span></li>
 <?php endforeach; ?>
         </ul>
 <?php endif; ?>
-        <div class="mp-links">
+      </div>
+      <aside class="mpd-side">
+        <h2 class="h3">Documentos</h2>
+        <ul class="gu-contacts">
 <?php if ($mpP['documento_url']): ?>
-          <a class="btn btn--line mp-doc" href="<?= e($mpP['documento_url']) ?>" target="_blank" rel="noopener"><span>Ler o texto completo</span><span class="btn-i">{{ib:file-text}}{{ib:file-text}}</span></a>
+          <li><a href="<?= e($mpP['documento_url']) ?>" target="_blank" rel="noopener"><span class="gu-c-l">Texto completo (PDF)</span><span class="gu-c-v mpd-lk">Ler o projeto {{ib:file-text}}</span></a></li>
 <?php endif; ?>
 <?php if ($mpP['sapl_url']): ?>
-          <a class="ob-src" href="<?= e($mpP['sapl_url']) ?>" target="_blank" rel="noopener">Acompanhar na Câmara {{ib:arrow-square-out}}</a>
+          <li><a href="<?= e($mpP['sapl_url']) ?>" target="_blank" rel="noopener"><span class="gu-c-l">Andamento oficial</span><span class="gu-c-v mpd-lk">Acompanhar na Câmara {{ib:arrow-square-out}}</span></a></li>
 <?php endif; ?>
 <?php if ($mpP['slug'] === 'remicao-do-foro'): ?>
-          <a class="ob-src" href="/simulador-remicao-foro/">Simular quanto custa {{ib:calculator}}</a>
+          <li><a href="/simulador-remicao-foro/"><span class="gu-c-l">Para o morador</span><span class="gu-c-v mpd-lk">Simular quanto custa {{ib:calculator}}</span></a></li>
 <?php endif; ?>
-        </div>
+        </ul>
+      </aside>
+    </div>
+  </div>
+</section>
 
-        <div class="mp-coms" id="opinioes">
-          <h2 class="h3">Opiniões <?= $coms ? '<small>(' . count($coms) . ')</small>' : '' ?></h2>
-<?php if (!$coms): ?>
-          <p class="mp-empty"><?= $open ? 'Ninguém comentou ainda. Seja o primeiro.' : 'Nenhuma opinião publicada.' ?></p>
-<?php endif; ?>
-<?php foreach ($coms as $cm): ?>
-          <article class="mp-com">
-            <header><b><?= e(first_name($cm['nome'])) ?></b><?= $cm['bairro'] ? '<span>' . e($cm['bairro']) . '</span>' : '' ?><?= $cm['voto'] ? '<span class="mp-com-v mp-com-v--' . e($cm['voto']) . '">' . ($cm['voto'] === 'apoio' ? 'apoia' : 'não apoia') . '</span>' : '' ?><time><?= e(date('d/m/Y', strtotime($cm['criado_em']))) ?></time></header>
-            <p><?= nl2br(e($cm['texto'])) ?></p>
-<?php if ($cm['resposta']): ?>
-            <div class="mp-resp"><b>Resposta do gabinete</b><p><?= nl2br(e($cm['resposta'])) ?></p></div>
-<?php endif; ?>
-          </article>
-<?php endforeach; ?>
+<section class="sec sec--mist im-sec mpd-op" id="opiniao">
+  <div class="wrap">
+    <div class="im-hd">
+      <span class="im-eyb">{{ib:chat-circle-text}}<?= $open ? 'Consulta pública' : 'Opiniões' ?></span>
+      <h2 class="h2"><?= $open ? 'O que você acha desta proposta?' : 'O que a população disse' ?></h2>
+      <?php if ($open): ?><p class="lead">Vote e deixe sua sugestão. As opiniões ajudam o vereador a ajustar o texto antes da votação.<?= $mpP['consulta_ate'] ? ' Consulta aberta até ' . e(date('d/m/Y', strtotime($mpP['consulta_ate']))) . '.' : '' ?></p><?php endif; ?>
+    </div>
+
+    <div class="mp-vote mpd-vote" id="mp-vote" data-projeto="<?= e($mpP['slug']) ?>">
+      <div class="mpd-vote-q">
+        <h3 class="h3"><?= $open ? 'Você apoia esta proposta?' : 'Resultado da consulta' ?></h3>
+<?php if ($open): ?>
+        <div class="mp-vote-btns">
+          <button type="button" class="mp-vb mp-vb--apoio<?= $meu === 'apoio' ? ' is-on' : '' ?>" data-voto="apoio">{{ib:thumbs-up}}Apoio</button>
+          <button type="button" class="mp-vb mp-vb--contra<?= $meu === 'contra' ? ' is-on' : '' ?>" data-voto="contra">{{ib:thumbs-down}}Não apoio</button>
         </div>
+<?php endif; ?>
       </div>
+      <div class="mp-bar" aria-live="polite">
+        <div class="mp-bar-t<?= $tot ? '' : ' is-empty' ?>"><i style="width:<?= $pa ?>%"></i></div>
+        <p class="mp-bar-p"><?= $tot ? '<b class="mp-n-a">' . $a . '</b> apoiam · <b class="mp-n-c">' . $c . '</b> não apoiam' : ($open ? '<span class="mp-n-z">Seja o primeiro a votar.</span><b class="mp-n-a" hidden>0</b><b class="mp-n-c" hidden>0</b>' : 'Sem votos registrados.') ?></p>
+      </div>
+      <p class="mp-vote-msg" hidden></p>
+    </div>
 
-      <aside class="gu-side">
-        <div class="mp-vote" id="mp-vote" data-projeto="<?= e($mpP['slug']) ?>">
-          <h2 class="h3"><?= $open ? 'Você apoia esta proposta?' : 'Resultado da consulta' ?></h2>
+    <div class="mpd-op-grid<?= $open ? '' : ' is-closed' ?>">
 <?php if ($open): ?>
-          <p class="mp-vote-h">Sua opinião ajuda o vereador a ajustar o texto antes da votação.<?= $mpP['consulta_ate'] ? ' Consulta aberta até ' . e(date('d/m/Y', strtotime($mpP['consulta_ate']))) . '.' : '' ?></p>
-          <div class="mp-vote-btns">
-            <button type="button" class="mp-vb mp-vb--apoio<?= $meu === 'apoio' ? ' is-on' : '' ?>" data-voto="apoio">{{ib:thumbs-up}}Apoio</button>
-            <button type="button" class="mp-vb mp-vb--contra<?= $meu === 'contra' ? ' is-on' : '' ?>" data-voto="contra">{{ib:thumbs-down}}Não apoio</button>
-          </div>
-<?php endif; ?>
-          <div class="mp-bar" aria-live="polite"<?= !$tot && $open ? ' hidden' : '' ?>>
-            <div class="mp-bar-t"><i style="width:<?= $pa ?>%"></i></div>
-            <p><b class="mp-n-a"><?= $a ?></b> apoiam · <b class="mp-n-c"><?= $c ?></b> não apoiam</p>
-          </div>
-          <p class="mp-vote-msg" hidden></p>
-        </div>
-<?php if ($open): ?>
-        <form class="mp-form" id="mp-form" novalidate>
-          <h2 class="h3">Deixe sua opinião</h2>
-          <input type="hidden" name="acao" value="comentario"><input type="hidden" name="projeto" value="<?= e($mpP['slug']) ?>"><input type="hidden" name="t" value="">
-          <div class="fv-hp" aria-hidden="true"><label>Site <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <form class="mp-form" id="mp-form" novalidate>
+        <h3 class="h3">Deixe sua opinião</h3>
+        <input type="hidden" name="acao" value="comentario"><input type="hidden" name="projeto" value="<?= e($mpP['slug']) ?>"><input type="hidden" name="t" value="">
+        <div class="fv-hp" aria-hidden="true"><label>Site <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <div class="mpd-row">
           <div class="fd"><label for="mp-nome">Seu nome</label><input id="mp-nome" name="nome" maxlength="120" autocomplete="name" required></div>
           <div class="fd"><label for="mp-bairro">Bairro <small>(opcional)</small></label><input id="mp-bairro" name="bairro" maxlength="120"></div>
-          <div class="fd"><label for="mp-texto">Sua opinião ou sugestão</label><textarea id="mp-texto" name="texto" maxlength="1500" required></textarea></div>
-          <div class="fd"><label for="mp-contato">E-mail ou WhatsApp <small>(opcional, não aparece no site)</small></label><input id="mp-contato" name="contato" maxlength="190"></div>
-          <label class="fva-chk fva-ok-chk"><input type="checkbox" name="aceite" value="1"><span>Concordo que meu primeiro nome, bairro e opinião apareçam nesta página depois de revisados. Li a <a href="/privacidade/" target="_blank">Política de Privacidade</a>.</span></label>
-          <p class="fva-msg" id="mp-msg" role="alert" hidden></p>
-          <button class="btn btn--orange" type="submit"><span>Enviar opinião</span><span class="btn-i">{{ib:paper-plane-tilt}}{{ib:paper-plane-tilt}}</span></button>
-          <p class="fva-h">As opiniões passam por uma revisão rápida antes de aparecer. Ofensas e propaganda não são publicadas.</p>
-        </form>
+        </div>
+        <div class="fd"><label for="mp-texto">Sua opinião ou sugestão</label><textarea id="mp-texto" name="texto" maxlength="1500" required></textarea></div>
+        <div class="fd"><label for="mp-contato">E-mail ou WhatsApp <small>(opcional, não aparece no site)</small></label><input id="mp-contato" name="contato" maxlength="190"></div>
+        <label class="fva-chk fva-ok-chk"><input type="checkbox" name="aceite" value="1"><span>Concordo que meu primeiro nome, bairro e opinião apareçam nesta página depois de revisados. Li a <a href="/privacidade/" target="_blank">Política de Privacidade</a>.</span></label>
+        <p class="fva-msg" id="mp-msg" role="alert" hidden></p>
+        <button class="btn btn--orange" type="submit"><span>Enviar opinião</span><span class="btn-i">{{ib:paper-plane-tilt}}{{ib:paper-plane-tilt}}</span></button>
+        <p class="fva-h">As opiniões passam por uma revisão rápida antes de aparecer. Ofensas e propaganda não são publicadas.</p>
+      </form>
 <?php endif; ?>
-      </aside>
+      <div class="mp-coms" id="opinioes">
+        <h3 class="h3">Opiniões publicadas <?= $coms ? '<small>(' . count($coms) . ')</small>' : '' ?></h3>
+<?php if (!$coms): ?>
+        <div class="mpd-empty">{{i:chat-circle-text}}<p><?= $open ? 'Ainda não há opiniões publicadas. A sua pode ser a primeira.' : 'Nenhuma opinião publicada.' ?></p></div>
+<?php endif; ?>
+<?php foreach ($coms as $cm): ?>
+        <article class="mp-com">
+          <header><span class="mp-av"><?= e(mb_strtoupper(mb_substr(first_name($cm['nome']), 0, 1, 'UTF-8'), 'UTF-8')) ?></span><b><?= e(first_name($cm['nome'])) ?></b><?= $cm['bairro'] ? '<span>' . e($cm['bairro']) . '</span>' : '' ?><?= $cm['voto'] ? '<span class="mp-com-v mp-com-v--' . e($cm['voto']) . '">' . ($cm['voto'] === 'apoio' ? 'apoia' : 'não apoia') . '</span>' : '' ?><time><?= e(date('d/m/Y', strtotime($cm['criado_em']))) ?></time></header>
+          <p><?= nl2br(e($cm['texto'])) ?></p>
+<?php if ($cm['resposta']): ?>
+          <div class="mp-resp"><b>Resposta do gabinete</b><p><?= nl2br(e($cm['resposta'])) ?></p></div>
+<?php endif; ?>
+        </article>
+<?php endforeach; ?>
+      </div>
     </div>
   </div>
 </section>
@@ -180,7 +207,7 @@ $mpP = $mpSlug !== '' ? $mpProjeto : null;
       fetch(base, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
         if (!j.ok) { msg.hidden = false; msg.textContent = j.error || 'Não foi possível registrar agora.'; return; }
         box.querySelectorAll('.mp-vb').forEach(function (x) { x.classList.toggle('is-on', x.getAttribute('data-voto') === j.voto); });
-        var t = j.apoio + j.contra; bar.hidden = false;
+        var t = j.apoio + j.contra; var z = bar.querySelector('.mp-n-z'); if (z) { z.remove(); bar.querySelector('.mp-bar-p').innerHTML = '<b class="mp-n-a"></b> apoiam · <b class="mp-n-c"></b> não apoiam'; } bar.querySelector('.mp-bar-t').classList.remove('is-empty');
         bar.querySelector('i').style.width = (t ? Math.round(j.apoio * 100 / t) : 0) + '%';
         bar.querySelector('.mp-n-a').textContent = j.apoio; bar.querySelector('.mp-n-c').textContent = j.contra;
         msg.hidden = false; msg.textContent = 'Voto registrado. Você pode mudar quando quiser.';

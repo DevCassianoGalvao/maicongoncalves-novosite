@@ -11,7 +11,7 @@ $meta = ($meta ?? []) + ['title' => 'Como resolver em Friburgo | Vereador Maicon
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="<?= B ?>/site.css?v=91c770af">
+<link rel="stylesheet" href="<?= B ?>/site.css?v=4ecf30de">
 <script>(function(){var d=document.documentElement,skip=false;d.classList.add('js');try{skip=sessionStorage.getItem('mgNav')==='1';sessionStorage.removeItem('mgNav')}catch(e){}
 if(!skip&&false&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('has-intro');setTimeout(function(){d.classList.remove('has-intro')},6000)}})();</script>
 </head>
@@ -196,7 +196,7 @@ $guG = $guSlug !== '' ? GUIA[$guSlug] : null;
 </script>
 <?php endif; ?>
 
-<div class="ft-top " aria-hidden="true">
+<div class="ft-top on-white" aria-hidden="true">
   <svg viewBox="0 0 1440 200" preserveAspectRatio="xMidYMax slice">
     <circle class="mt-sun" cx="1080" cy="78" r="38" fill="url(#g-or)"/>
     <path d="M0 200V120l120-50 90 30 120-80 90 60 100-35 120 65 120-100 90 60 110-40 120 70 120-50 120 50 120-40v140z" fill="url(#g-m1)"/>
