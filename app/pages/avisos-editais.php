@@ -11,7 +11,7 @@ $meta = ($meta ?? []) + ['title' => 'Avisos de editais – Fiscalize Você | Ver
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="<?= B ?>/site.css?v=23ccda99">
+<link rel="stylesheet" href="<?= B ?>/site.css?v=ce70a652">
 <script>(function(){var d=document.documentElement,skip=false;d.classList.add('js');try{skip=sessionStorage.getItem('mgNav')==='1';sessionStorage.removeItem('mgNav')}catch(e){}
 if(!skip&&false&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('has-intro');setTimeout(function(){d.classList.remove('has-intro')},6000)}})();</script>
 </head>
@@ -131,9 +131,7 @@ $avMask = $avS ? preg_replace('/^(.{2}).*(@.*)$/u', '$1•••$2', $avS['email
       <h2 class="h3">O que você quer receber</h2>
       <p class="fva-h">Deixe tudo desmarcado e sem palavras para receber <b>todos</b> os editais.</p>
       <fieldset class="fva-areas"><legend>Áreas</legend>
-<?php foreach (FVA_AREAS as $k => $a): ?>
-        <label class="fva-chk"><input type="checkbox" name="areas[]" value="<?= e($k) ?>"<?= in_array($k, $avAreas, true) ? ' checked' : '' ?>><span><?= e($a[0]) ?></span></label>
-<?php endforeach; ?>
+      <?= fva_chips($avAreas) ?>
       </fieldset>
       <div class="fd"><label for="fva-p">Palavras-chave <small>(separe por vírgula)</small></label><input id="fva-p" name="palavras" maxlength="500" value="<?= e(implode(', ', $avPal)) ?>" placeholder="Ex.: merenda, asfalto, uniforme"></div>
       <p class="fva-h">Com áreas e palavras, chega o edital que bater com qualquer uma delas. Editais em que não identificamos a área também chegam.</p>

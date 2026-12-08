@@ -135,6 +135,7 @@ need = {(n, 'i') for n in ('facebook-logo', 'instagram-logo', 'tiktok-logo', 'yo
                            'check-circle', 'warning-circle', 'tray', 'currency-circle-dollar', 'hand-heart')}
 need |= {(n, 'i') for n in ('heartbeat', 'graduation-cap', 'buildings', 'road-horizon', 'users-three', 'bank', 'storefront', 'hand-heart', 'bus', 'mask-happy', 'soccer-ball', 'plant', 'tree', 'drop', 'shield-check', 'receipt', 'house-line', 'circles-four')}  # Impostômetro: IM_ICONES em app/impostometro.php
 need |= {(n, 'if') for n in ('bowl-food', 't-shirt', 'bed', 'puzzle-piece', 'pencil-simple', 'hand-soap', 'baby', 'paw-print', 'armchair', 'book-open', 'hand-heart', 'hand-coins', 'gift', 'drop', 'first-aid-kit', 'tote', 'heart', 'house-line')}  # Amigos do Bem: AB_ICONES em app/amigos.php
+need |= {(n, 'i') for n in ('heartbeat', 'graduation-cap', 'hard-hat', 'leaf', 'hand-heart', 'traffic-cone', 'confetti', 'plant', 'briefcase')} | {('check', 'ib')}  # avisos de editais: FVA_AREAS em app/fiscalize_avisos.php
 for f in glob.glob(os.path.join(REPO, '**', '*.php'), recursive=True):
     if '/vendor/' in f or '/app/pages/' in f: continue
     for name, w in re.findall(r"icon\('([a-z0-9-]+)'(?:,\s*'(bold|fill)')?\)", open(f, encoding='utf-8').read()):

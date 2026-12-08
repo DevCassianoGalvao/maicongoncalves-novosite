@@ -15,15 +15,15 @@ require_once __DIR__ . '/mail.php';
 
 /** Áreas que a pessoa escolhe => secretarias que entram em cada uma. */
 const FVA_AREAS = [
-    'saude' => ['Saúde', ['saude']],
-    'educacao' => ['Educação', ['educacao']],
-    'obras' => ['Obras e infraestrutura', ['obras', 'habitacao', 'defesacivil', 'sub_olaria', 'sub_conselheiro']],
-    'servicos' => ['Limpeza, serviços urbanos e meio ambiente', ['servicos', 'ambiente', 'animal']],
-    'social' => ['Assistência social', ['social', 'mulher']],
-    'transito' => ['Trânsito, transporte e segurança', ['mobilidade', 'seguranca']],
-    'cultura' => ['Cultura, turismo, esporte e eventos', ['cultura', 'turismo', 'esportes']],
-    'rural' => ['Agricultura e desenvolvimento econômico', ['agricultura', 'regional', 'ciencia']],
-    'admin' => ['Administração (escritório, informática, veículos, combustível)', ['fazenda', 'gestao', 'governo', 'licitacoes', 'gabinete', 'controladoria', 'procuradoria']],
+    'saude' => ['Saúde', ['saude'], 'heartbeat'],
+    'educacao' => ['Educação', ['educacao'], 'graduation-cap'],
+    'obras' => ['Obras e infraestrutura', ['obras', 'habitacao', 'defesacivil', 'sub_olaria', 'sub_conselheiro'], 'hard-hat'],
+    'servicos' => ['Limpeza e meio ambiente', ['servicos', 'ambiente', 'animal'], 'leaf'],
+    'social' => ['Assistência social', ['social', 'mulher'], 'hand-heart'],
+    'transito' => ['Trânsito e segurança', ['mobilidade', 'seguranca'], 'traffic-cone'],
+    'cultura' => ['Cultura, esporte e eventos', ['cultura', 'turismo', 'esportes'], 'confetti'],
+    'rural' => ['Agricultura e economia', ['agricultura', 'regional', 'ciencia'], 'plant'],
+    'admin' => ['Administração e compras gerais', ['fazenda', 'gestao', 'governo', 'licitacoes', 'gabinete', 'controladoria', 'procuradoria'], 'briefcase'],
 ];
 // Modalidades em que empresas disputam (as demais só entram se o PNCP informar prazo de proposta aberto).
 const FVA_DISPUTA = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13];
@@ -51,6 +51,17 @@ function fva_tables(): void
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     $has = (int) q("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'fv_compras' AND COLUMN_NAME = 'aviso_em'")->fetchColumn();
     if (!$has) $pdo->exec('ALTER TABLE fv_compras ADD COLUMN aviso_em DATETIME NULL, ADD KEY (aviso_em)');
+}
+
+/** Botões de área (checkbox) usados na inscrição e na página de gerenciar. */
+function fva_chips(array $marcadas = []): string
+{
+    $h = '<div class="fva-chips">';
+    foreach (FVA_AREAS as $k => $a) {
+        $h .= '<label class="fva-chip"><input type="checkbox" name="areas[]" value="' . e($k) . '"' . (in_array($k, $marcadas, true) ? ' checked' : '') . '>'
+            . '<span class="fva-chip-ic">' . icon($a[2]) . '</span><span class="fva-chip-t">' . e($a[0]) . '</span><span class="fva-chip-ok" aria-hidden="true">' . icon('check', 'bold') . '</span></label>';
+    }
+    return $h . '</div><p class="fva-h fva-chips-h">"Administração e compras gerais" inclui material de escritório, informática, veículos e combustível.</p>';
 }
 
 function fva_ativo(): bool { return fv_cfg('avisos_ativos') === '1'; }

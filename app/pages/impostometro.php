@@ -11,7 +11,7 @@ $meta = ($meta ?? []) + ['title' => 'Impostômetro de Nova Friburgo | Vereador M
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="<?= B ?>/site.css?v=23ccda99">
+<link rel="stylesheet" href="<?= B ?>/site.css?v=ce70a652">
 <script>(function(){var d=document.documentElement,skip=false;d.classList.add('js');try{skip=sessionStorage.getItem('mgNav')==='1';sessionStorage.removeItem('mgNav')}catch(e){}
 if(!skip&&false&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('has-intro');setTimeout(function(){d.classList.remove('has-intro')},6000)}})();</script>
 </head>
@@ -258,7 +258,6 @@ $imSeries = [
 $imReal = [];
 foreach ($imSeries as $k => $s) foreach (array_reverse($imAnos, true) as $a => $y) $imReal[$k][(int) $a] = im_real($imD, (float) $s['f']($y), (int) $a, $imL);
 $imMaxR = max(array_map('max', $imReal));
-$imDem = im_demandas();
 ?>
 <section class="sec sec--mist im-sec" id="ruas">
   <div class="wrap">
@@ -292,23 +291,6 @@ $imDem = im_demandas();
 
     <p class="im-note"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></svg><span>"Urbanismo" é como a Prefeitura classifica os gastos com manutenção da cidade e obras urbanas. Parte do gasto com ruas pode aparecer em outras áreas, como Transporte, ou ser feita pelo Estado. "Obras e equipamentos" soma as obras e as compras de equipamentos de todas as áreas: ruas, escolas, postos de saúde. Correção pelo IPCA médio de cada ano (IBGE).</span></p>
 
-<?php if ($imDem && ($imDem['abertas'] + $imDem['resolvidas']) > 0): ?>
-    <div class="im-map">
-      <div class="im-map-hd">
-        <span class="im-eyb"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,60a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,60Zm0,64a20,20,0,1,1,20-20A20,20,0,0,1,128,124Zm0-112a92.1,92.1,0,0,0-92,92c0,77.36,81.64,135.4,85.12,137.83a12,12,0,0,0,13.76,0,259,259,0,0,0,42.18-39C205.15,170.57,220,136.37,220,104A92.1,92.1,0,0,0,128,12Zm31.3,174.71A249.35,249.35,0,0,1,128,216.89a249.35,249.35,0,0,1-31.3-30.18C80,167.37,60,137.31,60,104a68,68,0,0,1,136,0C196,137.31,176,167.37,159.3,186.71Z"/></svg>Friburgo no Mapa</span>
-        <h3>Na sua rua: o que os moradores registraram</h3>
-        <p>Pedidos de buraco, asfalto, calçada, iluminação, drenagem e encostas enviados pelos moradores, conferidos pelo gabinete e encaminhados oficialmente à Prefeitura.</p>
-      </div>
-      <div class="im-map-n">
-        <div><b><?= number_format($imDem['abertas'], 0, ',', '.') ?></b><span><?= $imDem['abertas'] === 1 ? 'pedido aguardando' : 'pedidos aguardando' ?> a Prefeitura</span></div>
-<?php if ($imDem['abertas']): ?>        <div><b><?= number_format($imDem['media_dias'], 0, ',', '.') ?></b><span><?= $imDem['media_dias'] === 1 ? 'dia' : 'dias' ?> de espera, em média</span></div>
-<?php endif; ?>        <div><b><?= number_format($imDem['resolvidas'], 0, ',', '.') ?></b><span><?= $imDem['resolvidas'] === 1 ? 'já resolvido' : 'já resolvidos' ?></span></div>
-      </div>
-<?php if ($imDem['cats']): ?>      <ul class="im-map-cats"><?php foreach (array_slice($imDem['cats'], 0, 6) as $c): ?><li><?= e($c['n']) ?> <b><?= $c['q'] ?></b></li><?php endforeach; ?></ul>
-<?php endif; ?>
-      <a class="btn btn--orange btn--sm" href="<?= B ?>/friburgo-no-mapa/"><span>Ver no mapa e enviar a sua</span><span class="btn-i"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"/></svg><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"/></svg></span></a>
-    </div>
-<?php endif; ?>
   </div>
 </section>
 <?php endif; ?>

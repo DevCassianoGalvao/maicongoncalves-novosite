@@ -11,7 +11,7 @@ $meta = ($meta ?? []) + ['title' => 'Fiscalize Você – compras da Prefeitura d
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="<?= B ?>/site.css?v=23ccda99">
+<link rel="stylesheet" href="<?= B ?>/site.css?v=ce70a652">
 <script>(function(){var d=document.documentElement,skip=false;d.classList.add('js');try{skip=sessionStorage.getItem('mgNav')==='1';sessionStorage.removeItem('mgNav')}catch(e){}
 if(!skip&&false&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('has-intro');setTimeout(function(){d.classList.remove('has-intro')},6000)}})();</script>
 </head>
@@ -229,9 +229,7 @@ $fvAvShow = $fvAv || auth_user() !== null; // desligado: só o painel vê (prév
         <div class="fd"><label for="fva-n">Nome ou empresa <small>(opcional)</small></label><input id="fva-n" name="nome" maxlength="120" autocomplete="organization"></div>
       </div>
       <fieldset class="fva-areas"><legend>Áreas <small>(deixe em branco para receber todas)</small></legend>
-<?php foreach (FVA_AREAS as $k => $a): ?>
-        <label class="fva-chk"><input type="checkbox" name="areas[]" value="<?= e($k) ?>"><span><?= e($a[0]) ?></span></label>
-<?php endforeach; ?>
+      <?= fva_chips() ?>
       </fieldset>
       <div class="fd"><label for="fva-p">Palavras-chave <small>(opcional, separe por vírgula)</small></label><input id="fva-p" name="palavras" maxlength="500" placeholder="Ex.: merenda, asfalto, uniforme"></div>
       <label class="fva-chk fva-ok-chk"><input type="checkbox" name="aceite" value="1" required><span>Quero receber os avisos de editais por e-mail. Li a <a href="<?= B ?>/privacidade/" target="_blank">Política de Privacidade</a>.</span></label>

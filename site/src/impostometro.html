@@ -190,7 +190,6 @@ $imSeries = [
 $imReal = [];
 foreach ($imSeries as $k => $s) foreach (array_reverse($imAnos, true) as $a => $y) $imReal[$k][(int) $a] = im_real($imD, (float) $s['f']($y), (int) $a, $imL);
 $imMaxR = max(array_map('max', $imReal));
-$imDem = im_demandas();
 ?>
 <section class="sec sec--mist im-sec" id="ruas">
   <div class="wrap">
@@ -224,23 +223,6 @@ $imDem = im_demandas();
 
     <p class="im-note">{{i:info}}<span>"Urbanismo" é como a Prefeitura classifica os gastos com manutenção da cidade e obras urbanas. Parte do gasto com ruas pode aparecer em outras áreas, como Transporte, ou ser feita pelo Estado. "Obras e equipamentos" soma as obras e as compras de equipamentos de todas as áreas: ruas, escolas, postos de saúde. Correção pelo IPCA médio de cada ano (IBGE).</span></p>
 
-<?php if ($imDem && ($imDem['abertas'] + $imDem['resolvidas']) > 0): ?>
-    <div class="im-map">
-      <div class="im-map-hd">
-        <span class="im-eyb">{{ib:map-pin}}Friburgo no Mapa</span>
-        <h3>Na sua rua: o que os moradores registraram</h3>
-        <p>Pedidos de buraco, asfalto, calçada, iluminação, drenagem e encostas enviados pelos moradores, conferidos pelo gabinete e encaminhados oficialmente à Prefeitura.</p>
-      </div>
-      <div class="im-map-n">
-        <div><b><?= number_format($imDem['abertas'], 0, ',', '.') ?></b><span><?= $imDem['abertas'] === 1 ? 'pedido aguardando' : 'pedidos aguardando' ?> a Prefeitura</span></div>
-<?php if ($imDem['abertas']): ?>        <div><b><?= number_format($imDem['media_dias'], 0, ',', '.') ?></b><span><?= $imDem['media_dias'] === 1 ? 'dia' : 'dias' ?> de espera, em média</span></div>
-<?php endif; ?>        <div><b><?= number_format($imDem['resolvidas'], 0, ',', '.') ?></b><span><?= $imDem['resolvidas'] === 1 ? 'já resolvido' : 'já resolvidos' ?></span></div>
-      </div>
-<?php if ($imDem['cats']): ?>      <ul class="im-map-cats"><?php foreach (array_slice($imDem['cats'], 0, 6) as $c): ?><li><?= e($c['n']) ?> <b><?= $c['q'] ?></b></li><?php endforeach; ?></ul>
-<?php endif; ?>
-      <a class="btn btn--orange btn--sm" href="/friburgo-no-mapa/"><span>Ver no mapa e enviar a sua</span><span class="btn-i">{{ib:arrow-right}}{{ib:arrow-right}}</span></a>
-    </div>
-<?php endif; ?>
   </div>
 </section>
 <?php endif; ?>

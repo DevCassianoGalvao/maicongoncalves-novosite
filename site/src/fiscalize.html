@@ -161,9 +161,7 @@ $fvAvShow = $fvAv || auth_user() !== null; // desligado: só o painel vê (prév
         <div class="fd"><label for="fva-n">Nome ou empresa <small>(opcional)</small></label><input id="fva-n" name="nome" maxlength="120" autocomplete="organization"></div>
       </div>
       <fieldset class="fva-areas"><legend>Áreas <small>(deixe em branco para receber todas)</small></legend>
-<?php foreach (FVA_AREAS as $k => $a): ?>
-        <label class="fva-chk"><input type="checkbox" name="areas[]" value="<?= e($k) ?>"><span><?= e($a[0]) ?></span></label>
-<?php endforeach; ?>
+      <?= fva_chips() ?>
       </fieldset>
       <div class="fd"><label for="fva-p">Palavras-chave <small>(opcional, separe por vírgula)</small></label><input id="fva-p" name="palavras" maxlength="500" placeholder="Ex.: merenda, asfalto, uniforme"></div>
       <label class="fva-chk fva-ok-chk"><input type="checkbox" name="aceite" value="1" required><span>Quero receber os avisos de editais por e-mail. Li a <a href="/privacidade/" target="_blank">Política de Privacidade</a>.</span></label>
