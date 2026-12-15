@@ -9,12 +9,30 @@ defined('APP') or exit;
 require_once __DIR__ . '/mail.php';
 require_once __DIR__ . '/tickets.php';
 
-/** Retorna [enviou?, detalhe]. */
+/**
+ * Avisa quem enviou e quem somou o relato ("é o mesmo problema"). Retorna [enviou para alguém?, detalhe].
+ */
 function citizen_notify(int $id, string $kind): array
 {
     $t = q('SELECT * FROM tickets WHERE id = ?', [$id])->fetch();
-    if (!$t || !filter_var((string) $t['email'], FILTER_VALIDATE_EMAIL)) return [false, 'sem e-mail cadastrado'];
+    if (!$t) return [false, 'demanda não encontrada'];
     if (!in_array($kind, ['publicado', 'resolvido'], true)) return [false, 'tipo de aviso desconhecido'];
+    $to = ticket_recipients($t);
+    if (!$to) return [false, 'sem e-mail cadastrado'];
+    $ok = 0; $errs = [];
+    foreach ($to as $email => $name) {
+        [$sent, $info] = citizen_notify_one($t, $kind, $email, $name);
+        if ($sent) $ok++; else $errs[] = $email . ': ' . $info;
+    }
+    if (count($to) === 1) return [$ok === 1, $ok ? 'enviado' : ($errs[0] ?? '')];
+    return [$ok > 0, $ok . ' de ' . count($to) . ' pessoas avisadas' . ($errs ? ' (falhas: ' . implode('; ', $errs) . ')' : '')];
+}
+
+function citizen_notify_one(array $t, string $kind, string $email, string $name): array
+{
+    $id = (int) $t['id'];
+    $t['email'] = $email;
+    $t['name'] = $name;
 
     $code = ticket_code($id);
     $cat = cat_label($t['category']);

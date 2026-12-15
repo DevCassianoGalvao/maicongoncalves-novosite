@@ -1878,3 +1878,21 @@ ul,ol{padding:0;list-style:none}
 .mp-av{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;font-size:13px}
 @media (max-width:900px){.mpd-grid,.mpd-op-grid,.mpd-vote{grid-template-columns:1fr}.mpd-muda{grid-template-columns:1fr}}
 @media (max-width:560px){.mpd-row{grid-template-columns:1fr}}
+/* demandas repetidas: "é o mesmo problema" */
+.rd-near-hd span b{display:inline;font-size:inherit;color:#7A4A1E}
+.rd-near li b small{font-weight:700;color:var(--muted);font-size:12px;margin-left:4px}
+.rd-near li span strong{color:var(--navy)}
+.rd-near li{align-items:flex-start}
+.rd-near li.is-on{background:#FFEBDC;border-radius:12px;margin:0 -8px;padding:8px}
+.rd-near-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rd-near-same{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:800;font-size:13.5px;color:#fff;background:var(--orange);border:0;border-radius:999px;padding:7px 14px;cursor:pointer}
+.rd-near-same .ic{width:16px;height:16px}
+.rd-near li.is-on .rd-near-same{background:var(--navy)}
+.rd-junto{display:flex;gap:12px;align-items:flex-start;border-radius:16px;background:#EEF3FF;box-shadow:inset 0 0 0 1.5px #C9D8FF;padding:14px}
+.rd-junto[hidden]{display:none}
+.rd-junto>.ic{flex:none;width:26px;height:26px;color:var(--blue);margin-top:1px}
+.rd-junto>div{flex:1;min-width:0}
+.rd-junto b{display:block;color:var(--navy);font-size:15px;line-height:1.3}
+.rd-junto span{display:block;color:var(--muted);font-size:13.5px;line-height:1.45;margin-top:3px}
+.rd-junto-x{flex:none;font:inherit;font-weight:700;font-size:13px;color:var(--navy);background:#fff;border:0;border-radius:999px;padding:7px 12px;box-shadow:inset 0 0 0 1.5px var(--mist-2);cursor:pointer}
+.rd-meta li.rd-meta-rep{color:var(--blue);font-weight:700}

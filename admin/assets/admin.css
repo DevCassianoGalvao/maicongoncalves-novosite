@@ -315,3 +315,21 @@ select{-webkit-appearance:none;appearance:none;padding-right:42px!important;curs
 .bk-log{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:13.5px}
 .bk-log li{padding-left:12px;border-left:3px solid #16A34A}.bk-log li.err{border-color:var(--err)}
 @media (max-width:1000px){.bk-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* demandas repetidas */
+.badge--rep{background:#E6EEFF;color:#0144C9}
+.badge--dup{background:#FFE8D9;color:#B84800}
+.dup-card{border:2px solid #FFD3B0;background:#FFFAF5;margin-bottom:18px}
+.dup-card h2{display:flex;align-items:center;gap:8px}.dup-card h2 .ic{color:#FE6500}
+.dup-list{list-style:none;margin:0;padding:0}
+.dup-list li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #FFE2CC}
+.dup-list li>div:nth-child(2){flex:1;min-width:0}
+.dup-list .thumb{width:64px;height:64px}
+.dup-acts{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.dup-acts form{margin:0}
+@media (max-width:760px){.dup-list li{flex-wrap:wrap}.dup-acts{width:100%;align-items:flex-start}}
+.rep-list{list-style:none;margin:0;padding:0}
+.rep-list li{padding:12px 0;border-top:1px solid var(--mist-2,#E3EAF4)}.rep-list li:first-child{border-top:0;padding-top:0}
+.tk-photos--sm{grid-template-columns:repeat(auto-fill,minmax(90px,1fr));align-items:center}
+.types-rad{display:inline-flex;align-items:center;gap:4px;flex:none}
+.types-rad input{width:74px;flex:none;text-align:right}
+.types-rad span{font-size:12px;color:var(--muted)}

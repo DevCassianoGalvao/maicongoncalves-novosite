@@ -26,8 +26,9 @@ if (is_post()) {
     } elseif ($row) {
         if ($do === 'rename') {
             $name = in('name', '', 80);
+            $rad = max(10, min(1000, (int) in('radius', '0', 5) ?: CAT_RADIUS_FALLBACK));
             if ($name === '') flash('err', 'O nome não pode ficar vazio.');
-            else { q('UPDATE ticket_categories SET name = ? WHERE id = ?', [$name, $id]); flash('ok', 'Nome atualizado.'); }
+            else { q('UPDATE ticket_categories SET name = ?, radius = ? WHERE id = ?', [$name, $rad, $id]); flash('ok', 'Tipo "' . $name . '" salvo (raio de ' . $rad . ' m).'); }
         } elseif ($do === 'toggle') {
             if ($row['slug'] === 'outro') flash('err', '"Outra demanda" fica sempre ativo, para quem não acha o tipo certo.');
             else { q('UPDATE ticket_categories SET active = 1 - active WHERE id = ?', [$id]); flash('ok', $row['active'] ? 'Tipo desativado: some do formulário, mas as demandas antigas continuam com ele.' : 'Tipo ativado.'); }
@@ -75,6 +76,7 @@ admin_head('Tipos de demanda', 'tickets');
       </div>
       <form method="post" class="types-name"><?= csrf_field() ?><input type="hidden" name="do" value="rename"><input type="hidden" name="id" value="<?= (int) $c['id'] ?>">
         <input type="text" name="name" value="<?= e($c['name']) ?>" maxlength="80" aria-label="Nome do tipo" required>
+        <label class="types-rad" title="Outra demanda deste tipo a até esta distância é marcada como possível duplicada"><input type="number" name="radius" min="10" max="1000" step="5" value="<?= (int) ($c['radius'] ?? 0) ?: cat_radius($c['slug']) ?>" aria-label="Raio de duplicada em metros"><span>m</span></label>
         <button class="btn btn--ghost btn--sm" type="submit">Salvar</button></form>
       <span class="small muted types-n"><?= (int) $c['used'] ?> <?= (int) $c['used'] === 1 ? 'demanda' : 'demandas' ?></span>
       <div class="types-acts">
@@ -90,6 +92,6 @@ admin_head('Tipos de demanda', 'tickets');
     </li>
 <?php endforeach; ?>
   </ul>
-  <p class="hint small muted" style="margin:14px 0 0">Desativado: some do formulário, mas as demandas que já usam o tipo continuam com ele. Só dá para excluir tipos sem nenhuma demanda.</p>
+  <p class="hint small muted" style="margin:14px 0 0">Desativado: some do formulário, mas as demandas que já usam o tipo continuam com ele. Só dá para excluir tipos sem nenhuma demanda.<br><b>Raio (m):</b> se chegar uma demanda do mesmo tipo a até essa distância de outra ainda aberta (ou na mesma rua e bairro, até <?= DUP_STREET_WINDOW ?> m), ela entra marcada como "possível duplicada" e o site sugere à pessoa somar o relato. Lâmpada pede raio pequeno (cada poste é um caso); buraco e calçamento, maior.</p>
 </div>
 <?php admin_foot();

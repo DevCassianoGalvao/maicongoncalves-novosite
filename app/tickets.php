@@ -47,6 +47,166 @@ function ticket_cats(bool $all = false): array
     } catch (Throwable $ex) {}
     return $cache[$all] = $out ?: TICKET_CATS_DEFAULT;
 }
+/* ---------- demandas repetidas ---------- */
+/** Raio padrão (m) em que outra demanda do mesmo tipo é considerada "possivelmente a mesma". Editável em Tipos de demanda. */
+const CAT_RADIUS_DEFAULT = [
+    'iluminacao' => 30, 'arvore' => 30, 'calcada' => 50, 'sinalizacao' => 50, 'acessib' => 60, 'lixo' => 60,
+    'buraco' => 80, 'agua' => 80, 'drenagem' => 80, 'pavimentacao' => 120, 'encosta' => 120,
+    'limpeza' => 150, 'praca' => 150, 'transporte' => 150,
+];
+const CAT_RADIUS_FALLBACK = 100;
+/** Na mesma rua e no mesmo bairro, o alcance vai até aqui (rua comprida: o problema pode ter sido marcado um pouco adiante). */
+const DUP_STREET_WINDOW = 300;
+
+function cat_radius(?string $slug): int
+{
+    static $map = null;
+    if ($map === null) {
+        $map = [];
+        try { db_migrate(); foreach (q('SELECT slug, radius FROM ticket_categories')->fetchAll() as $r) if ($r['radius'] !== null) $map[$r['slug']] = (int) $r['radius']; } catch (Throwable $ex) {}
+    }
+    $slug = (string) $slug;
+    return $map[$slug] ?? CAT_RADIUS_DEFAULT[$slug] ?? CAT_RADIUS_FALLBACK;
+}
+
+/** Texto sem acento, minúsculo e só letras/números (para comparar ruas e bairros). */
+function fold_txt(?string $s): string
+{
+    $s = mb_strtolower(trim((string) $s));
+    $s = strtr($s, ['á'=>'a','à'=>'a','â'=>'a','ã'=>'a','ä'=>'a','é'=>'e','ê'=>'e','è'=>'e','ë'=>'e','í'=>'i','î'=>'i','ì'=>'i','ï'=>'i','ó'=>'o','ô'=>'o','õ'=>'o','ò'=>'o','ö'=>'o','ú'=>'u','û'=>'u','ù'=>'u','ü'=>'u','ç'=>'c','ñ'=>'n']);
+    return trim(preg_replace('/[^a-z0-9]+/', ' ', $s));
+}
+
+/** "Rua Farinha Filho, 50 - Centro" → "farinha filho". Vazio se não der para saber a rua. */
+function street_key(?string $addr): string
+{
+    $a = (string) $addr;
+    $a = preg_split('/[,\-–(]/u', $a)[0] ?? '';
+    $a = fold_txt($a);
+    $a = preg_replace('/\b(n|no|num|numero)?\s*\d+[a-z]?\b/', ' ', $a);
+    $a = preg_replace('/^(rua|r|avenida|av|travessa|tv|trav|estrada|estr|est|rodovia|rod|praca|pca|alameda|al|largo|beco|ladeira|servidao|via|caminho)\s+/', '', trim($a));
+    $a = preg_replace('/\b(de|da|do|das|dos|e)\b/', ' ', $a);
+    $a = trim(preg_replace('/\s+/', ' ', $a));
+    return strlen($a) >= 3 ? $a : '';
+}
+
+/**
+ * Demandas em aberto (nova, em análise ou na Prefeitura) que podem ser o mesmo problema.
+ * $o: cat (null = qualquer tipo), lat, lng, street, hood, exclude (id), limit.
+ * Critério: mesmo tipo e (dentro do raio do tipo, ou mesma rua e bairro até DUP_STREET_WINDOW m).
+ * Retorna as linhas de tickets com 'dist' (m ou null), 'why' ('perto' | 'rua') e 'reports' (quantas pessoas relataram).
+ */
+function dup_candidates(array $o): array
+{
+    db_migrate();
+    $cat = ($o['cat'] ?? '') !== '' ? (string) $o['cat'] : null;
+    $lat = isset($o['lat']) && $o['lat'] !== null && $o['lat'] !== '' ? (float) $o['lat'] : null;
+    $lng = isset($o['lng']) && $o['lng'] !== null && $o['lng'] !== '' ? (float) $o['lng'] : null;
+    $sk = street_key($o['street'] ?? '');
+    $hk = fold_txt($o['hood'] ?? '');
+    $w = ["t.status IN ('novo','analise','publicado')", "t.source <> 'contato'", 't.dup_of IS NULL', 't.category IS NOT NULL'];
+    $a = [];
+    if (!empty($o['exclude'])) { $w[] = 't.id <> ?'; $a[] = (int) $o['exclude']; }
+    if ($cat !== null) { $w[] = 't.category = ?'; $a[] = $cat; }
+    $or = [];
+    if ($lat !== null && $lng !== null) {
+        $dl = DUP_STREET_WINDOW / 111000 + 0.0005; $dg = $dl / max(0.2, cos(deg2rad($lat)));
+        $or[] = '(t.lat BETWEEN ? AND ? AND t.lng BETWEEN ? AND ?)'; array_push($a, $lat - $dl, $lat + $dl, $lng - $dg, $lng + $dg);
+    }
+    if ($sk !== '' && trim((string) ($o['hood'] ?? '')) !== '') { $or[] = 't.neighborhood = ?'; $a[] = trim((string) $o['hood']); }
+    if (!$or) return [];
+    $w[] = '(' . implode(' OR ', $or) . ')';
+    $rows = q('SELECT t.*, (SELECT COUNT(*) FROM ticket_reports r WHERE r.ticket_id = t.id) AS reps FROM tickets t WHERE ' . implode(' AND ', $w) . ' ORDER BY t.created_at DESC LIMIT 200', $a)->fetchAll();
+    $out = [];
+    foreach ($rows as $r) {
+        $d = ($lat !== null && $r['lat'] !== null) ? geo_distance($lat, $lng, (float) $r['lat'], (float) $r['lng']) : null;
+        $same = $sk !== '' && street_key($r['address']) === $sk && ($hk === '' || fold_txt($r['neighborhood']) === '' || fold_txt($r['neighborhood']) === $hk);
+        $why = null;
+        if ($d !== null && $d <= cat_radius($r['category'])) $why = 'perto';
+        elseif ($same && ($d === null || $d <= DUP_STREET_WINDOW)) $why = 'rua';
+        if (!$why) continue;
+        $r['dist'] = $d !== null ? (int) round($d) : null;
+        $r['why'] = $why;
+        $r['reports'] = 1 + (int) $r['reps'];
+        $out[] = $r;
+    }
+    usort($out, function ($x, $y) { return [$x['dist'] === null, $x['dist']] <=> [$y['dist'] === null, $y['dist']]; });
+    return array_slice($out, 0, (int) ($o['limit'] ?? 8));
+}
+
+/** Marca a demanda recém-criada como "possível duplicada" da mais próxima em aberto do mesmo tipo. Retorna a linha encontrada ou null. */
+function ticket_flag_dup(int $id): ?array
+{
+    $t = q('SELECT * FROM tickets WHERE id = ?', [$id])->fetch();
+    if (!$t || !$t['category'] || $t['source'] === 'contato') return null;
+    $c = dup_candidates(['cat' => $t['category'], 'lat' => $t['lat'], 'lng' => $t['lng'], 'street' => $t['address'], 'hood' => $t['neighborhood'], 'exclude' => $id, 'limit' => 1]);
+    if (!$c) return null;
+    $o = $c[0];
+    q('UPDATE tickets SET dup_suspect = ? WHERE id = ?', [(int) $o['id'], $id]);
+    ticket_note($id, 'Possível duplicada de ' . ticket_code((int) $o['id']) . ' (' . dup_why($o) . '). Confira e, se for o mesmo problema, use "Juntar".');
+    return $o;
+}
+
+function dup_why(array $o): string
+{
+    $d = $o['dist'] !== null ? $o['dist'] . ' m' : '';
+    return $o['why'] === 'rua' ? 'mesma rua' . ($d ? ', ' . $d : '') : ($d ?: 'perto');
+}
+
+function dup_token(int $id): string
+{
+    $sec = '';
+    try { $sec = (string) q("SELECT value FROM settings WHERE name = 'dup_secret'")->fetchColumn(); } catch (Throwable $ex) {}
+    return substr(hash_hmac('sha256', 'dup|' . $id, $sec !== '' ? $sec : (string) env('DB_PASS', 'x')), 0, 16);
+}
+
+/** Quantas pessoas relataram (a de origem + as que somaram o relato). */
+function ticket_report_count(int $id): int { return 1 + (int) q('SELECT COUNT(*) FROM ticket_reports WHERE ticket_id = ?', [$id])->fetchColumn(); }
+
+function ticket_report_add(int $ticketId, array $d, array $media = [], ?int $mergedFrom = null, ?string $createdAt = null): void
+{
+    q('INSERT INTO ticket_reports (ticket_id, name, phone, email, anonymous, description, media, lat, lng, merged_from, ip, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [
+        $ticketId, ($d['name'] ?? '') !== '' ? $d['name'] : null, ($d['phone'] ?? '') !== '' ? $d['phone'] : null, ($d['email'] ?? '') !== '' ? $d['email'] : null,
+        !empty($d['anonymous']) ? 1 : 0, ($d['description'] ?? '') !== '' ? $d['description'] : null, $media ? json_encode($media, JSON_UNESCAPED_SLASHES) : null,
+        $d['lat'] ?? null, $d['lng'] ?? null, $mergedFrom, $mergedFrom ? null : client_ip(), $createdAt ?: date('Y-m-d H:i:s'),
+    ]);
+    q('UPDATE tickets SET updated_at = NOW() WHERE id = ?', [$ticketId]);
+}
+
+/**
+ * Junta a demanda $from na $into: os dados de quem enviou, fotos e vídeo viram um relato da $into
+ * (a pessoa passa a receber os avisos dela) e a $from é arquivada apontando para a $into.
+ */
+function ticket_merge(int $from, int $into, ?int $userId = null): void
+{
+    $a = q('SELECT * FROM tickets WHERE id = ?', [$from])->fetch();
+    $b = q('SELECT * FROM tickets WHERE id = ?', [$into])->fetch();
+    if (!$a || !$b || $from === $into) throw new RuntimeException('Demanda não encontrada.');
+    if ($b['dup_of']) throw new RuntimeException(ticket_code($into) . ' já foi juntada a outra demanda.');
+    $media = [];
+    if ($ph = json_decode((string) $a['photos'], true)) $media['photos'] = $ph;
+    if ($vd = json_decode((string) ($a['video'] ?? ''), true)) $media['video'] = $vd;
+    ticket_report_add($into, $a, $media, $from, $a['created_at']);
+    q('UPDATE ticket_reports SET ticket_id = ? WHERE ticket_id = ?', [$into, $from]); // quem já tinha somado relato na $from vem junto
+    q("UPDATE tickets SET status = 'arquivado', dup_of = ?, dup_suspect = NULL, published_at = NULL, resolved_at = NULL, updated_at = NOW() WHERE id = ?", [$into, $from]);
+    q('UPDATE tickets SET dup_suspect = ? WHERE dup_suspect = ?', [$into, $from]);
+    $n = ticket_report_count($into);
+    ticket_note($from, 'Juntada à demanda ' . ticket_code($into) . ' (mesmo problema). Arquivada; a pessoa passa a receber os avisos de ' . ticket_code($into) . '.', $userId);
+    ticket_note($into, 'A demanda ' . ticket_code($from) . ' (' . ($a['name'] ?: 'sem nome') . ') foi juntada a esta. Agora são ' . $n . ' pessoas relatando.', $userId);
+}
+
+/** Pessoas que recebem os avisos por e-mail da demanda: quem enviou + quem somou o relato (sem repetir). */
+function ticket_recipients(array $t): array
+{
+    $out = [];
+    if (filter_var((string) $t['email'], FILTER_VALIDATE_EMAIL)) $out[mb_strtolower($t['email'])] = (string) $t['name'];
+    try {
+        foreach (q('SELECT name, email FROM ticket_reports WHERE ticket_id = ? AND email IS NOT NULL ORDER BY id', [(int) $t['id']])->fetchAll() as $r)
+            if (filter_var($r['email'], FILTER_VALIDATE_EMAIL) && !isset($out[mb_strtolower($r['email'])])) $out[mb_strtolower($r['email'])] = (string) $r['name'];
+    } catch (Throwable $ex) {}
+    return $out;
+}
+
 function cat_label(?string $slug, string $fallback = 'Demanda'): string { return ticket_cats(true)[(string) $slug] ?? $fallback; }
 const TICKET_STATUS = [
     'novo'      => 'Novo',
@@ -159,7 +319,7 @@ function db_migrate(): void
     } catch (Throwable $ex) {
         return; // site ainda não instalado
     }
-    if ($v >= 8) return;
+    if ($v >= 9) return;
     if ($v < 2) {
     $pdo->exec("CREATE TABLE IF NOT EXISTS tickets (
       id INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -249,7 +409,44 @@ function db_migrate(): void
         $up = $pdo->prepare('UPDATE tickets SET secretaria = ? WHERE department = ?'); // aproveita o texto livre antigo quando for igual ao nome
         foreach (SECRETARIAS as $slug => $name) $up->execute([$slug, $name]);
     }
-    $pdo->exec("INSERT INTO settings (name, value) VALUES ('db_version', '8') ON DUPLICATE KEY UPDATE value = '8'");
+    // v9: demandas repetidas — raio por tipo, marca de "possível duplicada", demanda juntada e relatos de outros moradores
+    if (!$has('ticket_categories', 'radius')) {
+        $pdo->exec('ALTER TABLE ticket_categories ADD COLUMN radius SMALLINT UNSIGNED NULL AFTER active');
+        $up = $pdo->prepare('UPDATE ticket_categories SET radius = ? WHERE slug = ?');
+        foreach (CAT_RADIUS_DEFAULT as $slug => $r) $up->execute([$r, $slug]);
+    }
+    if (!$has('tickets', 'dup_of')) $pdo->exec('ALTER TABLE tickets ADD COLUMN dup_of INT UNSIGNED NULL AFTER secretaria, ADD COLUMN dup_suspect INT UNSIGNED NULL AFTER dup_of');
+    $pdo->exec("CREATE TABLE IF NOT EXISTS ticket_reports (
+      id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+      ticket_id INT UNSIGNED NOT NULL,
+      name VARCHAR(120) NULL,
+      phone VARCHAR(30) NULL,
+      email VARCHAR(190) NULL,
+      anonymous TINYINT(1) NOT NULL DEFAULT 0,
+      description TEXT NULL,
+      media TEXT NULL,
+      lat DECIMAL(10,7) NULL,
+      lng DECIMAL(10,7) NULL,
+      merged_from INT UNSIGNED NULL,
+      ip VARCHAR(45) NULL,
+      created_at DATETIME NOT NULL,
+      PRIMARY KEY (id),
+      KEY ticket_reports_ticket (ticket_id),
+      CONSTRAINT ticket_reports_fk FOREIGN KEY (ticket_id) REFERENCES tickets (id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $pdo->exec("INSERT IGNORE INTO settings (name, value) VALUES ('dup_secret', " . $pdo->quote(bin2hex(random_bytes(16))) . ")");
+    $pdo->exec("INSERT INTO settings (name, value) VALUES ('db_version', '9') ON DUPLICATE KEY UPDATE value = '9'");
+    // marca as repetidas que já estão na fila (novas e em análise), apontando para a mais antiga parecida
+    try {
+        foreach ($pdo->query("SELECT * FROM tickets WHERE status IN ('novo','analise') AND source <> 'contato' AND category IS NOT NULL AND dup_suspect IS NULL ORDER BY created_at")->fetchAll() as $t) {
+            foreach (dup_candidates(['cat' => $t['category'], 'lat' => $t['lat'], 'lng' => $t['lng'], 'street' => $t['address'], 'hood' => $t['neighborhood'], 'exclude' => (int) $t['id']]) as $c) {
+                if ($c['created_at'] > $t['created_at']) continue;
+                $pdo->prepare('UPDATE tickets SET dup_suspect = ? WHERE id = ?')->execute([(int) $c['id'], (int) $t['id']]);
+                ticket_note((int) $t['id'], 'Possível duplicada de ' . ticket_code((int) $c['id']) . ' (' . dup_why($c) . '), apontada na revisão automática das demandas em aberto.');
+                break;
+            }
+        }
+    } catch (Throwable $ex) {}
 }
 
 /* ---------- fotos (ficam fora da web; só aparecem pelo api/foto.php) ---------- */
@@ -479,7 +676,7 @@ function tickets_public(): array
     if (!$pdo) return [];
     db_migrate();
     try {
-        $rows = $pdo->query("SELECT * FROM tickets WHERE status IN ('publicado','resolvido') AND published_at IS NOT NULL AND lat IS NOT NULL ORDER BY published_at DESC")->fetchAll();
+        $rows = $pdo->query("SELECT t.*, (SELECT COUNT(*) FROM ticket_reports r WHERE r.ticket_id = t.id) AS reps FROM tickets t WHERE t.status IN ('publicado','resolvido') AND t.published_at IS NOT NULL AND t.lat IS NOT NULL ORDER BY t.published_at DESC")->fetchAll();
     } catch (Throwable $ex) {
         return [];
     }
@@ -504,6 +701,7 @@ function tickets_public(): array
             'publishedAt' => date('c', $start),
             'resolvedAt' => $end ? date('c', $end) : null,
             'days' => $end ? max(0, (int) round(($end - $start) / 86400)) : null,
+            'reports' => 1 + (int) ($t['reps'] ?? 0),
             'photos' => array_map(function ($p) use ($t) { $u = ticket_photo_url((int) $t['id'], $p['src']); return ['url' => $u, 'm' => $u . '&s=m', 's' => $u . '&s=s', 'w' => $p['w'] ?? null, 'h' => $p['h'] ?? null]; }, $photos),
             'insta' => !empty($t['instagram']) ? ['url' => $t['instagram'], 'thumb' => ($it = json_decode((string) ($t['instagram_thumb'] ?? ''), true)) ? ticket_photo_url((int) $t['id'], $it['src']) . '&s=m' : ($photos ? ticket_photo_url((int) $t['id'], $photos[0]['src']) . '&s=m' : null)] : null,
             'video' => ($vd = json_decode((string) ($t['video'] ?? ''), true)) ? ['url' => ticket_photo_url((int) $t['id'], $vd['src']), 'mime' => $vd['mime'] ?? 'video/mp4', 'poster' => !empty($vd['poster']) ? ticket_photo_url((int) $t['id'], $vd['poster']['src']) . '&s=m' : ($photos ? ticket_photo_url((int) $t['id'], $photos[0]['src']) . '&s=m' : null)] : null,

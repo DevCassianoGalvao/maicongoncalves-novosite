@@ -15,6 +15,13 @@ $t = $id && $file ? q('SELECT * FROM tickets WHERE id = ?', [$id])->fetch() : nu
 $needle = json_encode($src, JSON_UNESCAPED_SLASHES);
 $belongs = $t && (strpos((string) $t['photos'], $needle) !== false || strpos((string) $t['after_photo'], $needle) !== false || strpos((string) ($t['video'] ?? ''), $needle) !== false || strpos((string) ($t['instagram_thumb'] ?? ''), $needle) !== false);
 $public = $t && in_array($t['status'], ['publicado', 'resolvido'], true);
+// fotos e vídeos de quem somou o relato (ou de demanda juntada a esta): só para a equipe logada
+if ($t && !$belongs && auth_user()) {
+    try {
+        foreach (q('SELECT media FROM ticket_reports WHERE ticket_id = ? AND media IS NOT NULL', [$id])->fetchAll(PDO::FETCH_COLUMN) as $m)
+            if (strpos((string) $m, $needle) !== false) { $belongs = true; $public = false; break; }
+    } catch (Throwable $ex) {}
+}
 if (!$belongs || (!$public && !auth_user())) { http_response_code(404); exit; }
 
 // miniatura (?s=s 320 px | ?s=m 720 px): gerada uma vez e guardada em storage/demandas/_thumbs/

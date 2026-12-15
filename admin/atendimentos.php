@@ -40,7 +40,7 @@ $total = (int) q("SELECT COUNT(*)$from$w", $args)->fetchColumn();
 $pages = max(1, (int) ceil($total / $per));
 $page = min($page, $pages);
 $order = $term !== '' ? "($rank) DESC, t.created_at DESC" : "(t.status = 'novo') DESC, t.created_at DESC";
-$rows = q("SELECT t.*$from$w ORDER BY $order LIMIT $per OFFSET " . (($page - 1) * $per), array_merge($args, $term !== '' ? $rargs : []))->fetchAll();
+$rows = q("SELECT t.*, (SELECT COUNT(*) FROM ticket_reports r WHERE r.ticket_id = t.id) AS reps$from$w ORDER BY $order LIMIT $per OFFSET " . (($page - 1) * $per), array_merge($args, $term !== '' ? $rargs : []))->fetchAll();
 
 function tqs(array $over): string
 {
@@ -89,7 +89,7 @@ admin_head('Atendimentos', 'tickets');
     $link = url('/admin/atendimento.php?id=' . $t['id']); ?>
       <tr data-href="<?= e($link) ?>" tabindex="0"<?= $t['status'] === 'novo' ? ' class="is-new"' : '' ?>>
         <td class="hide-m" style="width:76px"><?php if ($ph): ?><img class="thumb" src="<?= e(ticket_photo_url((int) $t['id'], $ph[0]['src']) . '&s=s') ?>" alt="" loading="lazy"><?php else: ?><div class="thumb thumb--ic"><?= icon($t['source'] !== 'contato' ? 'map-pin' : 'envelope-simple') ?></div><?php endif; ?></td>
-        <td><a class="t" href="<?= e($link) ?>"><?= e($what) ?></a> <span class="small muted"><?= ticket_code((int) $t['id']) ?></span><?php if (!empty($t['protocol'])): ?> <span class="badge badge--of"><?= e(oficio_label((string) $t['protocol'])) ?></span><?php endif; ?>
+        <td><a class="t" href="<?= e($link) ?>"><?= e($what) ?></a> <span class="small muted"><?= ticket_code((int) $t['id']) ?></span><?php if (!empty($t['protocol'])): ?> <span class="badge badge--of"><?= e(oficio_label((string) $t['protocol'])) ?></span><?php endif; ?><?php if ((int) $t['reps'] > 0): ?> <span class="badge badge--rep"><?= (int) $t['reps'] + 1 ?> pessoas</span><?php endif; ?><?php if ($t['dup_suspect'] && in_array($t['status'], ['novo', 'analise'], true)): ?> <span class="badge badge--dup">Possível duplicada de <?= ticket_code((int) $t['dup_suspect']) ?></span><?php endif; ?><?php if ($t['dup_of']): ?> <span class="badge">Juntada à <?= ticket_code((int) $t['dup_of']) ?></span><?php endif; ?>
           <div class="small muted"><?= e($t['neighborhood'] ?: ($t['address'] ?: '—')) ?><?= !empty($t['secretaria']) ? ' · ' . e(secretaria_short(secretaria_name($t['secretaria']))) : '' ?> · <span class="badge badge--src"><?= ['mapa' => 'Site', 'painel' => 'Painel', 'contato' => 'Contato'][$t['source']] ?? 'Site' ?></span></div></td>
         <td class="hide-m"><?= e($t['name'] ?: 'Sem nome') ?><div class="small muted"><?= e($t['phone']) ?></div></td>
         <td class="hide-m"><?= ticket_badge($t) ?></td>

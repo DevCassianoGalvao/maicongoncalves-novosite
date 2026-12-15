@@ -83,7 +83,8 @@ $avg = $solved ? (int) round(array_sum(array_column($solved, 'days')) / count($s
       <label class="rd-check fd--full"><input type="checkbox" name="novidades" value="1" id="rd-news"><span>Quero receber por e-mail as novidades do mandato, como novos artigos do site <small>(opcional; dá para sair a qualquer momento)</small></span></label>
       <label class="rd-check fd--full"><input type="checkbox" name="consentimento" value="1" id="rd-ok" required><span>Concordo que o gabinete use estes dados para encaminhar a demanda à Prefeitura e falar comigo. A foto, o local e a descrição podem ser publicados no mapa; meu telefone e meu e-mail, não. <a href="/privacidade/" target="_blank">Política de privacidade</a>.</span></label>
 
-      <input type="hidden" name="lat" id="rd-lat"><input type="hidden" name="lng" id="rd-lng"><input type="hidden" name="acc" id="rd-acc"><input type="hidden" name="geo_addr" id="rd-addr"><input type="hidden" name="geo_manual" id="rd-manual"><input type="hidden" name="t" id="rd-t">
+      <div class="rd-junto fd--full" id="rd-junto" hidden></div>
+      <input type="hidden" name="junto" id="rd-junto-v"><input type="hidden" name="lat" id="rd-lat"><input type="hidden" name="lng" id="rd-lng"><input type="hidden" name="acc" id="rd-acc"><input type="hidden" name="geo_addr" id="rd-addr"><input type="hidden" name="geo_manual" id="rd-manual"><input type="hidden" name="t" id="rd-t">
       <div class="hp" aria-hidden="true"><label for="rd-site">Não preencha</label><input id="rd-site" name="website" type="text" tabindex="-1" autocomplete="off"></div>
       <p class="form-msg" id="rd-msg" role="status" hidden></p>
       <div class="form-ft">
@@ -93,8 +94,8 @@ $avg = $solved ? (int) round(array_sum(array_column($solved, 'days')) / count($s
     </form>
     <div class="rd-done" id="rd-done" hidden>
       <span class="rd-done-i">{{if:check-circle}}</span>
-      <h3 class="h3">Recebemos sua demanda!</h3>
-      <p>Protocolo <b id="rd-code"></b>. Nossa equipe vai analisar e falar com você pelo WhatsApp. Quando o pedido for levado à Prefeitura, ele aparece no mapa e você recebe um aviso por e-mail.</p>
+      <h3 class="h3" id="rd-done-h">Recebemos sua demanda!</h3>
+      <p id="rd-done-p">Protocolo <b id="rd-code"></b>. Nossa equipe vai analisar e falar com você pelo WhatsApp. Quando o pedido for levado à Prefeitura, ele aparece no mapa e você recebe um aviso por e-mail.</p>
       <div class="rd-tell">
         <span class="rd-tell-i">{{ib:bell-ringing}}</span>
         <div>
@@ -214,7 +215,7 @@ $avg = $solved ? (int) round(array_sum(array_column($solved, 'days')) / count($s
 </dialog>
 </main>
 <dialog class="lb" id="rd-lb" aria-label="Foto ampliada"><div class="lb-in"><img src="" alt=""></div><button class="lb-x" aria-label="Fechar">{{ib:x}}</button><button class="lb-p" aria-label="Foto anterior">{{ib:caret-left}}</button><button class="lb-n" aria-label="Próxima foto">{{ib:caret-right}}</button><span class="lb-c" aria-live="polite"></span></dialog>
-<template id="rd-icons"><span data-i="clock">{{ib:clock}}</span><span data-i="doc">{{ib:file-text}}</span><span data-i="check">{{if:check-circle}}</span><span data-i="pin">{{ib:map-pin}}</span><span data-i="user">{{ib:user}}</span><span data-i="bank">{{ib:bank}}</span><span data-i="x">{{ib:x}}</span><span data-i="cal">{{ib:calendar-blank}}</span><span data-i="play">{{if:play}}</span><span data-i="ig">{{ib:instagram-logo}}</span><span data-i="prev">{{ib:caret-left}}</span><span data-i="next">{{ib:caret-right}}</span><span data-i="video">{{ib:video-camera}}</span></template>
+<template id="rd-icons"><span data-i="clock">{{ib:clock}}</span><span data-i="doc">{{ib:file-text}}</span><span data-i="check">{{if:check-circle}}</span><span data-i="pin">{{ib:map-pin}}</span><span data-i="user">{{ib:user}}</span><span data-i="bank">{{ib:bank}}</span><span data-i="x">{{ib:x}}</span><span data-i="cal">{{ib:calendar-blank}}</span><span data-i="play">{{if:play}}</span><span data-i="ig">{{ib:instagram-logo}}</span><span data-i="prev">{{ib:caret-left}}</span><span data-i="next">{{ib:caret-right}}</span><span data-i="video">{{ib:video-camera}}</span><span data-i="users">{{ib:users-three}}</span><span data-i="merge">{{ib:hand-palm}}</span></template>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script>window.RD_ITEMS = <?= json_encode($items, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>

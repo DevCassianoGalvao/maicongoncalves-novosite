@@ -94,6 +94,7 @@
           (t.text ? '<p>' + esc(t.text) + '</p>' : '') + timer +
           '<ul class="rd-meta">' +
             '<li>' + icons.cal + 'Registrado em ' + fmtDate(t.createdAt) + (t.by ? ' por ' + esc(t.by) : '') + '</li>' +
+            (t.reports > 1 ? '<li class="rd-meta-rep">' + icons.users + t.reports + ' pessoas relataram este problema</li>' : '') +
             '<li>' + icons.bank + 'Levado à Prefeitura em ' + fmtDate(t.publishedAt) + '</li>' +
             (t.oficio ? '<li>' + icons.doc + esc(t.oficio) + '</li>' : '') +
           '</ul>' +
@@ -262,51 +263,80 @@
   /* local: mapa para marcar + GPS */
   var pickEl = $('#rd-pick'), pickSt = $('#rd-pick-st'), rua = $('#rd-rua'), bairro = $('#rd-bairro'), geoBtn = $('#rd-geo');
   var pick, pin, ring, watch, best, timer, ruaAuto = false;
-  /* aviso de demandas parecidas num raio de 200 m */
-  var NEAR = 200, nearEl = $('#rd-near'), nearT, nearLayer;
-  var dist = function (a, b, c, d) { var R = 6371000, r = Math.PI / 180, x = Math.sin((c - a) * r / 2), y = Math.sin((d - b) * r / 2); return 2 * R * Math.asin(Math.min(1, Math.sqrt(x * x + Math.cos(a * r) * Math.cos(c * r) * y * y))); };
-  var near = function (lat, lng) {
+  /* aviso de demandas parecidas: mesmo tipo dentro do raio do tipo (lâmpada 30 m, buraco 80 m...) ou mesma rua e bairro */
+  var nearEl = $('#rd-near'), nearT, nearLayer, juntoEl = $('#rd-junto'), juntoV = $('#rd-junto-v'), junto = null, lastNear = [];
+  var near = function () {
     clearTimeout(nearT);
+    var lat = parseFloat($('#rd-lat').value), lng = parseFloat($('#rd-lng').value);
+    if (isNaN(lat)) return;
     nearT = setTimeout(function () {
-      var pub = (window.RD_ITEMS || []).map(function (t) { return { t: t, d: dist(lat, lng, t.lat, t.lng) }; })
-        .filter(function (x) { return x.d <= NEAR && x.t.status !== 'resolvido'; }).sort(function (a, b) { return a.d - b.d; });
-      fetch(BASE + '/api/demandas.php?near=' + lat.toFixed(6) + ',' + lng.toFixed(6), { credentials: 'same-origin' })
+      var qs = 'near=' + lat.toFixed(6) + ',' + lng.toFixed(6) + '&cat=' + encodeURIComponent(($('#rd-tipo') || {}).value || '') +
+        '&rua=' + encodeURIComponent(rua.value || '') + '&bairro=' + encodeURIComponent(bairro.value || '');
+      fetch(BASE + '/api/demandas.php?' + qs, { credentials: 'same-origin' })
         .then(function (r) { return r.json(); }).catch(function () { return { items: [] }; })
-        .then(function (j) { drawNear(lat, lng, pub, (j && j.items) || []); });
+        .then(function (j) { drawNear(lat, lng, (j && j.items) || [], (j && j.r) || 100); });
     }, 350);
   };
-  var drawNear = function (lat, lng, pub, pend) {
+  var drawNear = function (lat, lng, items, R) {
+    lastNear = items;
     if (pick) { if (nearLayer) pick.removeLayer(nearLayer); nearLayer = null; }
-    if (!pub.length && !pend.length) { nearEl.hidden = true; nearEl.innerHTML = ''; return; }
+    if (junto && !items.some(function (x) { return x.tk === junto.tk; })) setJunto(null);
+    if (!items.length) { nearEl.hidden = true; nearEl.innerHTML = ''; return; }
     var chosen = ($('#rd-tipo') || {}).value || '';
-    var same = function (c) { return chosen && c === chosen ? ' <em>mesmo tipo</em>' : ''; };
-    var n = pub.length + pend.length;
-    var html = '<div class="rd-near-hd">' + icons.pin + '<div><b>' + (n === 1 ? 'Já existe 1 demanda' : 'Já existem ' + n + ' demandas') + ' a até ' + NEAR + ' m daqui</b>' +
-      '<span>Confira se não é o mesmo problema. Se for, não precisa enviar de novo: nossa equipe já está acompanhando. Se for outro, pode continuar.</span></div></div><ul>';
-    pub.forEach(function (x) {
-      var t = x.t, th = t.photos && t.photos[0] ? '<img src="' + esc(t.photos[0].s || t.photos[0].url) + '" alt="">' : '<span class="rd-near-i">' + icons.pin + '</span>';
-      html += '<li>' + th + '<div><b>' + esc(t.catLabel) + same(t.cat) + '</b><span>' + Math.round(x.d) + ' m · ' +
-        'aguardando a Prefeitura há ' + span(t.publishedAt) + (t.place ? ' · ' + esc(t.place) : '') + '</span></div>' +
-        (openById ? '<button type="button" class="rd-near-go" data-id="' + t.id + '">Ver</button>' : '') + '</li>';
-    });
-    pend.forEach(function (x) {
-      html += '<li><span class="rd-near-i rd-near-i--wait">' + icons.clock + '</span><div><b>' + esc(x.catLabel) + same(x.cat) + '</b><span>' + x.dist + ' m · em análise pela nossa equipe' +
-        (x.days ? ' (enviada há ' + x.days + (x.days === 1 ? ' dia' : ' dias') + ')' : ' (enviada hoje)') + '</span></div></li>';
+    var n = items.length;
+    var html = '<div class="rd-near-hd">' + icons.pin + '<div><b>' + (n === 1 ? 'Já existe 1 demanda parecida aqui perto' : 'Já existem ' + n + ' demandas parecidas aqui perto') + '</b>' +
+      '<span>' + (chosen ? 'Se for o mesmo problema, toque em <b>É o mesmo problema</b>: seu relato soma com o que já existe e você recebe os avisos dela. Se for outro, é só continuar.'
+        : 'Confira se não é o mesmo problema. Se for, toque em <b>É o mesmo problema</b> em vez de abrir outra demanda.') + '</span></div></div><ul>';
+    items.forEach(function (x, i) {
+      var th = x.thumb ? '<img src="' + esc(x.thumb) + '" alt="">' : '<span class="rd-near-i' + (x.pub ? '' : ' rd-near-i--wait') + '">' + (x.pub ? icons.pin : icons.clock) + '</span>';
+      var where = x.why === 'rua' ? 'na mesma rua' + (x.dist != null ? ', ' + x.dist + ' m' : '') : x.dist + ' m daqui';
+      var st = x.pub ? 'aguardando a Prefeitura há ' + span(x.since) : 'em análise pela nossa equipe' + (x.days ? ' (enviada há ' + x.days + (x.days === 1 ? ' dia' : ' dias') + ')' : ' (enviada hoje)');
+      var on = junto && junto.tk === x.tk;
+      html += '<li class="' + (on ? 'is-on' : '') + '">' + th + '<div><b>' + esc(x.catLabel) + (x.code ? ' <small>' + esc(x.code) + '</small>' : '') + '</b><span>' + where + ' · ' + st +
+        (x.place ? ' · ' + esc(x.place) : '') + (x.reports > 1 ? ' · <strong>' + x.reports + ' pessoas já relataram</strong>' : '') + '</span>' +
+        '<div class="rd-near-btns"><button type="button" class="rd-near-same" data-i="' + i + '">' + icons.merge + (on ? 'Selecionado' : 'É o mesmo problema') + '</button>' +
+        (x.id && openById ? '<button type="button" class="rd-near-go" data-id="' + x.id + '">Ver no mapa</button>' : '') + '</div></div></li>';
     });
     nearEl.innerHTML = html + '</ul>';
     nearEl.hidden = false;
     if (pick && window.L) {
       nearLayer = L.layerGroup().addTo(pick);
-      L.circle([lat, lng], { radius: NEAR, color: '#FE6500', weight: 1.5, dashArray: '5 6', fillOpacity: .05, interactive: false }).addTo(nearLayer);
-      pub.forEach(function (x) { L.circleMarker([x.t.lat, x.t.lng], { radius: 7, color: '#fff', weight: 2, fillColor: '#FE6500', fillOpacity: 1, interactive: false }).addTo(nearLayer); });
+      L.circle([lat, lng], { radius: R, color: '#FE6500', weight: 1.5, dashArray: '5 6', fillOpacity: .05, interactive: false }).addTo(nearLayer);
     }
   };
-  nearEl && nearEl.addEventListener('click', function (e) { var b = e.target.closest('.rd-near-go'); if (b && openById) openById(parseInt(b.getAttribute('data-id'), 10)); });
-  $('#rd-tipo') && $('#rd-tipo').addEventListener('change', function () { var la = parseFloat($('#rd-lat').value), lo = parseFloat($('#rd-lng').value); if (!isNaN(la)) near(la, lo); });
+  var sendLabel = function () { return junto ? 'SOMAR MEU RELATO' : 'ENVIAR DEMANDA'; };
+  var setJunto = function (x) {
+    junto = x;
+    juntoV.value = x ? x.tk : '';
+    form.classList.toggle('is-junto', !!x);
+    if (x) {
+      var t = $('#rd-tipo'); if (t && t.value !== x.cat) { t.value = x.cat; t.classList.remove('is-bad'); }
+      juntoEl.innerHTML = icons.users + '<div><b>Você vai somar seu relato a uma demanda que já existe' + (x.code ? ' (' + esc(x.code) + ')' : '') + '</b>' +
+        '<span>' + esc(x.catLabel) + (x.reports > 1 ? ' · já são ' + x.reports + ' pessoas' : '') + '. Foto e descrição são opcionais; precisamos só do seu contato para te avisar do andamento.</span></div>' +
+        '<button type="button" class="rd-junto-x">Desfazer</button>';
+      juntoEl.hidden = false;
+    } else { juntoEl.hidden = true; juntoEl.innerHTML = ''; }
+    $('span', send).textContent = sendLabel();
+  };
+  nearEl && nearEl.addEventListener('click', function (e) {
+    var b = e.target.closest('.rd-near-go'); if (b && openById) { openById(parseInt(b.getAttribute('data-id'), 10)); return; }
+    var s2 = e.target.closest('.rd-near-same');
+    if (s2) {
+      var x = lastNear[parseInt(s2.getAttribute('data-i'), 10)];
+      setJunto(junto && x && junto.tk === x.tk ? null : x);
+      drawNear(parseFloat($('#rd-lat').value), parseFloat($('#rd-lng').value), lastNear, 0);
+      near();
+      if (junto) juntoEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+  juntoEl && juntoEl.addEventListener('click', function (e) { if (e.target.closest('.rd-junto-x')) { setJunto(null); near(); } });
+  $('#rd-tipo') && $('#rd-tipo').addEventListener('change', function () { if (junto && this.value !== junto.cat) setJunto(null); near(); });
+  bairro.addEventListener('change', function () { near(); });
+  rua.addEventListener('change', function () { near(); });
 
   var setLoc = function (lat, lng, acc, manual) {
     $('#rd-lat').value = lat.toFixed(7); $('#rd-lng').value = lng.toFixed(7);
-    if (nearEl) near(lat, lng);
+    if (nearEl) near();
     $('#rd-acc').value = acc ? Math.round(acc) : ''; $('#rd-manual').value = manual ? '1' : '';
     pickEl.classList.remove('is-bad');
     if (!pick) return;
@@ -365,10 +395,10 @@
     e.preventDefault();
     var bad = [];
     if (vid && vid.state === 'busy') { say('Aguarde o vídeo terminar de ser preparado (' + Math.round(vid.pct * 100) + '%).'); return; }
-    if (!photos.length && !vid) { drop.classList.add('is-bad'); bad.push([drop, 'uma foto ou vídeo']); }
+    if (!photos.length && !vid && !junto) { drop.classList.add('is-bad'); bad.push([drop, 'uma foto ou vídeo']); }
     if (!$('#rd-lat').value) { pickEl.classList.add('is-bad'); bad.push([pickEl, 'o local no mapa']); }
     if (!$('#rd-tipo').value) { $('#rd-tipo').classList.add('is-bad'); bad.push([$('#rd-tipo'), 'o tipo da demanda']); }
-    if (!$('#rd-desc').value.trim()) { $('#rd-desc').classList.add('is-bad'); bad.push([$('#rd-desc'), 'a descrição']); }
+    if (!$('#rd-desc').value.trim() && !junto) { $('#rd-desc').classList.add('is-bad'); bad.push([$('#rd-desc'), 'a descrição']); }
     if (!$('#rd-anon').checked && !$('#rd-nome').value.trim()) { $('#rd-nome').classList.add('is-bad'); bad.push([$('#rd-nome'), 'seu nome']); }
     if ($('#rd-zap').value.replace(/\D/g, '').length < 10) { $('#rd-zap').classList.add('is-bad'); bad.push([$('#rd-zap'), 'seu WhatsApp com DDD']); }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('#rd-mail').value.trim())) { $('#rd-mail').classList.add('is-bad'); bad.push([$('#rd-mail'), 'seu e-mail']); }
@@ -395,6 +425,14 @@
     }).then(function (j) {
       if (!j.ok) { say(j.error || 'Não foi possível enviar.'); if (j.field) { var f = $('[name="' + j.field + '"]', form); if (f) f.classList.add('is-bad'); } return; }
       $('#rd-code').textContent = j.code;
+      if (j.joined) {
+        $('#rd-done-h').textContent = j.again ? 'Você já estava acompanhando esta demanda' : 'Seu relato foi somado!';
+        $('#rd-done-p').innerHTML = 'Você agora acompanha a demanda <b>' + esc(j.code) + '</b>' + (j.reports > 1 ? ', que já tem <b>' + j.reports + ' pessoas</b> relatando o mesmo problema' : '') +
+          '. Quanto mais gente relata, mais força tem o pedido à Prefeitura. Você recebe os avisos por e-mail quando ela andar.';
+      } else {
+        $('#rd-done-h').textContent = 'Recebemos sua demanda!';
+        $('#rd-done-p').innerHTML = 'Protocolo <b id="rd-code">' + esc(j.code) + '</b>. Nossa equipe vai analisar e falar com você pelo WhatsApp. Quando o pedido for levado à Prefeitura, ele aparece no mapa e você recebe um aviso por e-mail.';
+      }
       var tw = $('#rd-tell-wa');
       if (tw) tw.href = tw.getAttribute('data-wa') + '?text=' + encodeURIComponent('Olá! A minha demanda ' + j.code + ' do Friburgo no Mapa foi resolvida.');
       var hadMail = !!(form.querySelector('[name=email]') && form.querySelector('[name=email]').value.trim());
@@ -404,13 +442,15 @@
       var pop = $('#rd-pop');
       if (pop && pop.showModal) {
         $('#rd-pop-code').textContent = j.code;
+        $('#rd-pop-t').textContent = j.joined ? (j.reports > 1 ? 'Relato somado! Agora são ' + j.reports + ' pessoas' : 'Relato somado!') : 'Demanda enviada!';
+        var pc = $('#rd-pop-code').parentNode; if (pc && pc.firstChild && pc.firstChild.nodeType === 3) pc.firstChild.nodeValue = j.joined ? 'Demanda que você acompanha: ' : 'Seu protocolo: ';
         var pw = $('#rd-pop-wa');
         if (pw) pw.href = pw.getAttribute('data-wa') + '?text=' + encodeURIComponent('Olá! Enviei a demanda ' + j.code + ' pelo Friburgo no Mapa. Quando o problema for resolvido, eu aviso por aqui.');
         $('#rd-pop-mail').hidden = !hadMail;
         setTimeout(function () { try { pop.showModal(); } catch (e) {} }, 450);
       }
     }).catch(function () { say('Sem conexão no momento. Verifique a internet e tente de novo.'); })
-      .then(function () { send.classList.remove('is-busy'); $('span', send).textContent = 'ENVIAR DEMANDA'; });
+      .then(function () { send.classList.remove('is-busy'); $('span', send).textContent = sendLabel(); });
   });
   var popEl = $('#rd-pop');
   if (popEl) {
@@ -422,7 +462,7 @@
     $$('#rd-lat,#rd-lng,#rd-acc,#rd-addr,#rd-manual', form).forEach(function (i) { i.value = ''; });
     if (pin) { pick.removeLayer(pin); pick.removeLayer(ring); pin = ring = null; }
     pickSt.textContent = 'Use sua localização ou toque no mapa para marcar o local exato.';
-    if (nearEl) { nearEl.hidden = true; nearEl.innerHTML = ''; } if (nearLayer && pick) { pick.removeLayer(nearLayer); nearLayer = null; }
+    if (nearEl) { nearEl.hidden = true; nearEl.innerHTML = ''; } if (nearLayer && pick) { pick.removeLayer(nearLayer); nearLayer = null; } setJunto(null);
     $('#rd-done').hidden = true; form.hidden = false; form.scrollIntoView({ behavior: 'smooth' });
   });
   // vídeo "Como funciona": o player do Instagram só carrega no toque (mais rápido e sem cookies antes da hora)

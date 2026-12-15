@@ -78,6 +78,23 @@ if (is_post()) {
             ticket_note($id, 'Foto removida.', (int) $user['id']);
             flash('ok', 'Foto removida.');
             break;
+        case 'merge':
+            $other = (int) in('other', '', 10);
+            $into = in('dir', '', 6) === 'here' ? $id : $other;  // here = a outra vem para esta; there = esta vai para a outra
+            $from = $into === $id ? $other : $id;
+            $o = q('SELECT * FROM tickets WHERE id = ?', [$other])->fetch();
+            if (!$o || $o['dup_of'] || !in_array($o['status'], ['novo', 'analise', 'publicado'], true) || $t['dup_of']) { flash('err', 'Não dá para juntar: uma das demandas já foi juntada ou não está mais aberta.'); break; }
+            try {
+                ticket_merge($from, $into, (int) $user['id']);
+                flash('ok', 'Pronto: ' . ticket_code($from) . ' foi juntada a ' . ticket_code($into) . '. Agora são ' . ticket_report_count($into) . ' pessoas relatando, e todas recebem os avisos por e-mail.');
+                if ($into !== $id) redirect(url('/admin/atendimento.php?id=' . $into));
+            } catch (Throwable $ex) { flash('err', $ex->getMessage()); }
+            break;
+        case 'notdup':
+            q('UPDATE tickets SET dup_suspect = NULL WHERE id = ?', [$id]);
+            ticket_note($id, 'Conferido: não é duplicada.', (int) $user['id']);
+            flash('ok', 'Marcado como problema diferente.');
+            break;
         case 'note':
             if (in('body', '', 3000) !== '') { ticket_note($id, in('body', '', 3000), (int) $user['id']); flash('ok', 'Anotação registrada.'); }
             break;
@@ -118,6 +135,11 @@ if (is_post()) {
             foreach (array_merge($photos, $after ? [$after] : [], !empty($video['poster']) ? [$video['poster']] : []) as $p) if ($f = ticket_photo_path($p['src'])) @unlink($f);
             if ($video && ($f = ticket_video_path($video['src']))) @unlink($f);
             if (($it = json_decode((string) ($t['instagram_thumb'] ?? ''), true)) && ($f = ticket_photo_path($it['src']))) @unlink($f);
+            foreach (q('SELECT media FROM ticket_reports WHERE ticket_id = ?', [$id])->fetchAll(PDO::FETCH_COLUMN) as $m) {
+                $m = json_decode((string) $m, true) ?: [];
+                foreach (array_merge($m['photos'] ?? [], !empty($m['video']['poster']) ? [$m['video']['poster']] : []) as $p) if ($f = ticket_photo_path($p['src'])) @unlink($f);
+                if (!empty($m['video']['src']) && ($f = ticket_video_path($m['video']['src']))) @unlink($f);
+            }
             app_log('exclusoes', ticket_code($id) . ' | ' . $t['name'] . ' | ' . $t['category'] . ' | ' . $t['status'] . ' | por ' . $user['email']);
             q('DELETE FROM tickets WHERE id = ?', [$id]);
             flash('ok', 'Atendimento ' . ticket_code($id) . ' e as fotos foram apagados.');
@@ -126,6 +148,20 @@ if (is_post()) {
     redirect($self);
 }
 
+$reports = q('SELECT * FROM ticket_reports WHERE ticket_id = ? ORDER BY created_at, id', [$id])->fetchAll();
+$recips = ticket_recipients($t);
+$cands = (!$t['dup_of'] && in_array($t['status'], ['novo', 'analise', 'publicado'], true) && $t['source'] !== 'contato')
+    ? dup_candidates(['cat' => $t['category'], 'lat' => $t['lat'], 'lng' => $t['lng'], 'street' => $t['address'], 'hood' => $t['neighborhood'], 'exclude' => $id, 'limit' => 6]) : [];
+if ($t['dup_suspect'] && $t['status'] !== 'arquivado' && !array_filter($cands, function ($c) use ($t) { return (int) $c['id'] === (int) $t['dup_suspect']; })) {
+    // a sugestão feita na chegada continua valendo mesmo que o tipo ou o local tenham sido editados depois
+    $sus = q("SELECT t.*, (SELECT COUNT(*) FROM ticket_reports r WHERE r.ticket_id = t.id) AS reps FROM tickets t WHERE t.id = ? AND t.dup_of IS NULL AND t.status IN ('novo','analise','publicado')", [(int) $t['dup_suspect']])->fetch();
+    if ($sus) { $sus['dist'] = ($t['lat'] !== null && $sus['lat'] !== null) ? (int) round(geo_distance((float) $t['lat'], (float) $t['lng'], (float) $sus['lat'], (float) $sus['lng'])) : null; $sus['why'] = 'perto'; $sus['reports'] = 1 + (int) $sus['reps']; array_unshift($cands, $sus); }
+}
+$notifyLabel = function () use ($recips) {
+    if (!$recips) return '';
+    $n = count($recips);
+    return '<label class="check small"><input type="checkbox" name="notify" value="1" checked> Avisar ' . ($n === 1 ? e(array_key_first($recips)) : $n . ' pessoas') . ' por e-mail</label>';
+};
 $notes = q('SELECT n.*, u.name AS author FROM ticket_notes n LEFT JOIN users u ON u.id = n.user_id WHERE n.ticket_id = ? ORDER BY n.created_at DESC, n.id DESC', [$id])->fetchAll();
 $digits = preg_replace('/\D+/', '', (string) $t['phone']);
 $wa = $digits ? 'https://wa.me/' . (strlen($digits) <= 11 ? '55' : '') . $digits . '?text=' . rawurlencode('Olá' . ($t['name'] ? ', ' . first_name($t['name']) : '') . '! Aqui é do gabinete do Vereador Maicon Gonçalves, sobre a sua ' . ($t['source'] !== 'contato' ? 'demanda ' : 'mensagem ') . ticket_code($id) . '.') : '';
@@ -136,9 +172,34 @@ admin_head('Atendimento ' . ticket_code($id), 'tickets', $leaflet);
 ?>
 <div class="top">
   <div><h1><?= e($what) ?> <span class="muted" style="font-weight:600"><?= ticket_code($id) ?></span></h1>
-    <p><?= ticket_badge($t) ?> <span class="badge badge--src"><?= ['mapa' => 'Enviada pelo site', 'painel' => 'Cadastrada no painel', 'contato' => 'Formulário de contato (antigo)'][$t['source']] ?? 'Site' ?></span> · recebido em <?= date('d/m/Y \à\s H:i', strtotime($t['created_at'])) ?></p></div>
+    <p><?= ticket_badge($t) ?><?= $reports ? ' <span class="badge badge--rep">' . (count($reports) + 1) . ' pessoas relataram</span>' : '' ?> <span class="badge badge--src"><?= ['mapa' => 'Enviada pelo site', 'painel' => 'Cadastrada no painel', 'contato' => 'Formulário de contato (antigo)'][$t['source']] ?? 'Site' ?></span> · recebido em <?= date('d/m/Y \à\s H:i', strtotime($t['created_at'])) ?></p></div>
   <a class="btn btn--ghost" href="<?= e(url('/admin/atendimentos.php')) ?>"><?= icon('arrow-left') ?>Voltar</a>
 </div>
+<?php if ($t['dup_of']): ?>
+<div class="alert alert--ok"><?= icon('git-merge') ?><span>Esta demanda foi juntada à <a href="<?= e(url('/admin/atendimento.php?id=' . (int) $t['dup_of'])) ?>"><b><?= ticket_code((int) $t['dup_of']) ?></b></a> (mesmo problema). Quem enviou recebe os avisos de lá.</span></div>
+<?php endif; ?>
+<?php if ($cands): ?>
+<div class="card dup-card">
+  <h2><?= icon('copy') ?><?= $t['dup_suspect'] ? 'Possível duplicada' : 'Demandas parecidas por perto' ?></h2>
+  <p class="small muted" style="margin:-6px 0 12px">Mesmo tipo, a até <?= cat_radius($t['category']) ?> m (raio de "<?= e(cat_label($t['category'])) ?>") ou na mesma rua. Se for o mesmo problema, junte: as fotos e o contato vão para uma só demanda e todos recebem os avisos.</p>
+  <ul class="dup-list">
+<?php foreach ($cands as $c): $cph = json_decode((string) $c['photos'], true) ?: []; $clink = url('/admin/atendimento.php?id=' . $c['id']); ?>
+    <li>
+      <a href="<?= e($clink) ?>" target="_blank"><?php if ($cph): ?><img class="thumb" src="<?= e(ticket_photo_url((int) $c['id'], $cph[0]['src']) . '&s=s') ?>" alt=""><?php else: ?><span class="thumb thumb--ic"><?= icon('map-pin') ?></span><?php endif; ?></a>
+      <div><a class="t" href="<?= e($clink) ?>" target="_blank"><?= e(cat_label($c['category'])) ?> <?= ticket_code((int) $c['id']) ?></a> <?= ticket_badge($c) ?><?= $c['reports'] > 1 ? ' <span class="badge badge--rep">' . $c['reports'] . ' pessoas</span>' : '' ?>
+        <div class="small muted"><?= e(dup_why($c)) ?> · <?= e(trim(($c['address'] ?: '') . ($c['neighborhood'] ? ' – ' . $c['neighborhood'] : '')) ?: '—') ?> · recebida em <?= date('d/m/Y', strtotime($c['created_at'])) ?> · <?= e($c['name'] ?: 'sem nome') ?></div></div>
+      <div class="dup-acts">
+        <form method="post" data-confirm="Juntar esta demanda (<?= ticket_code($id) ?>) à <?= ticket_code((int) $c['id']) ?>? Esta será arquivada e quem enviou passa a acompanhar a <?= ticket_code((int) $c['id']) ?>."><?= csrf_field() ?><input type="hidden" name="do" value="merge"><input type="hidden" name="other" value="<?= (int) $c['id'] ?>"><input type="hidden" name="dir" value="there"><button class="btn btn--or btn--sm" type="submit"><?= icon('git-merge') ?>Juntar a <?= ticket_code((int) $c['id']) ?></button></form>
+        <form method="post" data-confirm="Trazer a <?= ticket_code((int) $c['id']) ?> para esta (<?= ticket_code($id) ?>)? A <?= ticket_code((int) $c['id']) ?> será arquivada."><?= csrf_field() ?><input type="hidden" name="do" value="merge"><input type="hidden" name="other" value="<?= (int) $c['id'] ?>"><input type="hidden" name="dir" value="here"><button class="link-btn small" type="submit">ou trazer ela para esta</button></form>
+      </div>
+    </li>
+<?php endforeach; ?>
+  </ul>
+<?php if ($t['dup_suspect']): ?>
+  <form method="post" style="margin-top:10px"><?= csrf_field() ?><input type="hidden" name="do" value="notdup"><button class="link-btn small" type="submit">Não é duplicada (é outro problema)</button></form>
+<?php endif; ?>
+</div>
+<?php endif; ?>
 <div class="edit">
   <div>
 <?php if ($video): ?>
@@ -177,6 +238,27 @@ admin_head('Atendimento ' . ticket_code($id), 'tickets', $leaflet);
       <h2><?= $t['source'] !== 'contato' ? 'Relato' : 'Mensagem' ?></h2>
       <p class="tk-text"><?= nl2br(e($t['description'])) ?></p>
     </div>
+<?php if ($reports): ?>
+    <div class="card">
+      <h2>Outras pessoas que relataram <span class="small muted" style="font-weight:600"><?= count($reports) ?></span></h2>
+      <ol class="rep-list">
+<?php foreach ($reports as $r): $m = json_decode((string) $r['media'], true) ?: []; $rd = preg_replace('/\D+/', '', (string) $r['phone']); ?>
+        <li>
+          <p style="margin:0"><b><?= e($r['name'] ?: 'Sem nome') ?></b><?= $r['anonymous'] ? ' <span class="badge">não quer o nome no mapa</span>' : '' ?>
+            <?= $r['merged_from'] ? ' <span class="badge">veio da ' . ticket_code((int) $r['merged_from']) . '</span>' : ' <span class="badge">"é o mesmo problema" no site</span>' ?></p>
+          <p class="small muted" style="margin:2px 0 6px"><?= date('d/m/Y H:i', strtotime($r['created_at'])) ?> · <?= e($r['phone']) ?><?= $rd ? ' · <a href="https://wa.me/' . (strlen($rd) <= 11 ? '55' : '') . $rd . '" target="_blank" rel="noopener">WhatsApp</a>' : '' ?><?= $r['email'] ? ' · <a href="mailto:' . e($r['email']) . '">' . e($r['email']) . '</a>' : '' ?></p>
+<?php if ($r['description']): ?>          <p class="tk-text" style="margin:0 0 6px"><?= nl2br(e($r['description'])) ?></p><?php endif; ?>
+<?php if (!empty($m['photos']) || !empty($m['video'])): ?>
+          <div class="tk-photos tk-photos--sm">
+<?php foreach ($m['photos'] ?? [] as $p): $u = ticket_photo_url($id, $p['src']); ?><a href="<?= e($u) ?>" target="_blank" rel="noopener"><img src="<?= e($u) ?>&amp;s=s" alt="Foto do relato"></a><?php endforeach; ?>
+<?php if (!empty($m['video']['src'])): ?><a class="small" href="<?= e(ticket_photo_url($id, $m['video']['src'])) ?>" target="_blank" rel="noopener"><?= icon('video-camera') ?> Ver vídeo</a><?php endif; ?>
+          </div>
+<?php endif; ?>
+        </li>
+<?php endforeach; ?>
+      </ol>
+    </div>
+<?php endif; ?>
     <div class="card">
       <h2>Local</h2>
       <p style="margin:0 0 4px"><b><?= e($t['address'] ?: 'Endereço não informado') ?></b><?= $t['neighborhood'] ? ' – ' . e($t['neighborhood']) : '' ?></p>
@@ -219,7 +301,7 @@ admin_head('Atendimento ' . ticket_code($id), 'tickets', $leaflet);
         <form method="post"><?= csrf_field() ?><input type="hidden" name="do" value="analise"><button class="btn btn--ghost btn--block" type="submit"><?= icon('magnifying-glass') ?>Começar análise</button></form>
 <?php endif; ?>
         <form method="post" data-confirm="Aprovar e publicar no mapa? O contador começa a contar agora."><?= csrf_field() ?><input type="hidden" name="do" value="publish">
-          <?php if ($t['email']): ?><label class="check small"><input type="checkbox" name="notify" value="1" checked> Avisar <?= e($t['email']) ?> por e-mail</label><?php endif; ?>
+          <?= $notifyLabel() ?>
           <button class="btn btn--or btn--block" type="submit"<?= $canPublish ? '' : ' disabled' ?>><?= icon('map-pin') ?>Aprovar e publicar no mapa</button></form>
 <?php if (!$canPublish): ?><p class="hint small muted" style="margin:0">Só vai ao mapa com foto, vídeo ou Instagram, e localização.</p><?php else: ?><p class="hint small muted" style="margin:0">Use depois de enviar o pedido à Prefeitura. O contador começa a contar no momento da aprovação.</p><?php endif; ?>
         <form method="post"><?= csrf_field() ?><input type="hidden" name="do" value="archive"><button class="link-btn small" type="submit">Arquivar (não vai ao mapa)</button></form>
@@ -227,7 +309,7 @@ admin_head('Atendimento ' . ticket_code($id), 'tickets', $leaflet);
         <form method="post" enctype="multipart/form-data" class="tk-resolve" data-confirm="Marcar como resolvido? O contador para e o pino fica verde.">
           <?= csrf_field() ?><input type="hidden" name="do" value="resolve">
           <label class="drop"><input type="file" name="after" accept="image/*"><span>Foto de depois (opcional)</span></label>
-          <?php if ($t['email']): ?><label class="check small"><input type="checkbox" name="notify" value="1" checked> Avisar <?= e($t['email']) ?> por e-mail</label><?php endif; ?>
+          <?= $notifyLabel() ?>
           <button class="btn btn--block" type="submit" style="background:#16A34A"><?= icon('check-circle') ?>Marcar como resolvido</button>
         </form>
         <form method="post" data-confirm="Tirar do mapa e voltar para análise? O contador será zerado."><?= csrf_field() ?><input type="hidden" name="do" value="unpublish"><button class="link-btn small" type="submit">Tirar do mapa</button></form>
