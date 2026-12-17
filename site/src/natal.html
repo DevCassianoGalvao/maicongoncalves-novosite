@@ -32,7 +32,7 @@ $ntGMax = max(array_map('array_sum', $ntG));
 $ntDescA = 1 - $ntA['total'] / $ntA['estimativa'];
 $ntYs = [2023, 2024, 2025, 2026];
 // Evento inteiro: soma dos contratos por grupo
-$ntCat = ['deco' => 'Decoração (peças e montagem)', 'show' => 'Espetáculo e apresentações', 'carros' => 'Carros alegóricos', 'ceno' => 'Cenografia', 'outros' => 'Artistas, direitos autorais e apoio'];
+$ntCat = ['deco' => 'Decoração (peças e montagem)', 'show' => 'Espetáculo e apresentações', 'carros' => 'Carros alegóricos', 'ceno' => 'Cenografia', 'outros' => 'Artistas, direitos autorais e apoio', 'infra' => 'Sem detalhamento publicado'];
 $ntEv = [];
 foreach ($ntYs as $y) { $ntEv[$y] = array_fill_keys(array_keys($ntCat), 0.0); foreach ($ntAnos[$y]['evento'] as $c) $ntEv[$y][$c[0]] += $c[4]; }
 $ntEvMax = max(array_map('array_sum', $ntEv));
@@ -69,7 +69,7 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova 
       <span><?= $ntAno === 2023 ? 'Compra das peças em 2023' : 'Contrato da decoração em ' . $ntAno ?></span>
       <b><?= e($ntM($ntA['total'])) ?></b>
       <small><?= e($ntA['empresa']) ?> · <?= e($ntA['pregao']) ?></small>
-      <a class="nt-hero-ev" href="#evento"><span>Evento inteiro em <?= $ntAno ?> (todos os contratos)</span><b><?= e($ntM(array_sum($ntEv[$ntAno]))) ?></b></a>
+      <a class="nt-hero-ev" href="#evento"><span>Evento inteiro em <?= $ntAno ?> (<?= isset($ntA['oficial']) ? 'valor oficial' : 'todos os contratos' ?>)</span><b><?= e($ntM(array_sum($ntEv[$ntAno]))) ?></b></a>
       <a class="nt-hero-hl" href="#destaques">O que mais chama atenção em <?= $ntAno ?>{{ib:arrow-down}}</a>
     </div>
   </div>
@@ -158,7 +158,7 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova 
             <i class="ev-<?= $k ?>" style="width:<?= round($g[$k] / $gt * 100, 2) ?>%" title="<?= e($lab) ?>: <?= e($ntM($g[$k])) ?>"></i>
 <?php endforeach; ?>
           </div>
-          <p><?= e($ntAnos[$y]['edicao']) ?> · <?= count($ntAnos[$y]['evento']) ?> contratos</p>
+          <p><?= e($ntAnos[$y]['edicao']) ?> · <?= count(array_filter($ntAnos[$y]['evento'], function ($c) { return $c[0] !== 'infra'; })) ?> contratos<?= isset($ntAnos[$y]['oficial']) ? ' · valor oficial da Prefeitura' : '' ?></p>
         </div>
         <strong><?= e($ntM($gt)) ?></strong>
       </li>
@@ -182,10 +182,11 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova 
         <strong><?= e($ntM($c[4])) ?></strong>
       </li>
 <?php endforeach; ?>
-      <li class="nt-ev-tot"><span>Total dos contratos de <?= $ntAno ?></span><strong><?= e($ntM(array_sum($ntEv[$ntAno]))) ?></strong></li>
+      <li class="nt-ev-tot"><span><?= isset($ntA['oficial']) ? 'Total do evento em ' . $ntAno . ', igual ao valor oficial informado pela Prefeitura' : 'Total dos contratos de ' . $ntAno ?></span><strong><?= e($ntM(array_sum($ntEv[$ntAno]))) ?></strong></li>
     </ul>
     <div class="nt-ev-notes">
-      <p>{{ib:info}}São valores contratados, não necessariamente pagos. Não entram o cartão de Natal dos servidores, a ceia de Natal da assistência social e eventos de outras secretarias, como o "Natal na Usina". Gastos sem contrato próprio, como palco, som e iluminação contratados por ata de registro de preços para vários eventos do ano, também não aparecem aqui.</p>
+      <p>{{ib:info}}<span>Em 2026, o total é o "valor total do investimento público direto" que a própria Prefeitura informa no painel do evento, exigido pela Lei Municipal nº 5.101/2025: <?= e($ntM($ntAnos[2026]['oficial'])) ?>. Os contratos publicados explicam <?= e($ntM($ntAnos[2026]['oficial'] - $ntEv[2026]['infra'])) ?> desse valor; os outros <?= e($ntM($ntEv[2026]['infra'])) ?> não têm contrato do evento publicado nem detalhamento.</span></p>
+      <p>{{ib:info}}<span>De 2023 a 2025, não encontramos um valor oficial do evento inteiro, e o total é a soma dos contratos publicados, sem gastos que não têm contrato próprio do evento, como os feitos pelas atas de registro de preços anuais. Por isso, nesses anos o custo real do evento pode ser maior. São valores contratados, não necessariamente pagos. Não entram o cartão de Natal dos servidores, a ceia de Natal da assistência social e eventos de outras secretarias, como o "Natal na Usina".</span></p>
     </div>
   </div>
 </section>

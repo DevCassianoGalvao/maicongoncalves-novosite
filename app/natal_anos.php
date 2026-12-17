@@ -9,7 +9,8 @@
 return [
     2026 => [
         'destaques' => [
-            ['R$ 7,76 mi', 'O espetáculo custou 75% a mais que em 2025', 'O contrato do grupo Darte Entretenimento (Urbani & Cadorin Ltda) passou de R$ 4.430.000,00 em 2025 para R$ 7.760.964,00 em 2026. Sozinho, é 81% de tudo o que foi contratado para o evento neste ano.'],
+            ['R$ 11,16 mi', 'O Natal mais caro dos quatro anos', 'É o investimento público direto informado pela própria Prefeitura no painel do evento: R$ 11.158.889,20. É 90% a mais que a soma dos contratos de 2025 (R$ 5,86 mi) e mais que o dobro de 2024 (R$ 4,60 mi).'],
+            ['R$ 7,76 mi', 'O espetáculo custou 75% a mais que em 2025', 'O contrato do grupo Darte Entretenimento (Urbani & Cadorin Ltda) passou de R$ 4.430.000,00 em 2025 para R$ 7.760.964,00 em 2026. Sozinho, é 70% do investimento total do evento informado pela Prefeitura (R$ 11.158.889,20).'],
             ['3 atos', 'Contratação sem licitação aprovada em três partes', 'A inexigibilidade foi ratificada em três publicações, em 22, 23 e 24 de setembro de 2026 (R$ 2.373.910,51, R$ 3.188.634,84 e R$ 2.198.418,65). Depois, saiu um contrato único com a soma dos três valores.'],
             ['2×', 'A mesma empresa cobrou o dobro para restaurar as peças', 'A FRT Soluções Elétricas, que também fez a decoração de 2025, cobrou R$ 381.645,05 para restaurar as peças de fibra (eram R$ 188.400,00) e R$ 631.561,95 para os itens luminosos (eram R$ 389.700,00).'],
             ['R$ 15,8 mil', 'Montar o trenó luminoso custa mais que comprar um novo', 'O trenó luminoso foi comprado em 2023 por R$ 6.786,86. Em 2026, a restauração custa R$ 10.982,07 e, com a montagem, R$ 15.837,46 por unidade.'],
@@ -21,7 +22,10 @@ return [
             ['deco', 'Ornamentação natalina: restauração, transporte, montagem, manutenção e desmontagem das peças', 'Pregão Eletrônico nº 985867-45/2026', 'FRT Soluções Elétricas Ltda', 1733767.80, 'Extrato do contrato 157/2026 · Diário Oficial ed. 2702', 'https://diario.novafriburgo.rj.gov.br/documento/view/50599'],
             ['outros', 'Banda Millennials: 4 contratações de 2 apresentações cada (novembro e dezembro)', 'Inexigibilidade de licitação', '', 34400.00, 'Ratificações · Diário Oficial (R$ 8.600,00 cada)', 'https://diario.novafriburgo.rj.gov.br/documento/view/61488'],
             ['outros', 'Lamego: apresentações no lançamento e na abertura do evento', 'Inexigibilidade de licitação', '', 2500.00, 'Ratificações · Diário Oficial (R$ 1.500,00 e R$ 1.000,00)', 'https://diario.novafriburgo.rj.gov.br/documento/view/56374'],
+            ['infra', 'Parte do valor oficial sem contrato do evento publicado', 'É a diferença entre o valor do painel do evento (R$ 11.158.889,20) e os contratos acima. A Prefeitura não publicou o detalhamento. Para eventos, ela usa atas de registro de preços anuais (palco, tendas, banheiros, brigada de incêndio, telões), que não têm contrato separado por evento', '', 1627257.40, 'Painel informativo do evento, exigido pela Lei Municipal nº 5.101/2025', 'https://ecoserrano.com.br/natal-de-r-111-milhoes-em-nova-friburgo-teve-uso-de-royalties-diz-vereador-maicon-goncalves/'],
         ],
+        // Valor oficial: "Valor total do investimento público direto" do painel informativo instalado no evento (Lei Municipal nº 5.101/2025)
+        'oficial' => 11158889.20,
         'pregao' => 'Pregão Eletrônico nº 985867-45/2026', 'empresa' => 'FRT Soluções Elétricas Ltda', 'cnpj' => '34.279.727/0001-71',
         'total' => 1733767.80, 'estimativa' => 2328087.36, 'do' => 'Diário Oficial de 14/09/2026, edição 2692',
         'link_do' => 'https://www.pmnf.rj.gov.br/uploads/licitacao/21880/efMbW5WIoCuj-Nz50YNJfIEYnbX3BIIq.pdf',
