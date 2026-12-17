@@ -129,7 +129,7 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova 
       <span class="nt-ysel-l"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,28H188V24a12,12,0,0,0-24,0v4H92V24a12,12,0,0,0-24,0v4H48A20,20,0,0,0,28,48V208a20,20,0,0,0,20,20H208a20,20,0,0,0,20-20V48A20,20,0,0,0,208,28ZM68,52a12,12,0,0,0,24,0h72a12,12,0,0,0,24,0h16V76H52V52ZM52,204V100H204V204Z"/></svg>Escolha o ano</span>
       <nav class="nt-years" aria-label="Escolha o ano">
 <?php foreach ($ntYs as $y): ?>
-        <a href="<?= B ?>/natal/<?= $y !== 2026 ? '?ano=' . $y : '' ?>#ano"<?= $y === $ntAno ? ' class="is-on" aria-current="page"' : '' ?>><?= $y ?></a>
+        <a href="<?= B ?>/natal/<?= $y !== 2026 ? '?ano=' . $y : '' ?>"<?= $y === $ntAno ? ' class="is-on" aria-current="page"' : '' ?>><?= $y ?></a>
 <?php endforeach; ?>
       </nav>
     </div>
@@ -186,7 +186,7 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova 
 <nav class="nt-ybar" id="nt-ybar" aria-label="Trocar o ano" hidden>
   <span>Ano</span>
 <?php foreach ($ntYs as $y): ?>
-  <a href="<?= B ?>/natal/<?= $y !== 2026 ? '?ano=' . $y : '' ?>#ano"<?= $y === $ntAno ? ' class="is-on" aria-current="page"' : '' ?>><?= $y ?></a>
+  <a href="<?= B ?>/natal/<?= $y !== 2026 ? '?ano=' . $y : '' ?>"<?= $y === $ntAno ? ' class="is-on" aria-current="page"' : '' ?>><?= $y ?></a>
 <?php endforeach; ?>
 </nav>
 
@@ -268,7 +268,7 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova 
     <ul class="nt-yrs">
 <?php foreach ($ntG as $y => $g): $gt = array_sum($g); ?>
       <li class="<?= $y === $ntAno ? 'is-on' : '' ?>">
-        <a class="nt-yrs-y" href="<?= B ?>/natal/<?= $y !== 2026 ? '?ano=' . $y : '' ?>#ano"><?= $y ?></a>
+        <a class="nt-yrs-y" href="<?= B ?>/natal/<?= $y !== 2026 ? '?ano=' . $y : '' ?>"><?= $y ?></a>
         <div class="nt-yrs-b">
           <div class="nt-yrs-bar" style="width:<?= round($gt / $ntGMax * 100, 1) ?>%">
             <i class="g1" style="width:<?= round($g[0] / $gt * 100, 2) ?>%" title="Restauração de peças de fibra: <?= e($ntM($g[0])) ?>"></i><i class="g2" style="width:<?= round($g[1] / $gt * 100, 2) ?>%" title="Restauração de itens luminosos: <?= e($ntM($g[1])) ?>"></i><i class="g3" style="width:<?= round($g[2] / $gt * 100, 2) ?>%" title="Transporte, montagem, manutenção e desmontagem: <?= e($ntM($g[2])) ?>"></i>
