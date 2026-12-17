@@ -1,6 +1,6 @@
 <?php
 defined('APP') or exit;
-$meta = ($meta ?? []) + ['title' => 'Natal 2026: quanto custou cada peça da decoração | Vereador Maicon Gonçalves', 'description' => 'O preço de cada peça da decoração do Natal 2026 em Nova Friburgo, item por item, com dados do Diário Oficial: restauração, montagem e total de cada uma.', 'page' => 'natal'];
+$meta = ($meta ?? []) + ['title' => 'Natal em Nova Friburgo: quanto custou cada peça e o evento inteiro | Vereador Maicon Gonçalves', 'description' => 'Quanto custou o Natal em Nova Friburgo de 2023 a 2026, com dados do Diário Oficial: o preço de cada peça da decoração, a compra de 2023 e todos os contratos do Encanto de Natal.', 'page' => 'natal'];
 ?><!doctype html>
 <html lang="pt-BR" data-base="<?= e(B) ?>">
 <head>
@@ -11,7 +11,7 @@ $meta = ($meta ?? []) + ['title' => 'Natal 2026: quanto custou cada peça da dec
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="<?= B ?>/site.css?v=a6b8c7c5">
+<link rel="stylesheet" href="<?= B ?>/site.css?v=0bacb74d">
 <script>(function(){var d=document.documentElement,skip=false;d.classList.add('js');try{skip=sessionStorage.getItem('mgNav')==='1';sessionStorage.removeItem('mgNav')}catch(e){}
 if(!skip&&false&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('has-intro');setTimeout(function(){d.classList.remove('has-intro')},6000)}})();</script>
 </head>
@@ -67,7 +67,7 @@ if(!skip&&false&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.clas
 </div>
 
 <?php
-// Natal 2026: preço de cada peça da decoração (Pregão Eletrônico nº 985867-45/2026). Página temporária.
+// Natal em Nova Friburgo, 2023 a 2026: decoração (preço por peça em 2026), compra das peças em 2023 e todos os contratos do evento. Página temporária.
 $ntAnos = require ROOT . '/app/natal_anos.php';
 $ntAno = (int) ($_GET['ano'] ?? 2026);
 if (!isset($ntAnos[$ntAno])) $ntAno = 2026;
@@ -88,6 +88,7 @@ $ntTop = $ntP; usort($ntTop, function ($x, $y) { return $y['tot'] <=> $x['tot'];
 $ntTop = array_slice($ntTop, 0, 10);
 $ntMax = $ntTop[0]['tot'];
 $ntDesc = 1 - $ntTot / $ntEst;
+$ntK = function ($v) { return $v >= 1e6 ? 'R$ ' . number_format($v / 1e6, 2, ',', '.') . ' mi' : 'R$ ' . number_format($v / 1e3, 0, ',', '.') . ' mil'; };
 $ntCode = function ($n) { return str_pad((string) $n, 2, '0', STR_PAD_LEFT); };
 $ntEx = null; foreach ($ntP as $p) if ($p['a'] === 29) $ntEx = $p;
 // 2026 nos mesmos grupos dos anos anteriores: restauração da fibra, restauração dos luminosos e o resto (transporte, montagem, manutenção e desmontagem)
@@ -97,7 +98,24 @@ foreach ([2024, 2025] as $y) { $it = $ntAnos[$y]['itens']; $ntG[$y] = [$it[0][1]
 ksort($ntG);
 $ntGMax = max(array_map('array_sum', $ntG));
 $ntDescA = 1 - $ntA['total'] / $ntA['estimativa'];
-$ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou a decoração do Natal em Nova Friburgo, ano a ano, com dados do Diário Oficial: ' . abs_url('/natal/' . ($ntAno !== 2026 ? '?ano=' . $ntAno : '')));
+$ntYs = [2023, 2024, 2025, 2026];
+// Evento inteiro: soma dos contratos por grupo
+$ntCat = ['deco' => 'Decoração (peças e montagem)', 'show' => 'Espetáculo e apresentações', 'carros' => 'Carros alegóricos', 'ceno' => 'Cenografia', 'outros' => 'Artistas, direitos autorais e apoio'];
+$ntEv = [];
+foreach ($ntYs as $y) { $ntEv[$y] = array_fill_keys(array_keys($ntCat), 0.0); foreach ($ntAnos[$y]['evento'] as $c) $ntEv[$y][$c[0]] += $c[4]; }
+$ntEvMax = max(array_map('array_sum', $ntEv));
+$ntEvA = $ntAnos[$ntAno]['evento']; usort($ntEvA, function ($x, $y) { return $y[4] <=> $x[4]; });
+// 2023: compra das peças e comparação com o contrato de 2026 (mesma descrição e medidas nos dois editais)
+$ntC23 = $ntAnos[2023]['compra'];
+$ntC23e = array_sum(array_column($ntC23, 5));
+$ntMB = array_filter($ntC23, function ($c) { return strpos($c[6], 'Magic Box') === 0; });
+$ntPa = []; foreach ($ntP as $p) $ntPa[$p['a']] = $p;
+$ntCi = []; foreach ($ntC23 as $c) $ntCi[$c[0]] = $c;
+$ntSame = [];
+foreach ([[30, 143], [5, 89], [31, 137], [15, 71], [16, 73], [6, 69], [2, 131], [3, 133], [29, 29], [14, 51], [19, 39]] as [$i23, $i26]) {
+    $p = $ntPa[$i26]; $ntSame[] = ['nome' => $ntCi[$i23][1], 'n26' => $p['nome'], 'foto' => $p['foto'], 'compra' => $ntCi[$i23][3], 'rest' => $p['rest'], 'mont' => $p['mont'], 'unit' => $p['unit']];
+}
+$ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova Friburgo, ano a ano, com dados do Diário Oficial: ' . abs_url('/natal/' . ($ntAno !== 2026 ? '?ano=' . $ntAno : '')));
 ?>
 <main class="im nt">
 <section class="ph-hero ph-hero--c im-hero nt-hero">
@@ -105,17 +123,18 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou a decoração do
   <div class="nt-snow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="wrap ph-hero-in">
     <span class="chip" data-h><i></i>Natal em Nova Friburgo · dados do Diário Oficial</span>
-    <h1 class="h1" data-split><?php if ($ntAno === 2026): ?>Quanto custou cada peça do <span class="scr">Natal<svg viewBox="0 0 300 26" preserveAspectRatio="none" aria-hidden="true"><path d="M4 15C62 4 124 6 182 10s86 0 114 3"/><path d="M34 22c58-6 132-6 214-2"/></svg><svg class="spark" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 30L4 12"/><path d="M20 28l8-22"/><path d="M30 34l8-6"/></svg></span><?php else: ?>Quanto custou a decoração do <span class="scr">Natal<svg viewBox="0 0 300 26" preserveAspectRatio="none" aria-hidden="true"><path d="M4 15C62 4 124 6 182 10s86 0 114 3"/><path d="M34 22c58-6 132-6 214-2"/></svg><svg class="spark" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 30L4 12"/><path d="M20 28l8-22"/><path d="M30 34l8-6"/></svg></span> <?= $ntAno ?><?php endif; ?></h1>
-    <p class="lead" data-h>Todo ano, a Prefeitura contrata uma empresa para restaurar, montar e cuidar da decoração do Encanto de Natal. Escolha o ano e veja o que foi contratado, exatamente como está nos documentos oficiais, para tirar suas próprias conclusões.</p>
+    <h1 class="h1" data-split><?php if ($ntAno === 2026): ?>Quanto custou cada peça do <span class="scr">Natal<svg viewBox="0 0 300 26" preserveAspectRatio="none" aria-hidden="true"><path d="M4 15C62 4 124 6 182 10s86 0 114 3"/><path d="M34 22c58-6 132-6 214-2"/></svg><svg class="spark" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 30L4 12"/><path d="M20 28l8-22"/><path d="M30 34l8-6"/></svg></span><?php elseif ($ntAno === 2023): ?>As peças do <span class="scr">Natal<svg viewBox="0 0 300 26" preserveAspectRatio="none" aria-hidden="true"><path d="M4 15C62 4 124 6 182 10s86 0 114 3"/><path d="M34 22c58-6 132-6 214-2"/></svg><svg class="spark" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 30L4 12"/><path d="M20 28l8-22"/><path d="M30 34l8-6"/></svg></span> compradas em 2023<?php else: ?>Quanto custou a decoração do <span class="scr">Natal<svg viewBox="0 0 300 26" preserveAspectRatio="none" aria-hidden="true"><path d="M4 15C62 4 124 6 182 10s86 0 114 3"/><path d="M34 22c58-6 132-6 214-2"/></svg><svg class="spark" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 30L4 12"/><path d="M20 28l8-22"/><path d="M30 34l8-6"/></svg></span> <?= $ntAno ?><?php endif; ?></h1>
+    <p class="lead" data-h>Em 2023, a Prefeitura comprou as peças da decoração do Encanto de Natal. Desde então, contrata todo ano uma empresa para restaurar, montar e cuidar delas, além do espetáculo e das apresentações. Escolha o ano e veja os valores como estão nos documentos oficiais.</p>
     <nav class="nt-years" aria-label="Escolha o ano" data-h>
-<?php foreach ([2024, 2025, 2026] as $y): ?>
+<?php foreach ($ntYs as $y): ?>
       <a href="<?= B ?>/natal/<?= $y !== 2026 ? '?ano=' . $y : '' ?>#ano"<?= $y === $ntAno ? ' class="is-on" aria-current="page"' : '' ?>><?= $y ?></a>
 <?php endforeach; ?>
     </nav>
     <div class="nt-hero-tot" id="ano" data-h>
-      <span>Valor contratado em <?= $ntAno ?></span>
+      <span><?= $ntAno === 2023 ? 'Compra das peças em 2023' : 'Contrato da decoração em ' . $ntAno ?></span>
       <b><?= e($ntM($ntA['total'])) ?></b>
       <small><?= e($ntA['empresa']) ?> · <?= e($ntA['pregao']) ?></small>
+      <a class="nt-hero-ev" href="#evento">Todos os contratos do Encanto de Natal <?= $ntAno ?>: <b><?= e($ntM(array_sum($ntEv[$ntAno]))) ?></b><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208.49,152.49l-72,72a12,12,0,0,1-17,0l-72-72a12,12,0,0,1,17-17L116,187V40a12,12,0,0,1,24,0V187l51.51-51.52a12,12,0,0,1,17,17Z"/></svg></a>
     </div>
   </div>
 </section>
@@ -133,6 +152,19 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou a decoração do
   </div>
 </section>
 
+<?php elseif ($ntAno === 2023): ?>
+<section class="sec mp-nums-sec" aria-labelledby="nt-n">
+  <div class="wrap">
+    <h2 class="sr" id="nt-n">A compra em números</h2>
+    <ul class="mp-nums">
+      <li><span class="gu-ic"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M230.14,58.87A8,8,0,0,0,224,56H62.68L56.6,22.57A8,8,0,0,0,48.73,16H24a8,8,0,0,0,0,16h18L67.56,172.29a24,24,0,0,0,5.33,11.27,28,28,0,1,0,44.4,8.44h45.42A27.75,27.75,0,0,0,160,204a28,28,0,1,0,28-28H91.17a8,8,0,0,1-7.87-6.57L80.13,152h116a24,24,0,0,0,23.61-19.71l12.16-66.86A8,8,0,0,0,230.14,58.87ZM104,204a12,12,0,1,1-12-12A12,12,0,0,1,104,204Zm96,0a12,12,0,1,1-12-12A12,12,0,0,1,200,204Zm4-74.57A8,8,0,0,1,196.1,136H77.22L65.59,72H214.41Z"/></svg></span><b><?= count($ntC23) ?></b><span>itens comprados, de peças gigantes a cordões de luz</span></li>
+      <li><span class="gu-ic"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M240,208H224V96a16,16,0,0,0-16-16H144V32a16,16,0,0,0-24.88-13.32L39.12,72A16,16,0,0,0,32,85.34V208H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM208,96V208H144V96ZM48,85.34,128,32V208H48ZM112,112v16a8,8,0,0,1-16,0V112a8,8,0,1,1,16,0Zm-32,0v16a8,8,0,0,1-16,0V112a8,8,0,1,1,16,0Zm0,56v16a8,8,0,0,1-16,0V168a8,8,0,0,1,16,0Zm32,0v16a8,8,0,0,1-16,0V168a8,8,0,0,1,16,0Z"/></svg></span><b><?= count(array_unique(array_column($ntC23, 6))) ?></b><span>empresas vencedoras</span></li>
+      <li><span class="gu-ic"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M230.32,187.09l-46-59.09H208a8,8,0,0,0,6.34-12.88l-80-104a8,8,0,0,0-12.68,0l-80,104A8,8,0,0,0,48,128H71.64l-46,59.09A8,8,0,0,0,32,200h88v40a8,8,0,0,0,16,0V200h88a8,8,0,0,0,6.32-12.91ZM48.36,184l46-59.09A8,8,0,0,0,88,112H64.25L128,29.12,191.75,112H168a8,8,0,0,0-6.31,12.91L207.64,184Z"/></svg></span><b><?= e($ntK(array_sum(array_column($ntMB, 4)))) ?></b><span>com uma só empresa, a Magic Box, em <?= count($ntMB) ?> itens</span></li>
+      <li><span class="gu-ic"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M239.18,97.26A16.38,16.38,0,0,0,224.92,86l-59-4.76L143.14,26.15a16.36,16.36,0,0,0-30.27,0L90.11,81.23,31.08,86a16.46,16.46,0,0,0-9.37,28.86l45,38.83L53,211.75a16.38,16.38,0,0,0,24.5,17.82L128,198.49l50.53,31.08A16.4,16.4,0,0,0,203,211.75l-13.76-58.07,45-38.83A16.43,16.43,0,0,0,239.18,97.26Zm-15.34,5.47-48.7,42a8,8,0,0,0-2.56,7.91l14.88,62.8a.37.37,0,0,1-.17.48c-.18.14-.23.11-.38,0l-54.72-33.65a8,8,0,0,0-8.38,0L69.09,215.94c-.15.09-.19.12-.38,0a.37.37,0,0,1-.17-.48l14.88-62.8a8,8,0,0,0-2.56-7.91l-48.7-42c-.12-.1-.23-.19-.13-.5s.18-.27.33-.29l63.92-5.16A8,8,0,0,0,103,91.86l24.62-59.61c.08-.17.11-.25.35-.25s.27.08.35.25L153,91.86a8,8,0,0,0,6.75,4.92l63.92,5.16c.15,0,.24,0,.33.29S224,102.63,223.84,102.73Z"/></svg></span><b><?= e($ntK($ntCi[30][4])) ?></b><span>em 30 arcos personalizados, <?= e($ntM($ntCi[30][3], false)) ?> cada</span></li>
+    </ul>
+  </div>
+</section>
+
 <?php else: ?>
 <section class="sec mp-nums-sec" aria-labelledby="nt-n">
   <div class="wrap">
@@ -146,6 +178,55 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou a decoração do
   </div>
 </section>
 <?php endif; ?>
+
+<section class="sec sec--mist im-sec nt-ev" id="evento" aria-labelledby="nt-ev">
+  <div class="wrap">
+    <div class="im-hd">
+      <span class="im-eyb"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M114.32,49.8A19.79,19.79,0,0,0,81.72,57L29.22,201.41A19.82,19.82,0,0,0,47.75,228a20,20,0,0,0,6.84-1.22L199,174.28a19.79,19.79,0,0,0,7.24-32.6ZM104.19,183.21l-31.4-31.4L82.94,123.9l49.16,49.16Zm-52.42,26.4Zm12-32.91L79.3,192.26l-24.45,8.89ZM157,164,92,99l10-27.58L184.57,154ZM128,40V16a12,12,0,0,1,24,0V40a12,12,0,0,1-24,0Zm116.48,83.51a12,12,0,0,1-17,17l-16-16a12,12,0,0,1,17-17Zm-.69-40.13-24,8a12,12,0,0,1-7.59-22.77l24-8a12,12,0,1,1,7.59,22.77ZM156.6,65.93C159.83,47.47,173.39,36,192,36c6.45,0,8.69-2.49,10-4.92a18,18,0,0,0,2-7.22V24a12,12,0,0,1,24,0c0,14.47-9.59,36-36,36-4.94,0-10.21,1.19-11.76,10.06A12,12,0,0,1,168.43,80a12.35,12.35,0,0,1-2.08-.18A12,12,0,0,1,156.6,65.93Z"/></svg>O evento inteiro</span>
+      <h2 class="h2" id="nt-ev">Quanto custou o Encanto de Natal inteiro</h2>
+      <p class="lead">A decoração é só uma parte. Aqui estão todos os contratos do evento que encontramos no Diário Oficial e no site de licitações da Prefeitura, ano a ano.</p>
+    </div>
+    <ul class="nt-yrs nt-yrs--ev">
+<?php foreach ($ntEv as $y => $g): $gt = array_sum($g); ?>
+      <li class="<?= $y === $ntAno ? 'is-on' : '' ?>">
+        <a class="nt-yrs-y" href="<?= B ?>/natal/<?= $y !== 2026 ? '?ano=' . $y : '' ?>#evento"><?= $y ?></a>
+        <div class="nt-yrs-b">
+          <div class="nt-yrs-bar" style="width:<?= round($gt / $ntEvMax * 100, 1) ?>%">
+<?php foreach ($ntCat as $k => $lab): if ($g[$k] <= 0) continue; ?>
+            <i class="ev-<?= $k ?>" style="width:<?= round($g[$k] / $gt * 100, 2) ?>%" title="<?= e($lab) ?>: <?= e($ntM($g[$k])) ?>"></i>
+<?php endforeach; ?>
+          </div>
+          <p><?= e($ntAnos[$y]['edicao']) ?> · <?= count($ntAnos[$y]['evento']) ?> contratos</p>
+        </div>
+        <strong><?= e($ntM($gt)) ?></strong>
+      </li>
+<?php endforeach; ?>
+    </ul>
+    <div class="nt-yrs-leg">
+<?php foreach ($ntCat as $k => $lab): ?>
+      <span><i class="ev-<?= $k ?>"></i><?= e($lab) ?></span>
+<?php endforeach; ?>
+    </div>
+    <h3 class="nt-ev-h">Os contratos de <?= $ntAno ?> · <?= e($ntAnos[$ntAno]['edicao']) ?></h3>
+    <ul class="nt-ev-l">
+<?php foreach ($ntEvA as $c): ?>
+      <li>
+        <span class="nt-ev-k ev-<?= $c[0] ?>"><?= e($ntCat[$c[0]]) ?></span>
+        <div class="nt-ev-b">
+          <h4><?= e($c[1]) ?></h4>
+          <p><?= e($c[2]) ?><?= $c[3] ? ' · ' . e($c[3]) : '' ?></p>
+          <a href="<?= e($c[6]) ?>" target="_blank" rel="noopener"><?= e($c[5]) ?><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228,104a12,12,0,0,1-24,0V69l-59.51,59.51a12,12,0,0,1-17-17L187,52H152a12,12,0,0,1,0-24h64a12,12,0,0,1,12,12Zm-44,24a12,12,0,0,0-12,12v64H52V84h64a12,12,0,0,0,0-24H48A20,20,0,0,0,28,80V208a20,20,0,0,0,20,20H176a20,20,0,0,0,20-20V140A12,12,0,0,0,184,128Z"/></svg></a>
+        </div>
+        <strong><?= e($ntM($c[4])) ?></strong>
+      </li>
+<?php endforeach; ?>
+      <li class="nt-ev-tot"><span>Total dos contratos de <?= $ntAno ?></span><strong><?= e($ntM(array_sum($ntEv[$ntAno]))) ?></strong></li>
+    </ul>
+    <div class="nt-ev-notes">
+      <p><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M108,84a16,16,0,1,1,16,16A16,16,0,0,1,108,84Zm128,44A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128Zm-72,36.68V132a20,20,0,0,0-20-20,12,12,0,0,0-4,23.32V168a20,20,0,0,0,20,20,12,12,0,0,0,4-23.32Z"/></svg>São valores contratados, não necessariamente pagos. Não entram o cartão de Natal dos servidores, a ceia de Natal da assistência social e eventos de outras secretarias, como o "Natal na Usina". Gastos sem contrato próprio, como palco, som e iluminação contratados por ata de registro de preços para vários eventos do ano, também não aparecem aqui.</p>
+    </div>
+  </div>
+</section>
 
 <section class="sec im-sec nt-cmpy" aria-labelledby="nt-cy">
   <div class="wrap">
@@ -184,6 +265,7 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou a decoração do
         <tfoot><tr><td>Total contratado</td><?php foreach ($ntG as $g): ?><td class="r"><?= e($ntM(array_sum($g))) ?></td><?php endforeach; ?></tr></tfoot>
       </table>
     </div>
+    <p class="nt-why-foot"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M108,84a16,16,0,1,1,16,16A16,16,0,0,1,108,84Zm128,44A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128Zm-72,36.68V132a20,20,0,0,0-20-20,12,12,0,0,0-4,23.32V168a20,20,0,0,0,20,20,12,12,0,0,0,4-23.32Z"/></svg><span>Em 2023 não houve contrato desse tipo: a Prefeitura comprou as peças, por <?= e($ntM($ntAnos[2023]['total'])) ?>. <a href="<?= B ?>/natal/?ano=2023#compra">Ver a compra de 2023</a>.</span></p>
   </div>
 </section>
 
@@ -234,6 +316,34 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou a decoração do
       </li>
 <?php endforeach; ?>
     </ol>
+  </div>
+</section>
+
+<section class="sec im-sec nt-same nt-same--26" id="mesmas-pecas" aria-labelledby="nt-same">
+  <div class="wrap">
+    <div class="im-hd">
+      <span class="im-eyb"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228,48V96a12,12,0,0,1-12,12H168a12,12,0,0,1,0-24h19l-7.8-7.8a75.55,75.55,0,0,0-53.32-22.26h-.43A75.49,75.49,0,0,0,72.39,75.57,12,12,0,1,1,55.61,58.41a99.38,99.38,0,0,1,69.87-28.47H126A99.42,99.42,0,0,1,196.2,59.23L204,67V48a12,12,0,0,1,24,0ZM183.61,180.43a75.49,75.49,0,0,1-53.09,21.63h-.43A75.55,75.55,0,0,1,76.77,179.8L69,172H88a12,12,0,0,0,0-24H40a12,12,0,0,0-12,12v48a12,12,0,0,0,24,0V189l7.8,7.8A99.42,99.42,0,0,0,130,226.06h.56a99.38,99.38,0,0,0,69.87-28.47,12,12,0,0,0-16.78-17.16Z"/></svg>Compra x restauração</span>
+      <h2 class="h2" id="nt-same">Peças compradas em 2023 e o que custam em 2026</h2>
+      <p class="lead">Estas peças têm a mesma descrição e as mesmas medidas no edital da compra de 2023 e no contrato de 2026. Os valores são por unidade.</p>
+    </div>
+    <div class="nt-table-sc">
+      <table class="nt-table nt-table--same">
+        <thead><tr><th>Peça</th><th class="r">Preço de compra em 2023</th><th class="r">Restauração em 2026</th><th class="r">Montagem e manutenção em 2026</th><th class="r">Total em 2026</th><th class="r">2026 em relação à compra</th></tr></thead>
+        <tbody>
+<?php foreach ($ntSame as $m): $pc = $m['unit'] / $m['compra'] * 100; ?>
+          <tr<?= $m['rest'] > $m['compra'] ? ' class="is-hi"' : '' ?>>
+            <td><span class="nt-same-n"><?php if ($m['foto']): ?><img src="<?= B ?>/img/natal/<?= e($m['foto']) ?>" alt="" loading="lazy" width="40" height="40"><?php else: ?><span class="nt-same-ni"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,72H180.92c.39-.33.79-.65,1.17-1A29.53,29.53,0,0,0,192,49.57,32.62,32.62,0,0,0,158.44,16,29.53,29.53,0,0,0,137,25.91a54.94,54.94,0,0,0-9,14.48,54.94,54.94,0,0,0-9-14.48A29.53,29.53,0,0,0,97.56,16,32.62,32.62,0,0,0,64,49.57,29.53,29.53,0,0,0,73.91,71c.38.33.78.65,1.17,1H40A16,16,0,0,0,24,88v32a16,16,0,0,0,16,16v64a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V136a16,16,0,0,0,16-16V88A16,16,0,0,0,216,72ZM149,36.51a13.69,13.69,0,0,1,10-4.5h.49A16.62,16.62,0,0,1,176,49.08a13.69,13.69,0,0,1-4.5,10c-9.49,8.4-25.24,11.36-35,12.4C137.7,60.89,141,45.5,149,36.51Zm-64.09.36A16.63,16.63,0,0,1,96.59,32h.49a13.69,13.69,0,0,1,10,4.5c8.39,9.48,11.35,25.2,12.39,34.92-9.72-1-25.44-4-34.92-12.39a13.69,13.69,0,0,1-4.5-10A16.6,16.6,0,0,1,84.87,36.87ZM40,88h80v32H40Zm16,48h64v64H56Zm144,64H136V136h64Zm16-80H136V88h80v32Z"/></svg></span><?php endif; ?><b><?= e($m['nome']) ?></b></span></td>
+            <td class="r"><?= e($ntM($m['compra'])) ?></td>
+            <td class="r"><?= e($ntM($m['rest'])) ?></td>
+            <td class="r"><?= e($ntM($m['mont'])) ?></td>
+            <td class="r"><b><?= e($ntM($m['unit'])) ?></b></td>
+            <td class="r"><span class="nt-pct"><i><em style="width:<?= min(100, round($pc / 2.5, 1)) ?>%"></em><u></u></i><?= e(number_format($pc, 0, ',', '.')) ?>%</span></td>
+          </tr>
+<?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
+    <p class="nt-why-foot"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M108,84a16,16,0,1,1,16,16A16,16,0,0,1,108,84Zm128,44A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128Zm-72,36.68V132a20,20,0,0,0-20-20,12,12,0,0,0-4,23.32V168a20,20,0,0,0,20,20,12,12,0,0,0,4-23.32Z"/></svg>A última coluna compara o custo de 2026 (restauração mais montagem) com o preço pago na compra: 100% quer dizer que, em 2026, a peça custou o mesmo que custou nova (a linha fina na barra marca os 100%). Em destaque, as peças cuja restauração em 2026, sozinha, custa mais que o preço de compra. Os documentos não dizem se cada unidade de 2026 é a mesma comprada em 2023; a comparação é pela descrição e pelas medidas.</p>
   </div>
 </section>
 
@@ -293,7 +403,7 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou a decoração do
   <div class="wrap">
     <div class="im-hd">
       <span class="im-eyb"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M180,232a12,12,0,0,1-12,12H88a12,12,0,0,1,0-24h80A12,12,0,0,1,180,232Zm40-128a91.51,91.51,0,0,1-35.17,72.35A12.26,12.26,0,0,0,180,186v2a20,20,0,0,1-20,20H96a20,20,0,0,1-20-20v-2a12,12,0,0,0-4.7-9.51A91.57,91.57,0,0,1,36,104.52C35.73,54.69,76,13.2,125.79,12A92,92,0,0,1,220,104Zm-24,0a68,68,0,0,0-69.65-68C89.56,36.88,59.8,67.55,60,104.38a67.71,67.71,0,0,0,26.1,53.19A35.87,35.87,0,0,1,100,184h56.1A36.13,36.13,0,0,1,170,157.49,67.68,67.68,0,0,0,196,104Zm-20.07-5.32a48.5,48.5,0,0,0-31.91-40,12,12,0,0,0-8,22.62,24.31,24.31,0,0,1,16.09,20,12,12,0,0,0,23.86-2.64Z"/></svg>Como ler estes dados</span>
-      <h2 class="h2" id="nt-how">Entenda os números antes de tirar conclusões</h2>
+      <h2 class="h2" id="nt-how">Entenda os números</h2>
     </div>
 <?php if ($ntEx): ?>
     <div class="nt-ex">
@@ -315,7 +425,7 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou a decoração do
 <?php endif; ?>
     <ol class="nt-how-l">
       <li><span>1</span><div><h3>Cada peça aparece duas vezes no contrato</h3><p>Um item paga a <b>restauração</b> (reforma, limpeza e pintura). O outro paga o <b>transporte, a montagem, a manutenção durante o evento, a desmontagem</b> e a volta da peça ao galpão. Somando os dois, você tem o custo de cada unidade.</p></div></li>
-      <li><span>2</span><div><h3>As peças já são da Prefeitura</h3><p>O edital descreve as peças como parte do acervo da Secretaria de Turismo. Os 144 itens são de serviço: o contrato não compra peças, paga para restaurar, instalar, manter e guardar as que já existem.</p></div></li>
+      <li><span>2</span><div><h3>As peças já são da Prefeitura</h3><p>O edital descreve as peças como parte do acervo da Secretaria de Turismo. Boa parte delas foi comprada em 2023, por <?= e($ntM($ntAnos[2023]['total'])) ?> (<a href="<?= B ?>/natal/?ano=2023#compra">veja a compra</a>). Os 144 itens são de serviço: o contrato não compra peças, paga para restaurar, instalar, manter e guardar as que já existem.</p></div></li>
       <li><span>3</span><div><h3>"Estimativa do edital" é o preço de referência</h3><p>Antes do pregão, a Prefeitura calculou quanto esperava pagar: <?= e($ntM($ntEst)) ?>. A empresa venceu com <?= e($ntM($ntTot)) ?>, cerca de <?= e(number_format($ntDesc * 100, 1, ',', '.')) ?>% a menos. O desconto foi parecido em quase todos os itens.</p></div></li>
       <li><span>4</span><div><h3>Valor contratado não é o mesmo que valor pago</h3><p>Os números desta página são os preços que a Prefeitura se comprometeu a pagar. Até 17/12/2026, a página do pregão não tinha publicado o contrato, as medições nem os pagamentos. O valor pago depende do que for executado e medido.</p></div></li>
       <li><span>5</span><div><h3>Sem o local de cada peça, não dá para conferir na rua</h3><p>O contrato diz quantas unidades de cada peça devem ser montadas, mas não em qual praça. Se você conhece a decoração do seu bairro, compare com as quantidades daqui.</p></div></li>
@@ -349,6 +459,62 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou a decoração do
         </table>
       </div>
     </details>
+  </div>
+</section>
+
+<?php elseif ($ntAno === 2023): ?>
+<section class="sec sec--mist im-sec" id="compra" aria-labelledby="nt-c23">
+  <div class="wrap">
+    <div class="im-hd">
+      <span class="im-eyb"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M233.21,56.31A12,12,0,0,0,224,52H66L60.53,21.85A12,12,0,0,0,48.73,12H24a12,12,0,0,0,0,24H38.71L63.62,173a28,28,0,0,0,4.07,10.21A32,32,0,1,0,123,196h34a32,32,0,1,0,31-24H91.17a4,4,0,0,1-3.93-3.28L84.92,156H196.1a28,28,0,0,0,27.55-23l12.16-66.86A12,12,0,0,0,233.21,56.31ZM100,204a8,8,0,1,1-8-8A8,8,0,0,1,100,204Zm88,8a8,8,0,1,1,8-8A8,8,0,0,1,188,212Zm12-83.28A4,4,0,0,1,196.1,132H80.56L70.38,76H209.62Z"/></svg>A compra de 2023</span>
+      <h2 class="h2" id="nt-c23">O que a Prefeitura comprou para o Natal de 2023</h2>
+      <p class="lead">Pregão de compra de peças ornamentais natalinas, item por item, com o preço pago e a empresa que vendeu. Muitas dessas peças voltam todo ano nos contratos de restauração e montagem.</p>
+    </div>
+    <div class="nt-table-w nt-table-w--open">
+      <div class="nt-table-sc">
+        <table class="nt-table nt-table--c23">
+          <thead><tr><th>Item</th><th>Peça</th><th class="r">Qtd.</th><th class="r">Preço unitário</th><th class="r">Total</th><th class="r">Estimativa do edital</th><th>Empresa</th></tr></thead>
+          <tbody>
+<?php $c23 = $ntC23; usort($c23, function ($x, $y) { return $y[4] <=> $x[4]; }); foreach ($c23 as $c): ?>
+            <tr><td><?= $ntCode($c[0]) ?></td><td><?= e($c[1]) ?></td><td class="r"><?= e(number_format($c[2], 0, ',', '.')) ?></td><td class="r"><?= e($ntM($c[3])) ?></td><td class="r"><b><?= e($ntM($c[4])) ?></b></td><td class="r"><?= e($ntM($c[5])) ?></td><td><?= e($c[6]) ?></td></tr>
+<?php endforeach; ?>
+          </tbody>
+          <tfoot><tr><td colspan="4">Total comprado</td><td class="r"><?= e($ntM($ntAnos[2023]['total'])) ?></td><td class="r"><?= e($ntM($ntC23e)) ?></td><td></td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+    <ul class="nt-notes">
+      <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M108,84a16,16,0,1,1,16,16A16,16,0,0,1,108,84Zm128,44A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128Zm-72,36.68V132a20,20,0,0,0-20-20,12,12,0,0,0-4,23.32V168a20,20,0,0,0,20,20,12,12,0,0,0,4-23.32Z"/></svg>Nos <?= count($ntMB) ?> itens vendidos pela Magic Box Decorações Temáticas (<?= e($ntM(array_sum(array_column($ntMB, 4)))) ?>), o preço contratado foi igual à estimativa do edital, centavo por centavo.</li>
+      <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M108,84a16,16,0,1,1,16,16A16,16,0,0,1,108,84Zm128,44A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128Zm-72,36.68V132a20,20,0,0,0-20-20,12,12,0,0,0-4,23.32V168a20,20,0,0,0,20,20,12,12,0,0,0,4-23.32Z"/></svg><?= count($ntAnos[2023]['frustrados']) ?> itens previstos no edital não tiveram vencedor e não foram comprados: <?= e(implode(', ', array_map('mb_strtolower', $ntAnos[2023]['frustrados']))) ?>.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec im-sec nt-same" id="mesmas-pecas" aria-labelledby="nt-same">
+  <div class="wrap">
+    <div class="im-hd">
+      <span class="im-eyb"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228,48V96a12,12,0,0,1-12,12H168a12,12,0,0,1,0-24h19l-7.8-7.8a75.55,75.55,0,0,0-53.32-22.26h-.43A75.49,75.49,0,0,0,72.39,75.57,12,12,0,1,1,55.61,58.41a99.38,99.38,0,0,1,69.87-28.47H126A99.42,99.42,0,0,1,196.2,59.23L204,67V48a12,12,0,0,1,24,0ZM183.61,180.43a75.49,75.49,0,0,1-53.09,21.63h-.43A75.55,75.55,0,0,1,76.77,179.8L69,172H88a12,12,0,0,0,0-24H40a12,12,0,0,0-12,12v48a12,12,0,0,0,24,0V189l7.8,7.8A99.42,99.42,0,0,0,130,226.06h.56a99.38,99.38,0,0,0,69.87-28.47,12,12,0,0,0-16.78-17.16Z"/></svg>Compra x restauração</span>
+      <h2 class="h2" id="nt-same">Peças compradas em 2023 e o que custam em 2026</h2>
+      <p class="lead">Estas peças têm a mesma descrição e as mesmas medidas no edital da compra de 2023 e no contrato de 2026. Os valores são por unidade.</p>
+    </div>
+    <div class="nt-table-sc">
+      <table class="nt-table nt-table--same">
+        <thead><tr><th>Peça</th><th class="r">Preço de compra em 2023</th><th class="r">Restauração em 2026</th><th class="r">Montagem e manutenção em 2026</th><th class="r">Total em 2026</th><th class="r">2026 em relação à compra</th></tr></thead>
+        <tbody>
+<?php foreach ($ntSame as $m): $pc = $m['unit'] / $m['compra'] * 100; ?>
+          <tr<?= $m['rest'] > $m['compra'] ? ' class="is-hi"' : '' ?>>
+            <td><span class="nt-same-n"><?php if ($m['foto']): ?><img src="<?= B ?>/img/natal/<?= e($m['foto']) ?>" alt="" loading="lazy" width="40" height="40"><?php else: ?><span class="nt-same-ni"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,72H180.92c.39-.33.79-.65,1.17-1A29.53,29.53,0,0,0,192,49.57,32.62,32.62,0,0,0,158.44,16,29.53,29.53,0,0,0,137,25.91a54.94,54.94,0,0,0-9,14.48,54.94,54.94,0,0,0-9-14.48A29.53,29.53,0,0,0,97.56,16,32.62,32.62,0,0,0,64,49.57,29.53,29.53,0,0,0,73.91,71c.38.33.78.65,1.17,1H40A16,16,0,0,0,24,88v32a16,16,0,0,0,16,16v64a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V136a16,16,0,0,0,16-16V88A16,16,0,0,0,216,72ZM149,36.51a13.69,13.69,0,0,1,10-4.5h.49A16.62,16.62,0,0,1,176,49.08a13.69,13.69,0,0,1-4.5,10c-9.49,8.4-25.24,11.36-35,12.4C137.7,60.89,141,45.5,149,36.51Zm-64.09.36A16.63,16.63,0,0,1,96.59,32h.49a13.69,13.69,0,0,1,10,4.5c8.39,9.48,11.35,25.2,12.39,34.92-9.72-1-25.44-4-34.92-12.39a13.69,13.69,0,0,1-4.5-10A16.6,16.6,0,0,1,84.87,36.87ZM40,88h80v32H40Zm16,48h64v64H56Zm144,64H136V136h64Zm16-80H136V88h80v32Z"/></svg></span><?php endif; ?><b><?= e($m['nome']) ?></b></span></td>
+            <td class="r"><?= e($ntM($m['compra'])) ?></td>
+            <td class="r"><?= e($ntM($m['rest'])) ?></td>
+            <td class="r"><?= e($ntM($m['mont'])) ?></td>
+            <td class="r"><b><?= e($ntM($m['unit'])) ?></b></td>
+            <td class="r"><span class="nt-pct"><i><em style="width:<?= min(100, round($pc / 2.5, 1)) ?>%"></em><u></u></i><?= e(number_format($pc, 0, ',', '.')) ?>%</span></td>
+          </tr>
+<?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
+    <p class="nt-why-foot"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M108,84a16,16,0,1,1,16,16A16,16,0,0,1,108,84Zm128,44A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128Zm-72,36.68V132a20,20,0,0,0-20-20,12,12,0,0,0-4,23.32V168a20,20,0,0,0,20,20,12,12,0,0,0,4-23.32Z"/></svg>A última coluna compara o custo de 2026 (restauração mais montagem) com o preço pago na compra: 100% quer dizer que, em 2026, a peça custou o mesmo que custou nova (a linha fina na barra marca os 100%). Em destaque, as peças cuja restauração em 2026, sozinha, custa mais que o preço de compra. Os documentos não dizem se cada unidade de 2026 é a mesma comprada em 2023; a comparação é pela descrição e pelas medidas.</p>
   </div>
 </section>
 
@@ -409,12 +575,12 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou a decoração do
     <div class="im-hd">
       <span class="im-eyb"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M243.14,131.54l-32-80h0a12,12,0,0,0-13.73-7.25L140,57V40a12,12,0,0,0-24,0V62.37L53.4,76.29a12,12,0,0,0-8.54,7.25h0l0,0v0l-32,79.92A12,12,0,0,0,12,168c0,12.13,6.2,22.43,17.45,29A55,55,0,0,0,56,204a55,55,0,0,0,26.55-7C93.8,190.43,100,180.13,100,168a12,12,0,0,0-.86-4.46L72.38,96.65,116,87V204H104a12,12,0,0,0,0,24h48a12,12,0,0,0,0-24H140V81.63l40.42-9-23.56,58.9A12,12,0,0,0,156,136c0,12.13,6.2,22.43,17.45,29a53.78,53.78,0,0,0,53.1,0C237.8,158.43,244,148.13,244,136A12,12,0,0,0,243.14,131.54ZM56,180c-3.71,0-18-1.87-19.81-10.18L56,120.31l19.81,49.51C74,178.13,59.71,180,56,180Zm144-32c-3.71,0-18-1.87-19.81-10.18L200,88.31l19.81,49.51C218,146.13,203.71,148,200,148Z"/></svg>Fontes</span>
       <h2 class="h2" id="nt-src">De onde vêm os números</h2>
-      <p class="lead">Todos os valores foram conferidos item por item com os documentos oficiais da Prefeitura e do Diário Oficial.</p>
+      <p class="lead">Todos os valores foram conferidos item por item com os documentos oficiais da Prefeitura e do Diário Oficial. Os documentos dos outros contratos do evento estão linkados na lista de cada ano, em "Quanto custou o Encanto de Natal inteiro".</p>
     </div>
     <ul class="nt-src-l">
-<?php foreach (array_merge([$ntAno], array_values(array_diff([2026, 2025, 2024], [$ntAno]))) as $y): $sy = $ntAnos[$y]; ?>
-      <?php if ($sy['link_do']): ?><li><a href="<?= e($sy['link_do']) ?>" target="_blank" rel="noopener"><b>Termo de Adjudicação e Homologação · Natal <?= $y ?></b><span><?= e($sy['do']) ?>. Valor contratado de <?= e($ntM($sy['total'])) ?> com a <?= e($sy['empresa']) ?>.</span><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228,104a12,12,0,0,1-24,0V69l-59.51,59.51a12,12,0,0,1-17-17L187,52H152a12,12,0,0,1,0-24h64a12,12,0,0,1,12,12Zm-44,24a12,12,0,0,0-12,12v64H52V84h64a12,12,0,0,0,0-24H48A20,20,0,0,0,28,80V208a20,20,0,0,0,20,20H176a20,20,0,0,0,20-20V140A12,12,0,0,0,184,128Z"/></svg></a></li><?php endif; ?>
-      <li><a href="<?= e($sy['link_pregao']) ?>" target="_blank" rel="noopener"><b><?= e($sy['pregao']) ?> · Natal <?= $y ?></b><span>Edital e anexos (planilha orçamentária, termo de referência e apêndices)<?= $sy['link_do'] ? '' : '. A homologação, publicada no ' . e($sy['do']) . ', está nos arquivos do pregão' ?>.</span><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228,104a12,12,0,0,1-24,0V69l-59.51,59.51a12,12,0,0,1-17-17L187,52H152a12,12,0,0,1,0-24h64a12,12,0,0,1,12,12Zm-44,24a12,12,0,0,0-12,12v64H52V84h64a12,12,0,0,0,0-24H48A20,20,0,0,0,28,80V208a20,20,0,0,0,20,20H176a20,20,0,0,0,20-20V140A12,12,0,0,0,184,128Z"/></svg></a></li>
+<?php foreach (array_merge([$ntAno], array_values(array_diff([2026, 2025, 2024, 2023], [$ntAno]))) as $y): $sy = $ntAnos[$y]; ?>
+      <?php if ($sy['link_do']): ?><li><a href="<?= e($sy['link_do']) ?>" target="_blank" rel="noopener"><b><?= $y === 2023 ? 'Homologação da compra das peças' : 'Termo de Adjudicação e Homologação da decoração' ?> · Natal <?= $y ?></b><span><?= e($sy['do']) ?>. <?= $y === 2023 ? 'Total comprado de ' . e($ntM($sy['total'])) . ', com 9 empresas' : 'Valor contratado de ' . e($ntM($sy['total'])) . ' com a ' . e($sy['empresa']) ?>.</span><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228,104a12,12,0,0,1-24,0V69l-59.51,59.51a12,12,0,0,1-17-17L187,52H152a12,12,0,0,1,0-24h64a12,12,0,0,1,12,12Zm-44,24a12,12,0,0,0-12,12v64H52V84h64a12,12,0,0,0,0-24H48A20,20,0,0,0,28,80V208a20,20,0,0,0,20,20H176a20,20,0,0,0,20-20V140A12,12,0,0,0,184,128Z"/></svg></a></li><?php endif; ?>
+      <li><a href="<?= e($sy['link_pregao']) ?>" target="_blank" rel="noopener"><b><?= e($sy['pregao']) ?> · Natal <?= $y ?></b><span>Edital e anexos (planilha orçamentária, termo de referência e apêndices).</span><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228,104a12,12,0,0,1-24,0V69l-59.51,59.51a12,12,0,0,1-17-17L187,52H152a12,12,0,0,1,0-24h64a12,12,0,0,1,12,12Zm-44,24a12,12,0,0,0-12,12v64H52V84h64a12,12,0,0,0,0-24H48A20,20,0,0,0,28,80V208a20,20,0,0,0,20,20H176a20,20,0,0,0,20-20V140A12,12,0,0,0,184,128Z"/></svg></a></li>
 <?php endforeach; ?>
     </ul>
     <div class="nt-share">

@@ -1,15 +1,33 @@
 <?php
-// Natal: contratos de decoração por ano (página /natal). 2026 tem preço por peça em app/natal_dados.php.
-// 2024 e 2025: contrato em 6 serviços (sem preço por peça) e "Projeto de instalação das peças" por localidade (Apêndice A do edital).
-// Fontes conferidas em 17/12/2026 no site da Prefeitura (pmnf.rj.gov.br/licitacao) e no Diário Oficial.
+// Natal: contratos por ano (página /natal). 2026 tem preço por peça em app/natal_dados.php.
+// 2024 e 2025: contrato da decoração em 6 serviços (sem preço por peça) e "Projeto de instalação das peças" por localidade (Apêndice A do edital).
+// 2023: compra das peças (Pregão Eletrônico nº 213/2023), item por item ("Resultado por fornecedor" e homologações no Diário Oficial).
+// 'evento': contratos que citam o evento "Um Encanto de Natal" (ou o projeto do ano), encontrados no Diário Oficial e em pmnf.rj.gov.br/licitacao.
+//   Ficam de fora o cartão de Natal dos servidores, a ceia da assistência social e eventos de outras secretarias ("Natal na Usina" etc.).
+//   Campos: [grupo, objeto, modalidade, empresa, valor, fonte, link]. Grupos: deco, show, carros, ceno, outros.
+// Fontes conferidas em 17/12/2026.
 return [
     2026 => [
+        'edicao' => '6ª edição',
+        'evento' => [
+            ['show', 'Apresentações artísticas e intervenções cenográficas (grupo Darte Entretenimento), de 06/11/2026 a 03/01/2027', 'Inexigibilidade de licitação, ratificada em três atos (R$ 2.373.910,51, R$ 3.188.634,84 e R$ 2.198.418,65)', 'Urbani & Cadorin Ltda', 7760964.00, 'Extrato do contrato 161/2026 · Diário Oficial ed. 2715', 'https://diario.novafriburgo.rj.gov.br/documento/view/52618'],
+            ['deco', 'Ornamentação natalina: restauração, transporte, montagem, manutenção e desmontagem das peças', 'Pregão Eletrônico nº 985867-45/2026', 'FRT Soluções Elétricas Ltda', 1733767.80, 'Extrato do contrato 157/2026 · Diário Oficial ed. 2702', 'https://diario.novafriburgo.rj.gov.br/documento/view/50599'],
+            ['outros', 'Banda Millennials: 4 contratações de 2 apresentações cada (novembro e dezembro)', 'Inexigibilidade de licitação', '', 34400.00, 'Ratificações · Diário Oficial (R$ 8.600,00 cada)', 'https://diario.novafriburgo.rj.gov.br/documento/view/61488'],
+            ['outros', 'Lamego: apresentações no lançamento e na abertura do evento', 'Inexigibilidade de licitação', '', 2500.00, 'Ratificações · Diário Oficial (R$ 1.500,00 e R$ 1.000,00)', 'https://diario.novafriburgo.rj.gov.br/documento/view/56374'],
+        ],
         'pregao' => 'Pregão Eletrônico nº 985867-45/2026', 'empresa' => 'FRT Soluções Elétricas Ltda', 'cnpj' => '34.279.727/0001-71',
         'total' => 1733767.80, 'estimativa' => 2328087.36, 'do' => 'Diário Oficial de 14/09/2026, edição 2692',
         'link_do' => 'https://www.pmnf.rj.gov.br/uploads/licitacao/21880/efMbW5WIoCuj-Nz50YNJfIEYnbX3BIIq.pdf',
         'link_pregao' => 'https://www.pmnf.rj.gov.br/licitacao/view/1510/pregao-eletronico-n-985867-452026',
     ],
     2025 => [
+        'edicao' => 'O Espetáculo do Noel',
+        'evento' => [
+            ['show', 'Apresentações artísticas e intervenções cênicas (grupo Darte Entretenimento), de 05/12/2025 a 11/01/2026', 'Inexigibilidade de licitação', 'Urbani & Cadorin Ltda', 4430000.00, 'Extrato do contrato 182/2025 · Diário Oficial ed. 2482', 'https://diario.novafriburgo.rj.gov.br/documento/view/26381'],
+            ['deco', 'Ornamentação: restauração, transporte, montagem, manutenção e desmontagem das peças', 'Pregão Eletrônico nº 90.118/2025', 'FRT Soluções Elétricas Ltda', 1399750.00, 'Extrato do contrato 187/2025 · Diário Oficial ed. 2478', 'https://diario.novafriburgo.rj.gov.br/documento/view/25803'],
+            ['outros', 'Direitos autorais (ECAD) pelas músicas tocadas no evento Natal 2025', 'Pagamento ao ECAD', 'Escritório Central de Arrecadação e Distribuição', 29700.00, 'Ratificação · Diário Oficial ed. 2517/2026', 'https://diario.novafriburgo.rj.gov.br/documento/view/30404'],
+            ['outros', 'Apresentações de artistas no lançamento do projeto (Gabriel Mattos) e no evento (Four in Jazz)', 'Inexigibilidade de licitação', '', 3500.00, 'Ratificações · Diário Oficial eds. 2397 e 2491 (R$ 1.500,00 e R$ 2.000,00)', 'https://diario.novafriburgo.rj.gov.br/documento/view/27830'],
+        ],
         'pregao' => 'Pregão Eletrônico nº 90.118/2025', 'empresa' => 'FRT Soluções Elétricas Ltda', 'cnpj' => '34.279.727/0001-71',
         'total' => 1399750.00, 'estimativa' => 2083613.14, 'do' => 'Diário Oficial de 24/11/2025, edição 2467',
         'link_do' => 'https://diario.novafriburgo.rj.gov.br/uploads/documento/24391/9nBQpIWCA1SZLt_OKb669eTk-O8lroB1.pdf',
@@ -48,9 +66,16 @@ return [
         ],
     ],
     2024 => [
+        'edicao' => 'O Reino de Noel',
+        'evento' => [
+            ['show', 'Produção e execução do espetáculo/desfile', 'Pregão Presencial nº 90.147/2024', 'AC Gestão, Planejamento e Serviços Ltda', 1800000.00, 'Extrato do contrato 196/2024 · Diário Oficial de 03/12/2024, ed. 2190', 'https://diario.novafriburgo.rj.gov.br/diario-oficial/view/13754'],
+            ['deco', 'Montagem da decoração natalina (restauração, transporte, montagem, manutenção e desmontagem)', 'Pregão Eletrônico nº 90.119/2024', 'AC Gestão, Planejamento e Serviços Ltda', 1489000.00, 'Extrato do contrato · Diário Oficial de 19/11/2024, ed. 2172', 'https://diario.novafriburgo.rj.gov.br/diario-oficial/view/13735'],
+            ['carros', 'Confecção e manutenção de 7 carros alegóricos para o desfile', 'Pregão Presencial nº 90.130/2024', 'Freiman Instalações e Projetos Elétricos Ltda', 1300000.00, 'Extrato do contrato · Diário Oficial de 20/11/2024, ed. 2174', 'https://diario.novafriburgo.rj.gov.br/diario-oficial/view/13737'],
+            ['outros', 'Serviços de staff (apoio) no evento, pagos em 2025 por reconhecimento de dívida', 'Reconhecimento de dívida', 'M4 Produções e Serviços Ltda', 7930.00, 'Extrato · Diário Oficial de 15/05/2025, ed. extra 2325', 'https://diario.novafriburgo.rj.gov.br/diario-oficial/view/14101'],
+        ],
         'pregao' => 'Pregão Eletrônico nº 90.119/2024', 'empresa' => 'AC Gestão, Planejamento e Serviços Ltda', 'cnpj' => '17.612.636/0001-97',
         'total' => 1489000.00, 'estimativa' => 2202700.34, 'do' => 'Diário Oficial de 07/11/2024, edição extra nº 2163',
-        'link_do' => '',
+        'link_do' => 'https://diario.novafriburgo.rj.gov.br/diario-oficial/view/13725',
         'link_pregao' => 'https://www.pmnf.rj.gov.br/licitacao/view/525/pregao-eletronico-n-901192024',
         'itens' => [
             ['Restauração, reforma, limpeza e pintura de peças de fibra de vidro', 223001.39, 367630.00],
@@ -80,6 +105,62 @@ return [
             ['Trevo de Duas Pedras', ['Feliz Natal luminoso 3D']],
             ['Getúlio Vargas', ['1.000 snowfall', '01 trenó luminoso', '06 árvores de ferro', '16 anjos com cornetas', '26 castiçais luminosos', '10 arcos de estrelas']],
             ['Casa do Artesão', ['02 ursos polares', '02 bonecos de neve', '02 bonecos de neve – fibra']],
+        ],
+    ],
+    2023 => [
+        'edicao' => 'Fábrica de Sonhos',
+        'pregao' => 'Pregão Eletrônico nº 213/2023', 'empresa' => '9 empresas', 'cnpj' => '',
+        'total' => 1912705.98, 'estimativa' => 2605516.48, 'do' => 'Diário Oficial de 10/11/2023, edição 1728 (itens em recurso: edições 1741 e 1747)',
+        'link_do' => 'https://diario.novafriburgo.rj.gov.br/diario-oficial/view/13269',
+        'link_pregao' => 'https://www.pmnf.rj.gov.br/licitacao/view/699/pregao-eletronico-n-002132023',
+        // [item, peça, qtd, preço unitário, total, estimativa total, empresa]
+        'compra' => [
+            [1, 'Pinheiros Natalinos para Árvore com cachepô', 50, 778.00, 38900.00, 40514.00, 'GLC Atacado de Suprimentos'],
+            [2, 'Harpa Luminosa', 3, 6353.23, 19059.69, 19059.69, 'Magic Box Decorações Temáticas'],
+            [3, 'Saxofone Luminoso', 3, 6353.23, 19059.69, 19059.69, 'Magic Box Decorações Temáticas'],
+            [4, 'Pisca-pisca', 310, 189.81, 58841.10, 58844.20, 'Lemos Rodrigues Comércio e Serviços'],
+            [5, 'Árvore Gigante', 1, 64515.78, 64515.78, 64515.78, 'Magic Box Decorações Temáticas'],
+            [6, 'Poltrona do Papai Noel', 1, 7098.17, 7098.17, 7098.17, 'Magic Box Decorações Temáticas'],
+            [12, 'Banco de madeira', 3, 2999.66, 8998.99, 11400.00, 'WL Empreendimentos'],
+            [14, 'Conjunto de bolas com base', 10, 4732.11, 47321.10, 47321.10, 'Magic Box Decorações Temáticas'],
+            [15, 'Totem de Presentes', 4, 23660.56, 94642.24, 94642.24, 'Magic Box Decorações Temáticas'],
+            [16, 'Mamãe Noel segurando presente', 1, 10410.65, 10410.65, 10410.65, 'Magic Box Decorações Temáticas'],
+            [17, 'Papai Noel com braços pra frente', 1, 9464.22, 9464.22, 9464.22, 'Magic Box Decorações Temáticas'],
+            [18, 'Ajudante deitado', 1, 3785.69, 3785.69, 3785.69, 'Magic Box Decorações Temáticas'],
+            [19, 'Ajudante menino com presente', 1, 4495.51, 4495.51, 4495.51, 'Magic Box Decorações Temáticas'],
+            [20, 'Ajudante menino passeando', 1, 3785.69, 3785.69, 3785.69, 'Magic Box Decorações Temáticas'],
+            [21, 'Refletores Verdes', 90, 84.00, 7560.00, 9759.60, 'Lemos Rodrigues Comércio e Serviços'],
+            [22, 'Snowfall', 1000, 33.31, 33310.00, 62190.00, 'QG.RJ Comércio e Serviços'],
+            [23, 'Aramado cometas de estrelas', 50, 5800.00, 290000.00, 350557.50, 'ISM3 Serviços e Soluções'],
+            [24, 'Guirlandas', 60, 1259.43, 75565.80, 75565.80, 'Magic Box Decorações Temáticas'],
+            [25, 'Laços de veludo vermelho 30cm', 30, 90.44, 2713.20, 2713.20, 'Magic Box Decorações Temáticas'],
+            [26, 'Laços de veludo vermelho 60cm', 30, 360.13, 10803.90, 10803.90, 'Magic Box Decorações Temáticas'],
+            [27, 'Cortina de pisca-pisca', 250, 95.40, 23850.00, 25997.50, 'GLC Atacado de Suprimentos'],
+            [28, 'Refletores Coloridos', 200, 200.20, 40040.00, 54666.00, 'QG.RJ Comércio e Serviços'],
+            [29, 'Quebra-Nozes', 20, 5678.53, 113570.60, 113570.60, 'Magic Box Decorações Temáticas'],
+            [30, 'Arcos personalizados', 30, 23975.89, 719276.70, 719276.70, 'Magic Box Decorações Temáticas'],
+            [31, 'Trenó Luminoso', 1, 6786.86, 6786.86, 6786.86, 'Magic Box Decorações Temáticas'],
+            [32, 'Mangueira de Led branca/morno', 4604, 7.80, 35911.20, 66988.20, 'Lemos Rodrigues Comércio e Serviços'],
+            [33, 'Tomadas Plug para Mangueira de Led', 100, 12.00, 1200.00, 1213.00, 'Elétrica Gomes de Friburgo'],
+            [34, 'Emendas para Mangueira de Led', 110, 4.24, 466.40, 466.40, 'Elétrica Gomes de Friburgo'],
+            [35, 'Grama Sintética Verde', 1410, 41.51, 58529.10, 141070.50, 'QG.RJ Comércio e Serviços'],
+            [36, 'Máquinas de Neve', 15, 2520.00, 37800.00, 45811.50, 'GLC Atacado de Suprimentos'],
+            [40, 'Flâmulas de Feliz Natal', 20, 698.66, 13973.20, 13973.20, 'Magic Box Decorações Temáticas'],
+            [42, 'Rolos de 100 m de corda de sisal', 22, 659.75, 14514.50, 15969.80, 'VI Mercadorias e Serviços'],
+            [43, 'Cordão led blindado fixo branco morno de 10 metros', 1025, 18.60, 19065.00, 94412.75, 'BA Luz Materiais Elétricos'],
+            [44, 'Cordão led blindado fixo vermelho de 10 metros', 745, 18.60, 13857.00, 68621.95, 'BA Luz Materiais Elétricos'],
+            [45, 'Cordão led blindado fixo verde de 10 metros', 35, 64.14, 2244.90, 3237.50, 'QG.RJ Comércio e Serviços'],
+            [46, 'Cordão led blindado fixo azul de 10 metros', 20, 60.00, 1200.00, 1596.20, 'Elétrica Gomes de Friburgo'],
+            [47, 'Mangueira de led vermelha (metro)', 11, 8.10, 89.10, 95.15, 'Elétrica Gomes de Friburgo'],
+        ],
+        // itens sem vencedor ("frustrados")
+        'frustrados' => ['Caixa de Correio', 'Torre', 'Anão Operário', 'Duende sentado', 'Duende com a mão estendida e carrinho', 'Casa Cogumelo', 'Galões de líquido fluido para máquinas de neve', 'Máquinas de Bolhas de Sabão', 'Galões de líquido para máquinas de bolhas de sabão', 'Balizadores'],
+        'evento' => [
+            ['deco', 'Compra de peças ornamentais natalinas (37 itens)', 'Pregão Eletrônico nº 213/2023', '9 empresas; R$ 1.226.328,69 com a Magic Box Decorações Temáticas Ltda', 1912705.98, 'Homologações · Diário Oficial de 10/11/2023 (ed. 1728), 23/11/2023 (ed. 1741) e 29/11/2023 (ed. 1747)', 'https://diario.novafriburgo.rj.gov.br/diario-oficial/view/13269'],
+            ['show', 'Companhia de dança para o espetáculo e companhia teatral para a apresentação "O Acender das Luzes"', 'Pregão Presencial nº 005/2023', 'Ativa Comércio e Estruturas Ltda', 1345000.00, 'Extrato do contrato · Diário Oficial de 31/10/2023, ed. 1716', 'https://diario.novafriburgo.rj.gov.br/diario-oficial/view/13257'],
+            ['carros', 'Confecção de 6 carros alegóricos para o desfile', 'Tomada de Preços nº 015/2023', 'G.R.E.S. Unidos da Saudade', 950000.00, 'Extrato do contrato · Diário Oficial de 31/10/2023, ed. 1716', 'https://diario.novafriburgo.rj.gov.br/diario-oficial/view/13257'],
+            ['ceno', 'Cenografia para decoração natalina em espaços públicos: confecção, montagem, manutenção e desmontagem', 'Pregão Presencial nº 006/2023', 'Ativa Comércio e Estruturas Ltda (R$ 800.000,00) e Brazaotur Ltda (R$ 100.000,00)', 900000.00, 'Homologação · Diário Oficial de 08/11/2023, ed. 1725', 'https://diario.novafriburgo.rj.gov.br/diario-oficial/view/13266'],
+            ['outros', 'Apresentações de grupos musicais (Bigode Serrano e Jah Deu Samba)', 'Inexigibilidade de licitação', '', 3500.00, 'Ratificações · Diário Oficial de 23/11/2023, ed. 1740', 'https://diario.novafriburgo.rj.gov.br/diario-oficial/view/13281'],
         ],
     ],
 ];
