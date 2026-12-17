@@ -8,6 +8,13 @@
 // Fontes conferidas em 17/12/2026.
 return [
     2026 => [
+        'destaques' => [
+            ['R$ 7,76 mi', 'O espetáculo custou 75% a mais que em 2025', 'O contrato do grupo Darte Entretenimento (Urbani & Cadorin Ltda) passou de R$ 4.430.000,00 em 2025 para R$ 7.760.964,00 em 2026. Sozinho, é 81% de tudo o que foi contratado para o evento neste ano.'],
+            ['3 atos', 'Contratação sem licitação aprovada em três partes', 'A inexigibilidade foi ratificada em três publicações, em 22, 23 e 24 de setembro de 2026 (R$ 2.373.910,51, R$ 3.188.634,84 e R$ 2.198.418,65). Depois, saiu um contrato único com a soma dos três valores.'],
+            ['2×', 'A mesma empresa cobrou o dobro para restaurar as peças', 'A FRT Soluções Elétricas, que também fez a decoração de 2025, cobrou R$ 381.645,05 para restaurar as peças de fibra (eram R$ 188.400,00) e R$ 631.561,95 para os itens luminosos (eram R$ 389.700,00).'],
+            ['R$ 15,8 mil', 'Montar o trenó luminoso custa mais que comprar um novo', 'O trenó luminoso foi comprado em 2023 por R$ 6.786,86. Em 2026, a restauração custa R$ 10.982,07 e, com a montagem, R$ 15.837,46 por unidade.'],
+            ['Sem lista', 'O contrato não diz onde cada peça vai ficar', 'Diferente de 2025, o edital não traz a lista de peças por praça. A distribuição fica a cargo da empresa contratada, o que impede conferir na rua se tudo foi instalado.'],
+        ],
         'edicao' => '6ª edição',
         'evento' => [
             ['show', 'Apresentações artísticas e intervenções cenográficas (grupo Darte Entretenimento), de 06/11/2026 a 03/01/2027', 'Inexigibilidade de licitação, ratificada em três atos (R$ 2.373.910,51, R$ 3.188.634,84 e R$ 2.198.418,65)', 'Urbani & Cadorin Ltda', 7760964.00, 'Extrato do contrato 161/2026 · Diário Oficial ed. 2715', 'https://diario.novafriburgo.rj.gov.br/documento/view/52618'],
@@ -21,6 +28,12 @@ return [
         'link_pregao' => 'https://www.pmnf.rj.gov.br/licitacao/view/1510/pregao-eletronico-n-985867-452026',
     ],
     2025 => [
+        'destaques' => [
+            ['R$ 4,43 mi', 'Espetáculo contratado sem licitação', 'O grupo Darte Entretenimento (Urbani & Cadorin Ltda) foi contratado por inexigibilidade de licitação, por R$ 4.430.000,00. É 76% de tudo o que foi contratado para o evento em 2025.'],
+            ['2,5×', 'O espetáculo custou duas vezes e meia o de 2024', 'Em 2024, a produção do espetáculo e do desfile saiu por R$ 1.800.000,00, com pregão. Em 2025, as apresentações artísticas custaram R$ 4.430.000,00, sem licitação.'],
+            ['R$ 1,40 mi', 'A decoração mais barata dos três contratos', 'O contrato da decoração com a FRT Soluções Elétricas ficou em R$ 1.399.750,00, menos que em 2024 (R$ 1.489.000,00) e que em 2026 (R$ 1.733.767,80).'],
+            ['22 locais', 'O único ano com a lista do que ia em cada praça', 'O edital trazia o "Projeto de instalação das peças", com as peças de cada local. Foi isso que permitiu ir às praças e conferir a decoração.'],
+        ],
         'edicao' => 'O Espetáculo do Noel',
         'evento' => [
             ['show', 'Apresentações artísticas e intervenções cênicas (grupo Darte Entretenimento), de 05/12/2025 a 11/01/2026', 'Inexigibilidade de licitação', 'Urbani & Cadorin Ltda', 4430000.00, 'Extrato do contrato 182/2025 · Diário Oficial ed. 2482', 'https://diario.novafriburgo.rj.gov.br/documento/view/26381'],
@@ -66,6 +79,12 @@ return [
         ],
     ],
     2024 => [
+        'destaques' => [
+            ['72%', 'Uma só empresa ficou com quase tudo', 'A AC Gestão, Planejamento e Serviços Ltda venceu o contrato da decoração (R$ 1.489.000,00) e o do espetáculo e desfile (R$ 1.800.000,00). Juntos, são R$ 3.289.000,00, 72% de tudo o que foi contratado para o evento.'],
+            ['1,9%', 'Espetáculo e carros saíram quase pelo preço máximo', 'O espetáculo foi contratado por R$ 1.800.000,00, só R$ 35.090,00 abaixo da estimativa. Os 7 carros alegóricos, por R$ 1.300.000,00, ficaram R$ 6.750,00 abaixo. Na decoração, o desconto foi de 32%.'],
+            ['R$ 325 mil', 'Por apresentação do desfile, só nos carros alegóricos', 'O contrato de R$ 1.300.000,00 previa a confecção e manutenção de 7 carros para 4 apresentações do desfile.'],
+            ['2025', 'Serviço do Natal de 2024 pago no ano seguinte, sem contrato', 'O staff de apoio do evento foi pago em maio de 2025, por termo de reconhecimento de dívida (R$ 7.930,00), o instrumento usado quando um serviço é prestado sem contrato.'],
+        ],
         'edicao' => 'O Reino de Noel',
         'evento' => [
             ['show', 'Produção e execução do espetáculo/desfile', 'Pregão Presencial nº 90.147/2024', 'AC Gestão, Planejamento e Serviços Ltda', 1800000.00, 'Extrato do contrato 196/2024 · Diário Oficial de 03/12/2024, ed. 2190', 'https://diario.novafriburgo.rj.gov.br/diario-oficial/view/13754'],
@@ -108,6 +127,12 @@ return [
         ],
     ],
     2023 => [
+        'destaques' => [
+            ['R$ 1,23 mi', '18 itens pelo preço exato da estimativa', 'A Magic Box Decorações Temáticas vendeu 18 itens, somando R$ 1.226.328,69. Em todos eles, o preço contratado foi igual ao da estimativa do edital, centavo por centavo.'],
+            ['38%', 'Quase 40% da compra foi em arcos', 'Os 30 arcos personalizados custaram R$ 719.276,70, R$ 23.975,89 cada. É 38% de tudo o que foi comprado. Os 30 arcos aparecem de novo nos contratos de restauração e montagem de 2025 e 2026.'],
+            ['R$ 2,15 mi', 'A mesma empresa ficou com o espetáculo e a cenografia', 'A Ativa Comércio e Estruturas Ltda venceu o contrato da companhia de dança e teatro (R$ 1.345.000,00) e três dos quatro lotes da cenografia (R$ 800.000,00).'],
+            ['10 itens', 'Parte da compra não aconteceu', 'Dez itens do edital não tiveram vencedor, entre eles uma torre estimada em R$ 118.890,60 e uma casa cogumelo estimada em R$ 80.000,00.'],
+        ],
         'edicao' => 'Fábrica de Sonhos',
         'pregao' => 'Pregão Eletrônico nº 213/2023', 'empresa' => '9 empresas', 'cnpj' => '',
         'total' => 1912705.98, 'estimativa' => 2605516.48, 'do' => 'Diário Oficial de 10/11/2023, edição 1728 (itens em recurso: edições 1741 e 1747)',

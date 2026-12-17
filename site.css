@@ -2082,3 +2082,15 @@ ul,ol{padding:0;list-style:none}
 .nt-pct em{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--orange)}
 .nt-pct u{position:absolute;left:40%;top:-3px;bottom:-3px;width:2px;background:var(--navy);opacity:.55}
 .nt-same-ni{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:8px;background:var(--mist);color:var(--muted)}.nt-same-ni .ic{width:20px;height:20px}
+
+/* Natal: o que mais chama atenção */
+.nt-hl-l{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.nt-hl-l li{position:relative;display:flex;flex-direction:column;gap:8px;padding:24px 24px 26px;border-radius:var(--r-l);background:var(--mist);border-top:4px solid var(--orange)}
+.nt-hl-l li:first-child{background:var(--navy);color:#fff}
+.nt-hl-l li:first-child h3{color:#fff}.nt-hl-l li:first-child p{color:var(--on-dark-muted)}
+.nt-hl-n{position:absolute;top:18px;right:20px;font-size:13px;font-weight:800;color:var(--muted);opacity:.7}
+.nt-hl-big{font-size:clamp(30px,3.6vw,40px);line-height:1;letter-spacing:-.03em;font-weight:800;color:var(--orange)}
+.nt-hl-l li:first-child .nt-hl-big{color:var(--orange-hi)}
+.nt-hl-l h3{font-size:18px;line-height:1.3;color:var(--navy)}
+.nt-hl-l p{font-size:14.5px;line-height:1.55;color:var(--muted)}
+.nt-hero-tot .nt-hero-ev+.nt-hero-ev{margin-top:0}

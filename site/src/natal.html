@@ -66,6 +66,7 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova 
       <span><?= $ntAno === 2023 ? 'Compra das peças em 2023' : 'Contrato da decoração em ' . $ntAno ?></span>
       <b><?= e($ntM($ntA['total'])) ?></b>
       <small><?= e($ntA['empresa']) ?> · <?= e($ntA['pregao']) ?></small>
+      <a class="nt-hero-ev" href="#destaques">O que mais chama atenção em <?= $ntAno ?>{{ib:arrow-down}}</a>
       <a class="nt-hero-ev" href="#evento">Todos os contratos do Encanto de Natal <?= $ntAno ?>: <b><?= e($ntM(array_sum($ntEv[$ntAno]))) ?></b>{{ib:arrow-down}}</a>
     </div>
   </div>
@@ -110,6 +111,25 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova 
   </div>
 </section>
 <?php endif; ?>
+
+<section class="sec im-sec nt-hl" id="destaques" aria-labelledby="nt-hl">
+  <div class="wrap">
+    <div class="im-hd">
+      <span class="im-eyb">{{ib:warning-circle}}Destaques de <?= $ntAno ?></span>
+      <h2 class="h2" id="nt-hl">O que mais chama atenção em <?= $ntAno ?></h2>
+    </div>
+    <ol class="nt-hl-l">
+<?php foreach ($ntA['destaques'] as $i => [$big, $tt, $tx]): ?>
+      <li>
+        <span class="nt-hl-n"><?= $i + 1 ?></span>
+        <b class="nt-hl-big"><?= e($big) ?></b>
+        <h3><?= e($tt) ?></h3>
+        <p><?= e($tx) ?></p>
+      </li>
+<?php endforeach; ?>
+    </ol>
+  </div>
+</section>
 
 <section class="sec sec--mist im-sec nt-ev" id="evento" aria-labelledby="nt-ev">
   <div class="wrap">
