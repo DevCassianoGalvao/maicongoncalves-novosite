@@ -31,6 +31,18 @@ ksort($ntG);
 $ntGMax = max(array_map('array_sum', $ntG));
 $ntDescA = 1 - $ntA['total'] / $ntA['estimativa'];
 $ntYs = [2023, 2024, 2025, 2026];
+// Varal de luzes de Natal com defeito: on = acesa, fl = piscando, off = queimada, br = quebrada (solta do fio)
+$ntGarland = function ($states, $swags = 3, $sag = 26, $cls = '') {
+    $n = strlen($states); $cols = ['r', 'g', 'y', 'v'];
+    $pts = []; for ($i = 0; $i <= 120; $i++) { $x = $i / 120; $pts[] = round($x * 1000, 1) . ',' . round(6 + $sag * sin(M_PI * fmod($x * $swags, 1)), 1); }
+    $o = '<div class="nt-gar ' . $cls . '" aria-hidden="true" style="--sag:' . $sag . 'px"><svg viewBox="0 0 1000 ' . ($sag + 12) . '" preserveAspectRatio="none"><polyline points="' . implode(' ', $pts) . '"/></svg>';
+    for ($i = 0; $i < $n; $i++) {
+        $x = ($i + .5) / $n; $y = 6 + $sag * sin(M_PI * fmod($x * $swags, 1));
+        $st = ['o' => 'b-on', 'f' => 'b-fl', 'x' => 'b-off', 'b' => 'b-br'][$states[$i]];
+        $o .= '<i class="nt-bulb ' . $st . ' c-' . $cols[$i % 4] . '" style="left:' . round($x * 100, 2) . '%;top:' . round($y, 1) . 'px;--d:' . (($i * 37) % 23) / 10 . 's"></i>';
+    }
+    return $o . '</div>';
+};
 // Evento inteiro: soma dos contratos por grupo
 $ntCat = ['deco' => 'Decoração (peças e montagem)', 'show' => 'Espetáculo e apresentações', 'carros' => 'Carros alegóricos', 'ceno' => 'Cenografia', 'outros' => 'Artistas, direitos autorais e apoio', 'infra' => 'Sem detalhamento publicado'];
 $ntEv = [];
@@ -52,6 +64,7 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova 
 <main class="im nt">
 <section class="ph-hero ph-hero--c im-hero nt-hero">
   <div class="hero-bg" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span></div>
+  <?= $ntGarland('oofoxoooboofooxoooofoob', 4, 30, 'nt-gar--top') ?>
   <div class="nt-snow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="wrap ph-hero-in">
     <span class="chip" data-h><i></i>Natal em Nova Friburgo · dados do Diário Oficial</span>
@@ -123,6 +136,7 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova 
 </nav>
 
 <section class="sec im-sec nt-hl" id="destaques" aria-labelledby="nt-hl">
+  <?= $ntGarland('ooxofobooxoofo', 3, 22) ?>
   <div class="wrap">
     <div class="im-hd">
       <span class="im-eyb">{{ib:warning-circle}}Destaques de <?= $ntAno ?></span>
@@ -142,6 +156,7 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova 
 </section>
 
 <section class="sec sec--mist im-sec nt-ev" id="evento" aria-labelledby="nt-ev">
+  <?= $ntGarland('ofooxooobofoo', 3, 22) ?>
   <div class="wrap">
     <div class="im-hd">
       <span class="im-eyb">{{ib:confetti}}O evento inteiro</span>
@@ -534,6 +549,7 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova 
 <?php endif; ?>
 
 <section class="sec im-sec nt-src" aria-labelledby="nt-src">
+  <?= $ntGarland('oxofooboofxo', 3, 22) ?>
   <div class="wrap">
     <div class="im-hd">
       <span class="im-eyb">{{ib:scales}}Fontes</span>
