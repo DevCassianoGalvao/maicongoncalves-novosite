@@ -30,12 +30,13 @@ $pages = [
     'privacidade'          => 'privacidade',
     'descadastrar'         => 'descadastrar',
     'avisos-de-editais'    => 'avisos-editais',
+    'natal'                => 'natal', // temporária: preços da decoração do Natal 2026
 ];
 $legacy = [ // endereços antigos ou alternativos -> endereço oficial
     'index.html' => '/', 'index.php' => '/', 'home' => '/',
     'minha-historia.html' => '/minha-historia/', 'fl360.html' => '/fl360/',
     'peneira' => '/descobrindo-talentos/', 'peneira.html' => '/descobrindo-talentos/',
-    'contato' => '/friburgo-no-mapa/', 'contato.html' => '/friburgo-no-mapa/', 'demandas' => '/friburgo-no-mapa/', 'radarfriburgo' => '/friburgo-no-mapa/', 'radar' => '/friburgo-no-mapa/', 'friburgonomapa' => '/friburgo-no-mapa/', 'impostometro' => '/impostometro-nova-friburgo/', 'foro' => '/simulador-remicao-foro/', 'remicao' => '/simulador-remicao-foro/', 'noticias.html' => '/noticias/', 'blog' => '/noticias/', 'feed' => '/noticias/',
+    'contato' => '/friburgo-no-mapa/', 'contato.html' => '/friburgo-no-mapa/', 'demandas' => '/friburgo-no-mapa/', 'radarfriburgo' => '/friburgo-no-mapa/', 'radar' => '/friburgo-no-mapa/', 'friburgonomapa' => '/friburgo-no-mapa/', 'natal-2026' => '/natal/', 'natal2026' => '/natal/', 'impostometro' => '/impostometro-nova-friburgo/', 'foro' => '/simulador-remicao-foro/', 'remicao' => '/simulador-remicao-foro/', 'noticias.html' => '/noticias/', 'blog' => '/noticias/', 'feed' => '/noticias/',
 ];
 
 if (isset($legacy[$slug])) redirect(url($legacy[$slug]) . $qs, 301);
@@ -55,6 +56,10 @@ if ($slug !== '' && substr($path, -1) !== '/' && strpos($slug, '.') === false) r
 $meta = [];
 if ($slug === 'avisos-de-editais') { require_once ROOT . '/app/fiscalize_avisos.php'; if (db_or_null()) fva_tables(); $meta = ['robots' => 'noindex, nofollow']; header('Cache-Control: no-store'); }
 if ($slug === 'descadastrar') { require_once ROOT . '/app/tickets.php'; db_migrate(); $meta = ['robots' => 'noindex, nofollow']; header('Cache-Control: no-store'); }
+if ($slug === 'natal') {
+    header('Cache-Control: public, max-age=600');
+    $meta = ['image' => abs_url('/img/og-natal.jpg') . '?v=1', 'image_w' => 1200, 'image_h' => 630, 'image_alt' => 'Natal 2026 em Nova Friburgo: quanto custou cada peça da decoração'];
+}
 if ($slug === 'friburgo-no-mapa') {
     require_once ROOT . '/app/tickets.php';
     $meta = [

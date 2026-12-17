@@ -1,0 +1,261 @@
+<?php
+// Natal 2026: preço de cada peça da decoração (Pregão Eletrônico nº 985867-45/2026). Página temporária.
+$ntP = require ROOT . '/app/natal_dados.php';
+$ntM = function ($v, $c = true) { return 'R$ ' . number_format((float) $v, $c ? 2 : 0, ',', '.'); };
+$ntTot = 0; $ntEst = 0; $ntUn = 0; $ntRest = 0; $ntMont = 0;
+foreach ($ntP as &$p) {
+    $p['unit'] = round($p['rest'] + $p['mont'], 2);
+    $p['tot'] = round($p['qtd'] * $p['rest'], 2) + round($p['qtd'] * $p['mont'], 2);
+    $p['etot'] = round($p['qtd'] * $p['erest'], 2) + round($p['qtd'] * $p['emont'], 2);
+    $p['eunit'] = round($p['erest'] + $p['emont'], 2);
+    $ntTot += $p['tot']; $ntEst += $p['etot']; $ntUn += $p['qtd'];
+    $ntRest += round($p['qtd'] * $p['rest'], 2); $ntMont += round($p['qtd'] * $p['mont'], 2);
+}
+unset($p);
+$ntTop = $ntP; usort($ntTop, function ($x, $y) { return $y['tot'] <=> $x['tot']; });
+$ntTop = array_slice($ntTop, 0, 10);
+$ntMax = $ntTop[0]['tot'];
+$ntDesc = 1 - $ntTot / $ntEst;
+$ntCode = function ($n) { return str_pad((string) $n, 2, '0', STR_PAD_LEFT); };
+$ntEx = null; foreach ($ntP as $p) if ($p['a'] === 29) $ntEx = $p;
+$ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou cada peça da decoração do Natal 2026 em Nova Friburgo, item por item, com dados do Diário Oficial: ' . abs_url('/natal/'));
+?>
+<main class="im nt">
+<section class="ph-hero ph-hero--c im-hero nt-hero">
+  <div class="hero-bg" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span></div>
+  <div class="nt-snow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="wrap ph-hero-in">
+    <span class="chip" data-h><i></i>Natal 2026 · dados do Diário Oficial</span>
+    <h1 class="h1" data-split>Quanto custou cada peça do <span class="scr">Natal{{scr}}</span></h1>
+    <p class="lead" data-h>A Prefeitura de Nova Friburgo contratou uma empresa para restaurar, montar e cuidar da decoração do Encanto de Natal 2026. Aqui está o preço de cada peça, exatamente como está no contrato, para você tirar suas próprias conclusões.</p>
+    <div class="nt-hero-tot" data-h>
+      <span>Valor contratado</span>
+      <b><?= e($ntM($ntTot)) ?></b>
+      <small>FRT Soluções Elétricas Ltda · Pregão Eletrônico nº 985867-45/2026</small>
+    </div>
+  </div>
+</section>
+
+<section class="sec mp-nums-sec" aria-labelledby="nt-n">
+  <div class="wrap">
+    <h2 class="sr" id="nt-n">O contrato em números</h2>
+    <ul class="mp-nums">
+      <li><span class="gu-ic">{{i:tree-evergreen}}</span><b><?= count($ntP) ?></b><span>tipos de peça na decoração</span></li>
+      <li><span class="gu-ic">{{i:package}}</span><b><?= e(number_format($ntUn, 0, ',', '.')) ?></b><span>unidades, sendo 1.000 tubos de luz "snowfall"</span></li>
+      <li><span class="gu-ic">{{i:list-numbers}}</span><b>144</b><span>itens no contrato (2 por peça)</span></li>
+      <li><span class="gu-ic">{{i:calculator}}</span><b><?= e(number_format($ntDesc * 100, 1, ',', '.')) ?>%</b><span>abaixo da estimativa do edital (<?= e($ntM($ntEst)) ?>)</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec sec--mist im-sec nt-why" aria-labelledby="nt-why">
+  <div class="wrap">
+    <div class="im-hd">
+      <span class="im-eyb">{{ib:eye-slash}}Por que não deu para conferir</span>
+      <h2 class="h2" id="nt-why">Este ano, o contrato não diz onde cada peça vai ficar</h2>
+      <p class="lead">No ano passado, foi possível ir praça por praça e contar a decoração. Em 2026, não.</p>
+    </div>
+    <div class="nt-cmp">
+      <article class="nt-cmp-c">
+        <span class="nt-cmp-y">2025</span>
+        <h3>O edital dizia quantas peças iam para cada lugar</h3>
+        <p>O edital de 2025 trazia um anexo chamado <b>"Projeto de instalação das peças"</b>, com a lista de cada praça. Por exemplo, na praça de Olaria: 1 urso, 2 quebra-nozes, 1 ajudante do Noel, 3 cogumelos, entre outras peças.</p>
+        <p>Com essa lista, o gabinete foi aos locais e contou: <b>dos 687 itens previstos, 465 estavam instalados</b>.</p>
+      </article>
+      <article class="nt-cmp-c nt-cmp-c--now">
+        <span class="nt-cmp-y">2026</span>
+        <h3>Só a lista de localidades, sem as quantidades</h3>
+        <p>O edital deste ano cita apenas as localidades: Lumiar, São Pedro da Serra, Amparo, Conselheiro Paulino, Riograndina, Centro, Campo do Coelho, Olaria e Cônego. Ele não diz quais peças nem quantas vão para cada uma.</p>
+        <blockquote>"A definição específica da distribuição das peças ornamentais em cada praça (...) será realizada posteriormente pela empresa contratada."<cite>Estudo Técnico Preliminar do edital</cite></blockquote>
+      </article>
+    </div>
+    <p class="nt-why-foot">{{ib:info}}Sem saber o que deveria estar em cada lugar, não há como fazer a contagem que fizemos no ano passado. Por isso, publicamos o preço de cada peça: o contrato prevê pagamento por unidade, e cada morador pode olhar a praça do seu bairro.</p>
+  </div>
+</section>
+
+<section class="sec im-sec" aria-labelledby="nt-top">
+  <div class="wrap">
+    <div class="im-hd">
+      <span class="im-eyb">{{ib:currency-circle-dollar}}Onde está o dinheiro</span>
+      <h2 class="h2" id="nt-top">As 10 peças que mais pesam no contrato</h2>
+      <p class="lead">Juntas, somam <?= e($ntM(array_sum(array_column($ntTop, 'tot')), false)) ?>, <?= e(number_format(array_sum(array_column($ntTop, 'tot')) / $ntTot * 100, 0, ',', '.')) ?>% do valor total.</p>
+    </div>
+    <ol class="nt-rank">
+<?php foreach ($ntTop as $i => $p): ?>
+      <li>
+        <span class="nt-rank-n"><?= $i + 1 ?></span>
+        <?php if ($p['foto']): ?><img src="/img/natal/<?= e($p['foto']) ?>" alt="" loading="lazy" width="56" height="56"><?php else: ?><span class="nt-noimg">{{i:gift}}</span><?php endif; ?>
+        <div class="nt-rank-b">
+          <p><b><?= e($p['nome']) ?></b><span><?= e(number_format($p['qtd'], 0, ',', '.')) ?> × <?= e($ntM($p['unit'])) ?></span></p>
+          <div class="nt-rank-bar"><i style="width:<?= round($p['tot'] / $ntMax * 100, 1) ?>%"></i></div>
+        </div>
+        <strong><?= e($ntM($p['tot'])) ?><small><?= e(number_format($p['tot'] / $ntTot * 100, 1, ',', '.')) ?>% do total</small></strong>
+      </li>
+<?php endforeach; ?>
+    </ol>
+  </div>
+</section>
+
+<section class="sec sec--mist im-sec" id="pecas" aria-labelledby="nt-all">
+  <div class="wrap">
+    <div class="im-hd">
+      <span class="im-eyb">{{ib:gift}}Todas as peças</span>
+      <h2 class="h2" id="nt-all">O preço de cada uma das <?= count($ntP) ?> peças</h2>
+      <p class="lead">Fotos e descrições do próprio edital. O valor por unidade soma a restauração e a montagem da peça.</p>
+    </div>
+    <div class="nt-tools">
+      <label class="nt-search">{{ib:magnifying-glass}}<input type="search" id="nt-q" placeholder="Buscar peça (ex.: rena, anjo, árvore)" autocomplete="off"></label>
+      <div class="nt-fil" role="group" aria-label="Tipo de peça">
+        <button type="button" class="ob-f is-on" data-t="">Todas</button>
+        <button type="button" class="ob-f" data-t="fibra">Fibra de vidro</button>
+        <button type="button" class="ob-f" data-t="luz">Metálicas e luminosas</button>
+      </div>
+      <label class="nt-sort"><span>Ordenar</span>
+        <select id="nt-o">
+          <option value="tot">Maior valor total</option>
+          <option value="unit">Maior preço por unidade</option>
+          <option value="qtd">Maior quantidade</option>
+          <option value="a">Ordem do contrato</option>
+        </select>
+      </label>
+    </div>
+    <p class="nt-count" id="nt-c" aria-live="polite"></p>
+    <ul class="nt-grid" id="nt-grid">
+<?php foreach ($ntP as $p): $rp = $p['unit'] > 0 ? round($p['rest'] / $p['unit'] * 100, 1) : 50; ?>
+      <li class="nt-card" data-t="<?= e($p['tipo']) ?>" data-tot="<?= $p['tot'] ?>" data-unit="<?= $p['unit'] ?>" data-qtd="<?= $p['qtd'] ?>" data-a="<?= $p['a'] ?>" data-n="<?= e(mb_strtolower($p['nome'] . ' ' . $p['desc'])) ?>">
+        <div class="nt-ph"><?php if ($p['foto']): ?><img src="/img/natal/<?= e($p['foto']) ?>" alt="<?= e($p['nome']) ?>, foto do edital" loading="lazy"><?php else: ?><span class="nt-noimg">{{i:gift}}<small>O edital não traz foto desta peça</small></span><?php endif; ?>
+          <span class="nt-qtd"><?= e(number_format($p['qtd'], 0, ',', '.')) ?> <?= $p['qtd'] === 1 ? 'unidade' : 'unidades' ?></span></div>
+        <div class="nt-bd">
+          <h3><?= e($p['nome']) ?></h3>
+          <p class="nt-unit"><b><?= e($ntM($p['unit'])) ?></b><span>por unidade</span></p>
+          <div class="nt-split" aria-hidden="true"><i style="width:<?= $rp ?>%"></i></div>
+          <dl class="nt-dl">
+            <div><dt><span class="nt-dot nt-dot--r"></span>Restauração</dt><dd><?= e($ntM($p['rest'])) ?></dd></div>
+            <div><dt><span class="nt-dot nt-dot--m"></span>Montagem e manutenção</dt><dd><?= e($ntM($p['mont'])) ?></dd></div>
+            <div class="nt-dl-tot"><dt>Total<small><?= e(number_format($p['qtd'], 0, ',', '.')) ?> × <?= e($ntM($p['unit'])) ?></small></dt><dd><?= e($ntM($p['tot'])) ?></dd></div>
+          </dl>
+          <details class="nt-more"><summary>Ver detalhes da peça</summary>
+            <?php if ($p['desc']): ?><p><?= e($p['desc']) ?></p><?php endif; ?>
+            <?php if ($p['tam']): ?><p><b>Tamanho:</b> <?= e($p['tam']) ?></p><?php endif; ?>
+            <p><b>Estimativa do edital:</b> <?= e($ntM($p['eunit'])) ?> por unidade (<?= e($ntM($p['etot'])) ?> no total)</p>
+            <p><b>No contrato:</b> itens <?= $ntCode($p['a']) ?> (restauração) e <?= $ntCode($p['b']) ?> (montagem e manutenção)</p>
+          </details>
+        </div>
+      </li>
+<?php endforeach; ?>
+    </ul>
+    <p class="nt-empty" id="nt-e" hidden>Nenhuma peça encontrada com essa busca.</p>
+  </div>
+</section>
+
+<section class="sec im-sec nt-how" id="como-ler" aria-labelledby="nt-how">
+  <div class="wrap">
+    <div class="im-hd">
+      <span class="im-eyb">{{ib:lightbulb}}Como ler estes dados</span>
+      <h2 class="h2" id="nt-how">Entenda os números antes de tirar conclusões</h2>
+    </div>
+<?php if ($ntEx): ?>
+    <div class="nt-ex">
+      <div class="nt-ex-card">
+        <img src="/img/natal/<?= e($ntEx['foto']) ?>" alt="" width="120" height="120">
+        <div>
+          <span class="nt-ex-k">Exemplo</span>
+          <h3><?= e($ntEx['nome']) ?></h3>
+          <ol class="nt-ex-steps">
+            <li><span>Item <?= $ntCode($ntEx['a']) ?> · restauração</span><b><?= e($ntM($ntEx['rest'])) ?></b></li>
+            <li><span>Item <?= $ntCode($ntEx['b']) ?> · montagem e manutenção</span><b>+ <?= e($ntM($ntEx['mont'])) ?></b></li>
+            <li class="is-sum"><span>Custo de cada soldado</span><b>= <?= e($ntM($ntEx['unit'])) ?></b></li>
+            <li><span>Quantidade no contrato</span><b>× <?= (int) $ntEx['qtd'] ?></b></li>
+            <li class="is-tot"><span>Total para os <?= (int) $ntEx['qtd'] ?> soldados</span><b>= <?= e($ntM($ntEx['tot'])) ?></b></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+<?php endif; ?>
+    <ol class="nt-how-l">
+      <li><span>1</span><div><h3>Cada peça aparece duas vezes no contrato</h3><p>Um item paga a <b>restauração</b> (reforma, limpeza e pintura). O outro paga o <b>transporte, a montagem, a manutenção durante o evento, a desmontagem</b> e a volta da peça ao galpão. Somando os dois, você tem o custo de cada unidade.</p></div></li>
+      <li><span>2</span><div><h3>As peças já são da Prefeitura</h3><p>O edital descreve as peças como parte do acervo da Secretaria de Turismo. Os 144 itens são de serviço: o contrato não compra peças, paga para restaurar, instalar, manter e guardar as que já existem.</p></div></li>
+      <li><span>3</span><div><h3>"Estimativa do edital" é o preço de referência</h3><p>Antes do pregão, a Prefeitura calculou quanto esperava pagar: <?= e($ntM($ntEst)) ?>. A empresa venceu com <?= e($ntM($ntTot)) ?>, cerca de <?= e(number_format($ntDesc * 100, 1, ',', '.')) ?>% a menos. O desconto foi parecido em quase todos os itens.</p></div></li>
+      <li><span>4</span><div><h3>Valor contratado não é o mesmo que valor pago</h3><p>Os números desta página são os preços que a Prefeitura se comprometeu a pagar. Até 17/12/2026, a página do pregão não tinha publicado o contrato, as medições nem os pagamentos. O valor pago depende do que for executado e medido.</p></div></li>
+      <li><span>5</span><div><h3>Sem o local de cada peça, não dá para conferir na rua</h3><p>O contrato diz quantas unidades de cada peça devem ser montadas, mas não em qual praça. Se você conhece a decoração do seu bairro, compare com as quantidades daqui.</p></div></li>
+      <li><span>6</span><div><h3>Fotos e descrições vêm do edital</h3><p>As imagens e os tamanhos são os do Apêndice A do edital, que descreve o acervo. Algumas peças não têm foto no documento. A foto é ilustrativa e pode não mostrar a peça exatamente como foi montada.</p></div></li>
+    </ol>
+    <div class="nt-split-leg">
+      <p><span class="nt-dot nt-dot--r"></span>Restauração: <b><?= e($ntM($ntRest)) ?></b> no total</p>
+      <p><span class="nt-dot nt-dot--m"></span>Montagem e manutenção: <b><?= e($ntM($ntMont)) ?></b> no total</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec--mist im-sec" aria-labelledby="nt-tab">
+  <div class="wrap">
+    <div class="im-hd">
+      <span class="im-eyb">{{ib:file-text}}Os 144 itens</span>
+      <h2 class="h2" id="nt-tab">O contrato item por item, como no Diário Oficial</h2>
+      <p class="lead">Para quem quer conferir linha a linha com o documento oficial.</p>
+    </div>
+    <details class="nt-table-w">
+      <summary>{{ib:list-numbers}}Abrir a tabela com os 144 itens</summary>
+      <div class="nt-table-sc">
+        <table class="nt-table">
+          <thead><tr><th>Item</th><th>Peça</th><th>Serviço</th><th class="r">Qtd.</th><th class="r">Preço unitário</th><th class="r">Total</th><th class="r">Estimativa unit.</th></tr></thead>
+          <tbody>
+<?php foreach ($ntP as $p): foreach ([[$p['a'], 'Restauração', $p['rest'], $p['erest']], [$p['b'], 'Montagem e manutenção', $p['mont'], $p['emont']]] as [$it, $sv, $pu, $eu]): ?>
+            <tr><td><?= $ntCode($it) ?></td><td><?= e($p['nome']) ?></td><td><?= e($sv) ?></td><td class="r"><?= e(number_format($p['qtd'], 0, ',', '.')) ?></td><td class="r"><?= e($ntM($pu)) ?></td><td class="r"><?= e($ntM(round($p['qtd'] * $pu, 2))) ?></td><td class="r"><?= e($ntM($eu)) ?></td></tr>
+<?php endforeach; endforeach; ?>
+          </tbody>
+          <tfoot><tr><td colspan="5">Total contratado</td><td class="r"><?= e($ntM($ntTot)) ?></td><td class="r"></td></tr></tfoot>
+        </table>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="sec im-sec nt-src" aria-labelledby="nt-src">
+  <div class="wrap">
+    <div class="im-hd">
+      <span class="im-eyb">{{ib:scales}}Fontes</span>
+      <h2 class="h2" id="nt-src">De onde vêm os números</h2>
+      <p class="lead">Todos os valores foram conferidos item por item com os documentos oficiais da Prefeitura, publicados no site oficial.</p>
+    </div>
+    <ul class="nt-src-l">
+      <li><a href="https://www.pmnf.rj.gov.br/uploads/licitacao/21880/efMbW5WIoCuj-Nz50YNJfIEYnbX3BIIq.pdf" target="_blank" rel="noopener"><b>Termo de Adjudicação e Homologação</b><span>Diário Oficial de 14/09/2026, edição 2692. Preço de cada um dos 144 itens e total de R$ 1.733.767,80 para a FRT Soluções Elétricas Ltda.</span>{{ib:arrow-square-out}}</a></li>
+      <li><a href="https://www.pmnf.rj.gov.br/licitacao/view/1510/pregao-eletronico-n-985867-452026" target="_blank" rel="noopener"><b>Página do Pregão Eletrônico nº 985867-45/2026</b><span>Edital e anexos: Planilha Orçamentária (estimativas), Apêndice A (descrição e fotos das peças) e Estudo Técnico Preliminar (localidades).</span>{{ib:arrow-square-out}}</a></li>
+      <li><a href="https://www.pmnf.rj.gov.br/licitacao/view/369/pregao-eletronico-n-901182025" target="_blank" rel="noopener"><b>Pregão Eletrônico nº 90.118/2025 (Natal 2025)</b><span>Edital do ano passado, com o anexo "Projeto de instalação das peças" separado por localidade.</span>{{ib:arrow-square-out}}</a></li>
+    </ul>
+    <div class="nt-share">
+      <p>Ajude mais gente a ver para onde vai o dinheiro do Natal.</p>
+      <a class="btn btn--orange" href="<?= e($ntShare) ?>" target="_blank" rel="noopener">Compartilhar no WhatsApp<span class="btn-i">{{ib:whatsapp-logo}}{{ib:whatsapp-logo}}</span></a>
+    </div>
+    <p class="nt-upd">Dados conferidos em 17/12/2026.</p>
+  </div>
+</section>
+</main>
+<script>
+(function () {
+  var g = document.getElementById('nt-grid'); if (!g) return;
+  var cards = [].slice.call(g.children), q = document.getElementById('nt-q'), o = document.getElementById('nt-o'),
+      c = document.getElementById('nt-c'), em = document.getElementById('nt-e'), t = '';
+  var fold = function (s) { return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+  var fmt = function (v) { return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var run = function () {
+    var k = o.value, s = fold(q.value.trim()), n = 0, sum = 0;
+    cards.sort(function (a, b) { return k === 'a' ? (+a.dataset.a - +b.dataset.a) : (+b.dataset[k] - +a.dataset[k]); });
+    cards.forEach(function (el) {
+      var ok = (!t || el.dataset.t === t) && (!s || fold(el.dataset.n).indexOf(s) > -1);
+      el.hidden = !ok; if (ok) { n++; sum += +el.dataset.tot; }
+      g.appendChild(el);
+    });
+    c.textContent = n + (n === 1 ? ' peça' : ' peças') + ' · ' + fmt(sum) + ' no total';
+    em.hidden = n > 0;
+  };
+  document.querySelectorAll('.nt-fil .ob-f').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.nt-fil .ob-f').forEach(function (x) { x.classList.toggle('is-on', x === b); });
+      t = b.dataset.t; run();
+    });
+  });
+  q.addEventListener('input', run); o.addEventListener('change', run);
+  run();
+})();
+</script>
