@@ -11,7 +11,7 @@ $meta = ($meta ?? []) + ['title' => 'Natal em Nova Friburgo: quanto custou cada 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="<?= B ?>/site.css?v=ee810d81">
+<link rel="stylesheet" href="<?= B ?>/site.css?v=f6c53ba4">
 <script>(function(){var d=document.documentElement,skip=false;d.classList.add('js');try{skip=sessionStorage.getItem('mgNav')==='1';sessionStorage.removeItem('mgNav')}catch(e){}
 if(!skip&&false&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('has-intro');setTimeout(function(){d.classList.remove('has-intro')},6000)}})();</script>
 </head>
@@ -125,17 +125,20 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova 
     <span class="chip" data-h><i></i>Natal em Nova Friburgo · dados do Diário Oficial</span>
     <h1 class="h1" data-split><?php if ($ntAno === 2026): ?>Quanto custou cada peça do <span class="scr">Natal<svg viewBox="0 0 300 26" preserveAspectRatio="none" aria-hidden="true"><path d="M4 15C62 4 124 6 182 10s86 0 114 3"/><path d="M34 22c58-6 132-6 214-2"/></svg><svg class="spark" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 30L4 12"/><path d="M20 28l8-22"/><path d="M30 34l8-6"/></svg></span><?php elseif ($ntAno === 2023): ?>As peças do <span class="scr">Natal<svg viewBox="0 0 300 26" preserveAspectRatio="none" aria-hidden="true"><path d="M4 15C62 4 124 6 182 10s86 0 114 3"/><path d="M34 22c58-6 132-6 214-2"/></svg><svg class="spark" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 30L4 12"/><path d="M20 28l8-22"/><path d="M30 34l8-6"/></svg></span> compradas em 2023<?php else: ?>Quanto custou a decoração do <span class="scr">Natal<svg viewBox="0 0 300 26" preserveAspectRatio="none" aria-hidden="true"><path d="M4 15C62 4 124 6 182 10s86 0 114 3"/><path d="M34 22c58-6 132-6 214-2"/></svg><svg class="spark" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 30L4 12"/><path d="M20 28l8-22"/><path d="M30 34l8-6"/></svg></span> <?= $ntAno ?><?php endif; ?></h1>
     <p class="lead" data-h>Em 2023, a Prefeitura comprou as peças da decoração do Encanto de Natal. Desde então, contrata todo ano uma empresa para restaurar, montar e cuidar delas, além do espetáculo e das apresentações. Escolha o ano e veja os valores como estão nos documentos oficiais.</p>
-    <nav class="nt-years" aria-label="Escolha o ano" data-h>
+    <div class="nt-ysel" data-h>
+      <span class="nt-ysel-l"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,28H188V24a12,12,0,0,0-24,0v4H92V24a12,12,0,0,0-24,0v4H48A20,20,0,0,0,28,48V208a20,20,0,0,0,20,20H208a20,20,0,0,0,20-20V48A20,20,0,0,0,208,28ZM68,52a12,12,0,0,0,24,0h72a12,12,0,0,0,24,0h16V76H52V52ZM52,204V100H204V204Z"/></svg>Escolha o ano</span>
+      <nav class="nt-years" aria-label="Escolha o ano">
 <?php foreach ($ntYs as $y): ?>
-      <a href="<?= B ?>/natal/<?= $y !== 2026 ? '?ano=' . $y : '' ?>#ano"<?= $y === $ntAno ? ' class="is-on" aria-current="page"' : '' ?>><?= $y ?></a>
+        <a href="<?= B ?>/natal/<?= $y !== 2026 ? '?ano=' . $y : '' ?>#ano"<?= $y === $ntAno ? ' class="is-on" aria-current="page"' : '' ?>><?= $y ?></a>
 <?php endforeach; ?>
-    </nav>
+      </nav>
+    </div>
     <div class="nt-hero-tot" id="ano" data-h>
       <span><?= $ntAno === 2023 ? 'Compra das peças em 2023' : 'Contrato da decoração em ' . $ntAno ?></span>
       <b><?= e($ntM($ntA['total'])) ?></b>
       <small><?= e($ntA['empresa']) ?> · <?= e($ntA['pregao']) ?></small>
-      <a class="nt-hero-ev" href="#destaques">O que mais chama atenção em <?= $ntAno ?><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208.49,152.49l-72,72a12,12,0,0,1-17,0l-72-72a12,12,0,0,1,17-17L116,187V40a12,12,0,0,1,24,0V187l51.51-51.52a12,12,0,0,1,17,17Z"/></svg></a>
-      <a class="nt-hero-ev" href="#evento">Todos os contratos do Encanto de Natal <?= $ntAno ?>: <b><?= e($ntM(array_sum($ntEv[$ntAno]))) ?></b><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208.49,152.49l-72,72a12,12,0,0,1-17,0l-72-72a12,12,0,0,1,17-17L116,187V40a12,12,0,0,1,24,0V187l51.51-51.52a12,12,0,0,1,17,17Z"/></svg></a>
+      <a class="nt-hero-ev" href="#evento"><span>Evento inteiro em <?= $ntAno ?> (todos os contratos)</span><b><?= e($ntM(array_sum($ntEv[$ntAno]))) ?></b></a>
+      <a class="nt-hero-hl" href="#destaques">O que mais chama atenção em <?= $ntAno ?><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208.49,152.49l-72,72a12,12,0,0,1-17,0l-72-72a12,12,0,0,1,17-17L116,187V40a12,12,0,0,1,24,0V187l51.51-51.52a12,12,0,0,1,17,17Z"/></svg></a>
     </div>
   </div>
 </section>
@@ -179,6 +182,13 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova 
   </div>
 </section>
 <?php endif; ?>
+
+<nav class="nt-ybar" id="nt-ybar" aria-label="Trocar o ano" hidden>
+  <span>Ano</span>
+<?php foreach ($ntYs as $y): ?>
+  <a href="<?= B ?>/natal/<?= $y !== 2026 ? '?ano=' . $y : '' ?>#ano"<?= $y === $ntAno ? ' class="is-on" aria-current="page"' : '' ?>><?= $y ?></a>
+<?php endforeach; ?>
+</nav>
 
 <section class="sec im-sec nt-hl" id="destaques" aria-labelledby="nt-hl">
   <div class="wrap">
@@ -613,6 +623,11 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova 
 </main>
 <script>
 (function () {
+  var yb = document.getElementById('nt-ybar'), hs = document.querySelector('.nt-ysel');
+  if (yb && hs && 'IntersectionObserver' in window) {
+    yb.hidden = false;
+    new IntersectionObserver(function (en) { yb.classList.toggle('is-on', !en[0].isIntersecting && en[0].boundingClientRect.top < 0); }).observe(hs);
+  }
   var lq = document.getElementById('nt-lq');
   if (lq) {
     var fl = function (s) { return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };

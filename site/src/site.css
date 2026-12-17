@@ -1909,10 +1909,10 @@ ul,ol{padding:0;list-style:none}
 .nt-snow i:nth-child(11){left:92%;animation-delay:-6s;width:3px;height:3px}.nt-snow i:nth-child(12){left:97%;animation-delay:-12s}
 @keyframes nt-fall{to{transform:translate3d(30px,110vh,0)}}
 @media (prefers-reduced-motion:reduce){.nt-snow{display:none}}
-.nt-hero-tot{display:grid;justify-items:center;gap:4px;margin-top:10px;padding:18px 28px;border-radius:var(--r-l);background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.nt-hero-tot{display:grid;justify-items:center;gap:4px;margin-top:10px;padding:20px 28px;border-radius:var(--r-l);background:rgba(3,20,54,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);max-width:100%}
 .nt-hero-tot span{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--orange-hi)}
 .nt-hero-tot b{font-size:clamp(34px,5vw,56px);line-height:1;letter-spacing:-.03em;font-weight:800}
-.nt-hero-tot small{font-size:13.5px;color:var(--on-dark-muted)}
+.nt-hero-tot small{font-size:13.5px;color:#D4DEF2}
 
 .nt-cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .nt-cmp-c{position:relative;display:grid;gap:12px;align-content:start;padding:clamp(22px,3vw,32px);border-radius:var(--r-l);background:#fff;box-shadow:0 0 0 1px var(--mist-2)}
@@ -2013,10 +2013,10 @@ ul,ol{padding:0;list-style:none}
 .nt-share p{font-size:18px;font-weight:700;max-width:30ch}
 .nt-upd{margin-top:14px;font-size:13px;color:var(--muted)}
 /* Natal: anos */
-.nt-years{display:inline-flex;gap:6px;padding:6px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
-.nt-years a{min-width:76px;padding:9px 18px;border-radius:999px;font-weight:800;font-size:16px;color:#DCE6F8;text-align:center;transition:background .2s}
-.nt-years a:hover{background:rgba(255,255,255,.1)}
-.nt-years a.is-on{background:var(--orange);color:#fff}
+.nt-years{display:inline-flex;gap:4px;padding:5px;border-radius:999px;background:#fff;box-shadow:0 10px 30px rgba(2,11,31,.35)}
+.nt-years a{min-width:78px;padding:11px 18px;border-radius:999px;font-weight:800;font-size:17px;color:var(--navy);text-align:center;text-decoration:none;transition:background .2s,color .2s}
+.nt-years a:hover{background:var(--mist)}
+.nt-years a.is-on{background:var(--orange);color:#fff;box-shadow:0 4px 12px rgba(254,101,0,.45)}
 .nt-yrs{display:grid;gap:12px}
 .nt-yrs li{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 18px;border-radius:var(--r-m);background:var(--mist)}
 .nt-yrs li.is-on{background:#FFF3EA;box-shadow:inset 0 0 0 2px #FFD3B0}
@@ -2044,10 +2044,6 @@ ul,ol{padding:0;list-style:none}
 .nt-loc li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:6px;font-size:14px;line-height:1.4}
 .nt-loc li b{text-align:right;color:var(--navy)}.nt-loc li span{color:var(--muted)}
 /* Natal: evento inteiro, compra de 2023 e comparação compra x 2026 */
-.nt-hero-ev{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:7px 14px;border-radius:999px;background:rgba(254,101,0,.16);box-shadow:inset 0 0 0 1px rgba(255,138,61,.45);color:#fff;font-size:14px;font-weight:600;text-decoration:none;transition:background .2s}
-.nt-hero-ev b{font-size:15px;font-weight:800;letter-spacing:0;line-height:1.2}
-.nt-hero-ev .ic{width:16px;height:16px;color:var(--orange-hi)}
-.nt-hero-ev:hover{background:rgba(254,101,0,.3)}
 .ev-deco{background:var(--orange)}.ev-show{background:var(--blue)}.ev-carros{background:var(--sky)}.ev-ceno{background:#F7B37A}.ev-outros{background:#9AA6BF}
 .sec--mist .nt-yrs li{background:#fff}
 .sec--mist .nt-yrs li.is-on{background:#FFF3EA}
@@ -2093,4 +2089,31 @@ ul,ol{padding:0;list-style:none}
 .nt-hl-l li:first-child .nt-hl-big{color:var(--orange-hi)}
 .nt-hl-l h3{font-size:18px;line-height:1.3;color:var(--navy)}
 .nt-hl-l p{font-size:14.5px;line-height:1.55;color:var(--muted)}
-.nt-hero-tot .nt-hero-ev+.nt-hero-ev{margin-top:0}
+
+/* Natal: seletor de ano e topo (contraste) */
+.nt-ysel{display:grid;justify-items:center;gap:10px;margin-top:6px}
+.nt-ysel-l{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff}
+.nt-ysel-l .ic{width:16px;height:16px;color:var(--orange-hi)}
+.nt-hero-ev{display:grid;justify-items:center;gap:2px;width:100%;margin-top:12px;padding-top:14px;border-top:1px solid rgba(255,255,255,.16);color:#fff;text-decoration:none}
+.nt-hero-tot .nt-hero-ev span{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#D4DEF2}
+.nt-hero-tot .nt-hero-ev b{font-size:clamp(24px,3vw,30px);color:#fff}
+.nt-hero-ev:hover b{color:var(--orange-hi)}
+.nt-hero-hl{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:12px 20px;border-radius:999px;background:var(--orange);color:#fff;font-size:15px;font-weight:800;text-decoration:none;box-shadow:0 6px 18px rgba(254,101,0,.35);transition:background .2s}
+.nt-hero-hl .ic{width:18px;height:18px}
+.nt-hero-hl:hover{background:#E85B00}
+.nt-ybar{position:fixed;left:50%;bottom:18px;z-index:60;display:flex;align-items:center;gap:4px;padding:5px 5px 5px 14px;border-radius:999px;background:var(--navy);box-shadow:0 10px 30px rgba(2,11,31,.35);transform:translate(-50%,140%);opacity:0;transition:transform .3s,opacity .3s}
+.nt-ybar.is-on{transform:translate(-50%,0);opacity:1}
+.nt-ybar span{margin-right:6px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#B9C6E2}
+.nt-ybar a{padding:9px 14px;border-radius:999px;font-size:15px;font-weight:800;color:#fff;text-decoration:none}
+.nt-ybar a:hover{background:rgba(255,255,255,.12)}
+.nt-ybar a.is-on{background:var(--orange)}
+@media (max-width:560px){
+  .nt-years a{min-width:0;padding:11px 15px;font-size:16px}
+  .nt-hero-tot{padding:18px 16px}
+  .nt-ybar{left:12px;transform:translateY(140%);padding-left:12px}
+  .nt-ybar.is-on{transform:none}
+  .nt-ybar span{display:none}
+  .nt-ybar a{padding:9px 11px;font-size:14px}
+}
+.nt-hero .lead{color:#E3EAF7}
+.nt-ybar a:focus:not(:focus-visible){background:none}.nt-ybar a.is-on:focus{background:var(--orange)}
