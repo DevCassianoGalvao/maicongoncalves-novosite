@@ -57,7 +57,7 @@ $meta = [];
 if ($slug === 'avisos-de-editais') { require_once ROOT . '/app/fiscalize_avisos.php'; if (db_or_null()) fva_tables(); $meta = ['robots' => 'noindex, nofollow']; header('Cache-Control: no-store'); }
 if ($slug === 'descadastrar') { require_once ROOT . '/app/tickets.php'; db_migrate(); $meta = ['robots' => 'noindex, nofollow']; header('Cache-Control: no-store'); }
 if ($slug === 'natal') {
-    header('Cache-Control: public, max-age=600');
+    header('Cache-Control: public, max-age=60');
     $meta = ['image' => abs_url('/img/og-natal.jpg') . '?v=1', 'image_w' => 1200, 'image_h' => 630, 'image_alt' => 'Natal 2026 em Nova Friburgo: quanto custou cada peça da decoração'];
 }
 if ($slug === 'friburgo-no-mapa') {
