@@ -11,7 +11,7 @@ $meta = ($meta ?? []) + ['title' => 'Natal em Nova Friburgo: quanto custou cada 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="<?= B ?>/site.css?v=5f8fd4c8">
+<link rel="stylesheet" href="<?= B ?>/site.css?v=48e1554d">
 <script>(function(){var d=document.documentElement,skip=false;d.classList.add('js');try{skip=sessionStorage.getItem('mgNav')==='1';sessionStorage.removeItem('mgNav')}catch(e){}
 if(!skip&&false&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('has-intro');setTimeout(function(){d.classList.remove('has-intro')},6000)}})();</script>
 </head>
@@ -204,7 +204,6 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova 
 </nav>
 
 <section class="sec im-sec nt-hl" id="destaques" aria-labelledby="nt-hl">
-  <?= $ntGarland('ooxofobooxoofo', 3, 22) ?>
   <div class="wrap">
     <div class="im-hd">
       <span class="im-eyb"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,20A108,108,0,1,0,236,128,108.12,108.12,0,0,0,128,20Zm0,192a84,84,0,1,1,84-84A84.09,84.09,0,0,1,128,212Zm-12-80V80a12,12,0,0,1,24,0v52a12,12,0,0,1-24,0Zm28,40a16,16,0,1,1-16-16A16,16,0,0,1,144,172Z"/></svg>Destaques de <?= $ntAno ?></span>
@@ -224,7 +223,6 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova 
 </section>
 
 <section class="sec sec--mist im-sec nt-ev" id="evento" aria-labelledby="nt-ev">
-  <?= $ntGarland('ofooxooobofoo', 3, 22) ?>
   <div class="wrap">
     <div class="im-hd">
       <span class="im-eyb"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M114.32,49.8A19.79,19.79,0,0,0,81.72,57L29.22,201.41A19.82,19.82,0,0,0,47.75,228a20,20,0,0,0,6.84-1.22L199,174.28a19.79,19.79,0,0,0,7.24-32.6ZM104.19,183.21l-31.4-31.4L82.94,123.9l49.16,49.16Zm-52.42,26.4Zm12-32.91L79.3,192.26l-24.45,8.89ZM157,164,92,99l10-27.58L184.57,154ZM128,40V16a12,12,0,0,1,24,0V40a12,12,0,0,1-24,0Zm116.48,83.51a12,12,0,0,1-17,17l-16-16a12,12,0,0,1,17-17Zm-.69-40.13-24,8a12,12,0,0,1-7.59-22.77l24-8a12,12,0,1,1,7.59,22.77ZM156.6,65.93C159.83,47.47,173.39,36,192,36c6.45,0,8.69-2.49,10-4.92a18,18,0,0,0,2-7.22V24a12,12,0,0,1,24,0c0,14.47-9.59,36-36,36-4.94,0-10.21,1.19-11.76,10.06A12,12,0,0,1,168.43,80a12.35,12.35,0,0,1-2.08-.18A12,12,0,0,1,156.6,65.93Z"/></svg>O evento inteiro</span>
@@ -617,7 +615,6 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova 
 <?php endif; ?>
 
 <section class="sec im-sec nt-src" aria-labelledby="nt-src">
-  <?= $ntGarland('oxofooboofxo', 3, 22) ?>
   <div class="wrap">
     <div class="im-hd">
       <span class="im-eyb"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M243.14,131.54l-32-80h0a12,12,0,0,0-13.73-7.25L140,57V40a12,12,0,0,0-24,0V62.37L53.4,76.29a12,12,0,0,0-8.54,7.25h0l0,0v0l-32,79.92A12,12,0,0,0,12,168c0,12.13,6.2,22.43,17.45,29A55,55,0,0,0,56,204a55,55,0,0,0,26.55-7C93.8,190.43,100,180.13,100,168a12,12,0,0,0-.86-4.46L72.38,96.65,116,87V204H104a12,12,0,0,0,0,24h48a12,12,0,0,0,0-24H140V81.63l40.42-9-23.56,58.9A12,12,0,0,0,156,136c0,12.13,6.2,22.43,17.45,29a53.78,53.78,0,0,0,53.1,0C237.8,158.43,244,148.13,244,136A12,12,0,0,0,243.14,131.54ZM56,180c-3.71,0-18-1.87-19.81-10.18L56,120.31l19.81,49.51C74,178.13,59.71,180,56,180Zm144-32c-3.71,0-18-1.87-19.81-10.18L200,88.31l19.81,49.51C218,146.13,203.71,148,200,148Z"/></svg>Fontes</span>
@@ -682,7 +679,7 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova 
 })();
 </script>
 
-<div class="ft-top on-night" aria-hidden="true">
+<div class="ft-top on-white" aria-hidden="true">
   <svg viewBox="0 0 1440 200" preserveAspectRatio="xMidYMax slice">
     <circle class="mt-sun" cx="1080" cy="78" r="38" fill="url(#g-or)"/>
     <path d="M0 200V120l120-50 90 30 120-80 90 60 100-35 120 65 120-100 90 60 110-40 120 70 120-50 120 50 120-40v140z" fill="url(#g-m1)"/>
