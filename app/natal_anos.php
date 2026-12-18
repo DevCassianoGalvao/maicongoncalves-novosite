@@ -9,12 +9,13 @@
 return [
     2026 => [
         'destaques' => [
-            ['R$ 11,16 mi', 'O Natal mais caro dos quatro anos', 'É o investimento público direto informado pela própria Prefeitura no painel do evento: R$ 11.158.889,20. É 90% a mais que a soma dos contratos de 2025 (R$ 5,86 mi) e mais que o dobro de 2024 (R$ 4,60 mi).'],
+            ['R$ 11,16 mi', 'O Natal mais caro desde 2023', 'É o investimento público direto informado pela própria Prefeitura no painel do evento: R$ 11.158.889,20. É 90% a mais que a soma dos contratos de 2025 (R$ 5,86 mi) e mais que o dobro de 2024 (R$ 4,60 mi).'],
             ['R$ 7,76 mi', 'O espetáculo custou 75% a mais que em 2025', 'O contrato do grupo Darte Entretenimento (Urbani & Cadorin Ltda) passou de R$ 4.430.000,00 em 2025 para R$ 7.760.964,00 em 2026. Sozinho, é 70% do investimento total do evento informado pela Prefeitura (R$ 11.158.889,20).'],
             ['3 atos', 'Contratação sem licitação aprovada em três partes', 'A inexigibilidade foi ratificada em três publicações, em 22, 23 e 24 de setembro de 2026 (R$ 2.373.910,51, R$ 3.188.634,84 e R$ 2.198.418,65). Depois, saiu um contrato único com a soma dos três valores.'],
-            ['2×', 'A mesma empresa cobrou o dobro para restaurar as peças', 'A FRT Soluções Elétricas, que também fez a decoração de 2025, cobrou R$ 381.645,05 para restaurar as peças de fibra (eram R$ 188.400,00) e R$ 631.561,95 para os itens luminosos (eram R$ 389.700,00).'],
-            ['R$ 15,8 mil', 'Montar o trenó luminoso custa mais que comprar um novo', 'O trenó luminoso foi comprado em 2023 por R$ 6.786,86. Em 2026, a restauração custa R$ 10.982,07 e, com a montagem, R$ 15.837,46 por unidade.'],
-            ['Sem lista', 'O contrato não diz onde cada peça vai ficar', 'Diferente de 2025, o edital não traz a lista de peças por praça. A distribuição fica a cargo da empresa contratada, o que impede conferir na rua se tudo foi instalado.'],
+            ['+75%', 'A restauração das peças ficou 75% mais cara', 'A FRT Soluções Elétricas, que também fez a decoração de 2025, cobrou R$ 1.013.207,00 para restaurar as peças em 2026, contra R$ 578.100,00 em 2025. Nas peças de fibra, o valor dobrou (de R$ 188.400,00 para R$ 381.645,05); nos itens luminosos, subiu 62% (de R$ 389.700,00 para R$ 631.561,95).'],
+            ['R$ 10.982', 'Restaurar o trenó custa mais do que ele custou novo', 'O trenó luminoso foi comprado em 2023 por R$ 6.786,86. Em 2026, só a restauração custa R$ 10.982,07. Com a montagem e a manutenção, são R$ 15.837,46 por unidade.'],
+            ['R$ 300', 'Por tubo de luz "snowfall"', 'O contrato prevê 1.000 tubos de LED de 1 metro: R$ 112,17 para restaurar e R$ 188,29 para montar cada um, R$ 300.460,00 no total. Em lojas on-line, um tubo novo do mesmo tipo (1 metro, efeito neve) era vendido de R$ 32,90 a R$ 48,80 em 18/12/2026: só a restauração custa mais que o dobro de um tubo novo.'],
+            ['Sem lista', 'O contrato não diz onde cada peça vai ficar', 'Diferente de 2024 e 2025, o edital não traz a lista de peças por praça. A distribuição fica a cargo da empresa contratada, o que impede conferir na rua se tudo foi instalado.'],
         ],
         'edicao' => '6ª edição',
         'evento' => [
@@ -36,7 +37,7 @@ return [
             ['R$ 4,43 mi', 'Espetáculo contratado sem licitação', 'O grupo Darte Entretenimento (Urbani & Cadorin Ltda) foi contratado por inexigibilidade de licitação, por R$ 4.430.000,00. É 76% de tudo o que foi contratado para o evento em 2025.'],
             ['2,5×', 'O espetáculo custou duas vezes e meia o de 2024', 'Em 2024, a produção do espetáculo e do desfile saiu por R$ 1.800.000,00, com pregão. Em 2025, as apresentações artísticas custaram R$ 4.430.000,00, sem licitação.'],
             ['R$ 1,40 mi', 'A decoração mais barata dos três contratos', 'O contrato da decoração com a FRT Soluções Elétricas ficou em R$ 1.399.750,00, menos que em 2024 (R$ 1.489.000,00) e que em 2026 (R$ 1.733.767,80).'],
-            ['22 locais', 'O único ano com a lista do que ia em cada praça', 'O edital trazia o "Projeto de instalação das peças", com as peças de cada local. Foi isso que permitiu ir às praças e conferir a decoração.'],
+            ['22 locais', 'O edital dizia o que ia em cada praça', 'Como em 2024, o edital trazia o "Projeto de instalação das peças", com as peças de cada local. Foi isso que permitiu ir às praças e conferir a decoração. Em 2026, essa lista deixou de existir.'],
         ],
         'edicao' => 'O Espetáculo do Noel',
         'evento' => [
@@ -94,7 +95,7 @@ return [
             ['show', 'Produção e execução do espetáculo/desfile', 'Pregão Presencial nº 90.147/2024', 'AC Gestão, Planejamento e Serviços Ltda', 1800000.00, 'Extrato do contrato 196/2024 · Diário Oficial de 03/12/2024, ed. 2190', 'https://diario.novafriburgo.rj.gov.br/diario-oficial/view/13754'],
             ['deco', 'Montagem da decoração natalina (restauração, transporte, montagem, manutenção e desmontagem)', 'Pregão Eletrônico nº 90.119/2024', 'AC Gestão, Planejamento e Serviços Ltda', 1489000.00, 'Extrato do contrato · Diário Oficial de 19/11/2024, ed. 2172', 'https://diario.novafriburgo.rj.gov.br/diario-oficial/view/13735'],
             ['carros', 'Confecção e manutenção de 7 carros alegóricos para o desfile', 'Pregão Presencial nº 90.130/2024', 'Freiman Instalações e Projetos Elétricos Ltda', 1300000.00, 'Extrato do contrato · Diário Oficial de 20/11/2024, ed. 2174', 'https://diario.novafriburgo.rj.gov.br/diario-oficial/view/13737'],
-            ['outros', 'Serviços de staff (apoio) no evento, pagos em 2025 por reconhecimento de dívida', 'Reconhecimento de dívida', 'M4 Produções e Serviços Ltda', 7930.00, 'Extrato · Diário Oficial de 15/05/2025, ed. extra 2325', 'https://diario.novafriburgo.rj.gov.br/diario-oficial/view/14101'],
+            ['outros', 'Serviços de staff (apoio) no evento, pagos em 2025 por reconhecimento de dívida', 'Reconhecimento de dívida', 'M4 Produções e Serviços Ltda', 7930.00, 'Termo de reconhecimento de dívida · Diário Oficial de 15/05/2025, ed. extra 2325', 'https://diario.novafriburgo.rj.gov.br/diario-oficial/view/14101'],
         ],
         'pregao' => 'Pregão Eletrônico nº 90.119/2024', 'empresa' => 'AC Gestão, Planejamento e Serviços Ltda', 'cnpj' => '17.612.636/0001-97',
         'total' => 1489000.00, 'estimativa' => 2202700.34, 'do' => 'Diário Oficial de 07/11/2024, edição extra nº 2163',
@@ -132,12 +133,18 @@ return [
     ],
     2023 => [
         'destaques' => [
+            ['R$ 4,63 mi', 'Terceira compra de peças em três anos', 'A compra de 2023 veio depois de outras duas: R$ 50.921,47 em 2021 e R$ 2.668.672,67 em 2022. Em três anos, foram R$ 4.632.300,12 em peças natalinas. A partir de 2024, a Prefeitura passou a pagar para restaurar e montar esse acervo.'],
             ['R$ 1,23 mi', '18 itens pelo preço exato da estimativa', 'A Magic Box Decorações Temáticas vendeu 18 itens, somando R$ 1.226.328,69. Em todos eles, o preço contratado foi igual ao da estimativa do edital, centavo por centavo.'],
             ['38%', 'Quase 40% da compra foi em arcos', 'Os 30 arcos personalizados custaram R$ 719.276,70, R$ 23.975,89 cada. É 38% de tudo o que foi comprado. Os 30 arcos aparecem de novo nos contratos de restauração e montagem de 2025 e 2026.'],
             ['R$ 2,15 mi', 'A mesma empresa ficou com o espetáculo e a cenografia', 'A Ativa Comércio e Estruturas Ltda venceu o contrato da companhia de dança e teatro (R$ 1.345.000,00) e três dos quatro lotes da cenografia (R$ 800.000,00).'],
             ['10 itens', 'Parte da compra não aconteceu', 'Dez itens do edital não tiveram vencedor, entre eles uma torre estimada em R$ 118.890,60 e uma casa cogumelo estimada em R$ 80.000,00.'],
         ],
         'edicao' => 'Fábrica de Sonhos',
+        // Compras anteriores de peças (o evento começou em 2021): [ano, pregão, valor, empresas, fonte, link]
+        'antes' => [
+            [2021, 'Pregão Eletrônico nº 113/2021', 50921.47, 'Delvalle Materiais Elétricos e GR Comércio. A maior parte dos grupos ficou deserta (sem proposta).', 'Homologação · Diário Oficial de 24/11/2021, ed. 832', 'https://diario.novafriburgo.rj.gov.br/diario-oficial/view/12529'],
+            [2022, 'Pregão Eletrônico nº 161/2022', 2668672.67, '4 empresas; R$ 2.274.841,35 com a ArtCidade Indústria e Comércio de Decorações Temáticas Ltda.', 'Homologação · Diário Oficial de 06/10/2022, ed. 1277', 'https://diario.novafriburgo.rj.gov.br/diario-oficial/view/13995'],
+        ],
         'pregao' => 'Pregão Eletrônico nº 213/2023', 'empresa' => '9 empresas', 'cnpj' => '',
         'total' => 1912705.98, 'estimativa' => 2605516.48, 'do' => 'Diário Oficial de 10/11/2023, edição 1728 (itens em recurso: edições 1741 e 1747)',
         'link_do' => 'https://diario.novafriburgo.rj.gov.br/diario-oficial/view/13269',

@@ -11,7 +11,7 @@ $meta = ($meta ?? []) + ['title' => 'Natal em Nova Friburgo: quanto custou cada 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="<?= B ?>/site.css?v=690f33da">
+<link rel="stylesheet" href="<?= B ?>/site.css?v=05f788fd">
 <script>(function(){var d=document.documentElement,skip=false;d.classList.add('js');try{skip=sessionStorage.getItem('mgNav')==='1';sessionStorage.removeItem('mgNav')}catch(e){}
 if(!skip&&false&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('has-intro');setTimeout(function(){d.classList.remove('has-intro')},6000)}})();</script>
 </head>
@@ -137,7 +137,7 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova 
   <div class="wrap ph-hero-in">
     <span class="chip" data-h><i></i>Natal em Nova Friburgo · dados do Diário Oficial</span>
     <h1 class="h1" data-split><?php if ($ntAno === 2026): ?>Quanto custou cada peça do <span class="scr">Natal<svg viewBox="0 0 300 26" preserveAspectRatio="none" aria-hidden="true"><path d="M4 15C62 4 124 6 182 10s86 0 114 3"/><path d="M34 22c58-6 132-6 214-2"/></svg><svg class="spark" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 30L4 12"/><path d="M20 28l8-22"/><path d="M30 34l8-6"/></svg></span><?php elseif ($ntAno === 2023): ?>As peças do <span class="scr">Natal<svg viewBox="0 0 300 26" preserveAspectRatio="none" aria-hidden="true"><path d="M4 15C62 4 124 6 182 10s86 0 114 3"/><path d="M34 22c58-6 132-6 214-2"/></svg><svg class="spark" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 30L4 12"/><path d="M20 28l8-22"/><path d="M30 34l8-6"/></svg></span> compradas em 2023<?php else: ?>Quanto custou o <span class="scr">Natal<svg viewBox="0 0 300 26" preserveAspectRatio="none" aria-hidden="true"><path d="M4 15C62 4 124 6 182 10s86 0 114 3"/><path d="M34 22c58-6 132-6 214-2"/></svg><svg class="spark" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 30L4 12"/><path d="M20 28l8-22"/><path d="M30 34l8-6"/></svg></span> de <?= $ntAno ?><?php endif; ?></h1>
-    <p class="lead" data-h>Em 2023, a Prefeitura comprou as peças da decoração do Encanto de Natal. Desde então, contrata todo ano uma empresa para restaurar, montar e cuidar delas, além do espetáculo e das apresentações. Escolha o ano e veja os valores como estão nos documentos oficiais.</p>
+    <p class="lead" data-h>A Prefeitura comprou as peças da decoração do Encanto de Natal em 2021, 2022 e 2023. Desde 2024, contrata todo ano uma empresa para restaurar, montar e cuidar delas, além do espetáculo e das apresentações. Escolha o ano e veja os valores como estão nos documentos oficiais.</p>
     <div class="nt-ysel" data-h>
       <span class="nt-ysel-l"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,28H188V24a12,12,0,0,0-24,0v4H92V24a12,12,0,0,0-24,0v4H48A20,20,0,0,0,28,48V208a20,20,0,0,0,20,20H208a20,20,0,0,0,20-20V48A20,20,0,0,0,208,28ZM68,52a12,12,0,0,0,24,0h72a12,12,0,0,0,24,0h16V76H52V52ZM52,204V100H204V204Z"/></svg>Escolha o ano</span>
       <nav class="nt-years" aria-label="Escolha o ano">
@@ -259,7 +259,7 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova 
         <span class="nt-ev-k ev-<?= $c[0] ?>"><?= e($ntCat[$c[0]]) ?></span>
         <div class="nt-ev-b">
           <h4><?= e($c[1]) ?></h4>
-          <p><?= e($c[2]) ?><?= $c[3] ? ' · ' . e($c[3]) : '' ?></p>
+          <p><?php $vt = preg_match('/^Painel/', $c[5]) ? 'Valor informado pela Prefeitura' : (preg_match('/^Extrato/', $c[5]) ? 'Valor contratado' : (preg_match('/^Homologa/', $c[5]) ? 'Valor homologado' : (preg_match('/^Ratifica/', $c[5]) ? 'Valor ratificado' : 'Valor reconhecido'))); ?><span class="nt-vt"><?= $vt ?></span> <?= e($c[2]) ?><?= $c[3] ? ' · ' . e($c[3]) : '' ?></p>
           <a href="<?= e($c[6]) ?>" target="_blank" rel="noopener"><?= e($c[5]) ?><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228,104a12,12,0,0,1-24,0V69l-59.51,59.51a12,12,0,0,1-17-17L187,52H152a12,12,0,0,1,0-24h64a12,12,0,0,1,12,12Zm-44,24a12,12,0,0,0-12,12v64H52V84h64a12,12,0,0,0,0-24H48A20,20,0,0,0,28,80V208a20,20,0,0,0,20,20H176a20,20,0,0,0,20-20V140A12,12,0,0,0,184,128Z"/></svg></a>
         </div>
         <strong><?= e($ntM($c[4])) ?></strong>
@@ -269,7 +269,7 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova 
     </ul>
     <div class="nt-ev-notes">
       <p><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M108,84a16,16,0,1,1,16,16A16,16,0,0,1,108,84Zm128,44A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128Zm-72,36.68V132a20,20,0,0,0-20-20,12,12,0,0,0-4,23.32V168a20,20,0,0,0,20,20,12,12,0,0,0,4-23.32Z"/></svg><span>Em 2026, o total é o "valor total do investimento público direto" que a própria Prefeitura informa no painel do evento, exigido pela Lei Municipal nº 5.101/2025: <?= e($ntM($ntAnos[2026]['oficial'])) ?>. Os contratos publicados explicam <?= e($ntM($ntAnos[2026]['oficial'] - $ntEv[2026]['infra'])) ?> desse valor; os outros <?= e($ntM($ntEv[2026]['infra'])) ?> não têm contrato do evento publicado nem detalhamento.</span></p>
-      <p><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M108,84a16,16,0,1,1,16,16A16,16,0,0,1,108,84Zm128,44A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128Zm-72,36.68V132a20,20,0,0,0-20-20,12,12,0,0,0-4,23.32V168a20,20,0,0,0,20,20,12,12,0,0,0,4-23.32Z"/></svg><span>De 2023 a 2025, não encontramos um valor oficial do evento inteiro, e o total é a soma dos contratos publicados, sem gastos que não têm contrato próprio do evento, como os feitos pelas atas de registro de preços anuais. Por isso, nesses anos o custo real do evento pode ser maior. São valores contratados, não necessariamente pagos. Não entram o cartão de Natal dos servidores, a ceia de Natal da assistência social e eventos de outras secretarias, como o "Natal na Usina".</span></p>
+      <p><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M108,84a16,16,0,1,1,16,16A16,16,0,0,1,108,84Zm128,44A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128Zm-72,36.68V132a20,20,0,0,0-20-20,12,12,0,0,0-4,23.32V168a20,20,0,0,0,20,20,12,12,0,0,0,4-23.32Z"/></svg><span>De 2023 a 2025, não encontramos um valor oficial do evento inteiro, e o total é a soma dos contratos publicados, sem gastos que não têm contrato próprio do evento, como os feitos pelas atas de registro de preços anuais. Por isso, nesses anos o custo real do evento pode ser maior. Cada valor traz o tipo de documento de onde saiu: contratado (extrato do contrato), homologado (resultado da licitação), ratificado (contratação sem licitação) ou informado pela Prefeitura. Nenhum deles é o valor pago: empenhos e pagamentos não foram consultados. Não entram o cartão de Natal dos servidores, a ceia de Natal da assistência social e eventos de outras secretarias, como o "Natal na Usina".</span></p>
     </div>
   </div>
 </section>
@@ -311,7 +311,7 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova 
         <tfoot><tr><td>Total contratado</td><?php foreach ($ntG as $g): ?><td class="r"><?= e($ntM(array_sum($g))) ?></td><?php endforeach; ?></tr></tfoot>
       </table>
     </div>
-    <p class="nt-why-foot"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M108,84a16,16,0,1,1,16,16A16,16,0,0,1,108,84Zm128,44A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128Zm-72,36.68V132a20,20,0,0,0-20-20,12,12,0,0,0-4,23.32V168a20,20,0,0,0,20,20,12,12,0,0,0,4-23.32Z"/></svg><span>Em 2023 não houve contrato desse tipo: a Prefeitura comprou as peças, por <?= e($ntM($ntAnos[2023]['total'])) ?>. <a href="<?= B ?>/natal/?ano=2023#compra">Ver a compra de 2023</a>.</span></p>
+    <p class="nt-why-foot"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M108,84a16,16,0,1,1,16,16A16,16,0,0,1,108,84Zm128,44A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128Zm-72,36.68V132a20,20,0,0,0-20-20,12,12,0,0,0-4,23.32V168a20,20,0,0,0,20,20,12,12,0,0,0,4-23.32Z"/></svg><span>2023 não entra nesta comparação: naquele ano, a Prefeitura fez uma nova compra de peças (<?= e($ntM($ntAnos[2023]['total'])) ?>), e a montagem entrou no contrato de cenografia (R$ 900.000,00), que também incluía outros cenários. <a href="<?= B ?>/natal/?ano=2023#compra">Ver a compra de 2023</a>.</span></p>
   </div>
 </section>
 
@@ -471,7 +471,7 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova 
 <?php endif; ?>
     <ol class="nt-how-l">
       <li><span>1</span><div><h3>Cada peça aparece duas vezes no contrato</h3><p>Um item paga a <b>restauração</b> (reforma, limpeza e pintura). O outro paga o <b>transporte, a montagem, a manutenção durante o evento, a desmontagem</b> e a volta da peça ao galpão. Somando os dois, você tem o custo de cada unidade.</p></div></li>
-      <li><span>2</span><div><h3>As peças já são da Prefeitura</h3><p>O edital descreve as peças como parte do acervo da Secretaria de Turismo. Boa parte delas foi comprada em 2023, por <?= e($ntM($ntAnos[2023]['total'])) ?> (<a href="<?= B ?>/natal/?ano=2023#compra">veja a compra</a>). Os 144 itens são de serviço: o contrato não compra peças, paga para restaurar, instalar, manter e guardar as que já existem.</p></div></li>
+      <li><span>2</span><div><h3>As peças já são da Prefeitura</h3><p>O edital descreve as peças como parte do acervo da Secretaria de Turismo. Elas foram compradas em 2021, 2022 e 2023; só as compras de 2022 e 2023 somam R$ 4,58 milhões (<a href="<?= B ?>/natal/?ano=2023#compra">veja as compras</a>). Os 144 itens são de serviço: o contrato não compra peças, paga para restaurar, instalar, manter e guardar as que já existem.</p></div></li>
       <li><span>3</span><div><h3>"Estimativa do edital" é o preço de referência</h3><p>Antes do pregão, a Prefeitura calculou quanto esperava pagar: <?= e($ntM($ntEst)) ?>. A empresa venceu com <?= e($ntM($ntTot)) ?>, cerca de <?= e(number_format($ntDesc * 100, 1, ',', '.')) ?>% a menos. O desconto foi parecido em quase todos os itens.</p></div></li>
       <li><span>4</span><div><h3>Valor contratado não é o mesmo que valor pago</h3><p>Os números desta página são os preços que a Prefeitura se comprometeu a pagar. O contrato foi publicado (extrato no Diário Oficial de 24/09/2026), mas até 17/12/2026 as medições e os pagamentos não estavam publicados. O valor pago depende do que for executado e medido.</p></div></li>
       <li><span>5</span><div><h3>Sem o local de cada peça, não dá para conferir na rua</h3><p>O contrato diz quantas unidades de cada peça devem ser montadas, mas não em qual praça. Se você conhece a decoração do seu bairro, compare com as quantidades daqui.</p></div></li>
@@ -532,6 +532,21 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova 
     <ul class="nt-notes">
       <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M108,84a16,16,0,1,1,16,16A16,16,0,0,1,108,84Zm128,44A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128Zm-72,36.68V132a20,20,0,0,0-20-20,12,12,0,0,0-4,23.32V168a20,20,0,0,0,20,20,12,12,0,0,0,4-23.32Z"/></svg>Nos <?= count($ntMB) ?> itens vendidos pela Magic Box Decorações Temáticas (<?= e($ntM(array_sum(array_column($ntMB, 4)))) ?>), o preço contratado foi igual à estimativa do edital, centavo por centavo.</li>
       <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M108,84a16,16,0,1,1,16,16A16,16,0,0,1,108,84Zm128,44A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128Zm-72,36.68V132a20,20,0,0,0-20-20,12,12,0,0,0-4,23.32V168a20,20,0,0,0,20,20,12,12,0,0,0,4-23.32Z"/></svg><?= count($ntAnos[2023]['frustrados']) ?> itens previstos no edital não tiveram vencedor e não foram comprados: <?= e(implode(', ', array_map('mb_strtolower', $ntAnos[2023]['frustrados']))) ?>.</li>
+    </ul>
+    <h3 class="nt-ev-h">Antes de 2023: as outras compras de peças</h3>
+    <ul class="nt-ev-l">
+<?php foreach ($ntAnos[2023]['antes'] as [$ay, $apg, $av, $aemp, $afo, $alk]): ?>
+      <li>
+        <span class="nt-ev-k ev-deco">Compra de peças · <?= $ay ?></span>
+        <div class="nt-ev-b">
+          <h4>Peças ornamentais natalinas, <?= e($apg) ?></h4>
+          <p><?= e($aemp) ?></p>
+          <a href="<?= e($alk) ?>" target="_blank" rel="noopener"><?= e($afo) ?><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228,104a12,12,0,0,1-24,0V69l-59.51,59.51a12,12,0,0,1-17-17L187,52H152a12,12,0,0,1,0-24h64a12,12,0,0,1,12,12Zm-44,24a12,12,0,0,0-12,12v64H52V84h64a12,12,0,0,0,0-24H48A20,20,0,0,0,28,80V208a20,20,0,0,0,20,20H176a20,20,0,0,0,20-20V140A12,12,0,0,0,184,128Z"/></svg></a>
+        </div>
+        <strong><?= e($ntM($av)) ?></strong>
+      </li>
+<?php endforeach; ?>
+      <li class="nt-ev-tot"><span>Total em peças de 2021 a 2023</span><strong><?= e($ntM($ntAnos[2023]['total'] + array_sum(array_column($ntAnos[2023]['antes'], 2)))) ?></strong></li>
     </ul>
   </div>
 </section>
