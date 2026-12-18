@@ -2143,3 +2143,13 @@ ul,ol{padding:0;list-style:none}
   .nt-gar .nt-bulb:nth-of-type(even){display:none}
   .nt-bulb{width:10px;height:15px;margin-left:-5px}
 }
+.nt-hero-dec{display:grid;justify-items:center;gap:4px}
+@media (min-width:900px){
+  .nt-hero .lead{max-width:68ch}
+  .nt-hero-tot{grid-template-columns:1fr 1fr;align-items:center;width:min(100%,900px);padding:26px 34px;column-gap:0}
+  .nt-hero-ev{margin-top:0;padding:0 0 0 30px;border-top:0;border-left:1px solid rgba(255,255,255,.16);height:100%;align-content:center}
+  .nt-hero-dec{padding-right:30px}
+  .nt-hero-tot .nt-hero-ev b{font-size:clamp(34px,3.6vw,48px)}
+  .nt-hero-hl{grid-column:1/-1;justify-self:center;margin-top:20px}
+}
+@media (min-width:761px) and (max-width:1199px){.nt .nt-hero{padding-top:168px}}

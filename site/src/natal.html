@@ -79,9 +79,11 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova 
       </nav>
     </div>
     <div class="nt-hero-tot" id="ano" data-h>
-      <span><?= $ntAno === 2023 ? 'Compra das peças em 2023' : 'Contrato da decoração em ' . $ntAno ?></span>
-      <b><?= e($ntM($ntA['total'])) ?></b>
-      <small><?= e($ntA['empresa']) ?> · <?= e($ntA['pregao']) ?></small>
+      <div class="nt-hero-dec">
+        <span><?= $ntAno === 2023 ? 'Compra das peças em 2023' : 'Contrato da decoração em ' . $ntAno ?></span>
+        <b><?= e($ntM($ntA['total'])) ?></b>
+        <small><?= e($ntA['empresa']) ?> · <?= e($ntA['pregao']) ?></small>
+      </div>
       <a class="nt-hero-ev" href="#evento"><span>Evento inteiro em <?= $ntAno ?> (<?= isset($ntA['oficial']) ? 'valor oficial' : 'todos os contratos' ?>)</span><b><?= e($ntM(array_sum($ntEv[$ntAno]))) ?></b></a>
       <a class="nt-hero-hl" href="#destaques">O que mais chama atenção em <?= $ntAno ?>{{ib:arrow-down}}</a>
     </div>

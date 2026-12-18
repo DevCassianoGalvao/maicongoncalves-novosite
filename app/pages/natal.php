@@ -11,7 +11,7 @@ $meta = ($meta ?? []) + ['title' => 'Natal em Nova Friburgo: quanto custou cada 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="<?= B ?>/site.css?v=48e1554d">
+<link rel="stylesheet" href="<?= B ?>/site.css?v=690f33da">
 <script>(function(){var d=document.documentElement,skip=false;d.classList.add('js');try{skip=sessionStorage.getItem('mgNav')==='1';sessionStorage.removeItem('mgNav')}catch(e){}
 if(!skip&&false&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('has-intro');setTimeout(function(){d.classList.remove('has-intro')},6000)}})();</script>
 </head>
@@ -147,9 +147,11 @@ $ntShare = 'https://wa.me/?text=' . rawurlencode('Quanto custou o Natal em Nova 
       </nav>
     </div>
     <div class="nt-hero-tot" id="ano" data-h>
-      <span><?= $ntAno === 2023 ? 'Compra das peças em 2023' : 'Contrato da decoração em ' . $ntAno ?></span>
-      <b><?= e($ntM($ntA['total'])) ?></b>
-      <small><?= e($ntA['empresa']) ?> · <?= e($ntA['pregao']) ?></small>
+      <div class="nt-hero-dec">
+        <span><?= $ntAno === 2023 ? 'Compra das peças em 2023' : 'Contrato da decoração em ' . $ntAno ?></span>
+        <b><?= e($ntM($ntA['total'])) ?></b>
+        <small><?= e($ntA['empresa']) ?> · <?= e($ntA['pregao']) ?></small>
+      </div>
       <a class="nt-hero-ev" href="#evento"><span>Evento inteiro em <?= $ntAno ?> (<?= isset($ntA['oficial']) ? 'valor oficial' : 'todos os contratos' ?>)</span><b><?= e($ntM(array_sum($ntEv[$ntAno]))) ?></b></a>
       <a class="nt-hero-hl" href="#destaques">O que mais chama atenção em <?= $ntAno ?><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208.49,152.49l-72,72a12,12,0,0,1-17,0l-72-72a12,12,0,0,1,17-17L116,187V40a12,12,0,0,1,24,0V187l51.51-51.52a12,12,0,0,1,17,17Z"/></svg></a>
     </div>
